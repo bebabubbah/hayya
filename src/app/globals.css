@@ -1,26 +1,280 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ───────────────────────── Hayya design tokens ─────────────────────────
+   Warm ivory canvas, sand neutrals, terracotta primary, olive & sage
+   secondaries, saffron for rewards, a deep night tone for evening content. */
+@theme {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-ivory: #fbf7f0;
+  --color-paper: #f6efe4;
+  --color-sand-50: #f8f1e6;
+  --color-sand-100: #f1e6d4;
+  --color-sand-200: #e8d9c0;
+  --color-sand-300: #d9c3a0;
+  --color-sand-400: #c4a77c;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-terra-50: #fbefe8;
+  --color-terra-100: #f4dccd;
+  --color-terra-200: #e9b99c;
+  --color-terra-300: #dd9a78;
+  --color-terra-400: #d07c56;
+  --color-terra-500: #c2643f;
+  --color-terra-600: #a8512f;
+  --color-terra-700: #8a4125;
+
+  --color-olive-50: #f1f2e6;
+  --color-olive-100: #e2e5cc;
+  --color-olive-400: #8a925f;
+  --color-olive-500: #6b7446;
+  --color-olive-600: #555d36;
+
+  --color-sage-50: #eef2ec;
+  --color-sage-100: #dde6d9;
+  --color-sage-400: #8ea489;
+  --color-sage-500: #6f8a6a;
+
+  --color-saffron-50: #fcf3df;
+  --color-saffron-100: #f7e2b1;
+  --color-saffron-400: #e0ae4a;
+  --color-saffron-500: #c9912a;
+
+  --color-night-500: #2f3650;
+  --color-night-700: #1f2438;
+  --color-night-900: #151826;
+
+  --color-ink: #2b2420;
+  --color-ink-2: #5c5048;
+  --color-ink-3: #8a7d72;
+  --color-line: #ebe1d3;
+  --color-line-strong: #dccdb8;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+
+  --shadow-card: 0 1px 2px rgb(60 40 20 / 0.04), 0 4px 16px -6px rgb(60 40 20 / 0.1);
+  --shadow-lift: 0 2px 4px rgb(60 40 20 / 0.05), 0 16px 32px -12px rgb(60 40 20 / 0.22);
+  --shadow-pop: 0 10px 40px -10px rgb(40 25 10 / 0.35);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.3s ease both;
+  --animate-sheet-up: sheet-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes sheet-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-terra-100);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-terra-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button:not(:disabled), [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-sand-100) 0%, var(--color-sand-50) 50%, var(--color-sand-100) 100%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+/* Paper grain used on hero panels — very subtle */
+@utility grain {
+  background-image: radial-gradient(rgb(120 90 60 / 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* ───────── Leaflet overrides ───────── */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #efe7da;
+}
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: var(--shadow-card) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+.leaflet-control-zoom a {
+  color: var(--color-ink) !important;
+  background: #fffdf9 !important;
+  border-color: var(--color-line) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+}
+.leaflet-control-attribution {
+  background: rgb(251 247 240 / 0.85) !important;
+  font-size: 10px !important;
+  color: var(--color-ink-3) !important;
+}
+.hy-marker {
+  transition: transform 0.18s ease;
+}
+.hy-marker:hover {
+  transform: translateY(-2px) scale(1.06);
+  z-index: 1000 !important;
+}
+.hy-marker-selected {
+  transform: translateY(-3px) scale(1.18);
+}
+.hy-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0.5;
+  animation: hy-pulse 2s ease-out infinite;
+}
+@keyframes hy-pulse {
+  from { transform: scale(0.8); opacity: 0.6; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Warm the default OSM tiles slightly so they sit with the ivory palette. */
+.hy-tiles {
+  filter: sepia(0.18) saturate(0.85) brightness(1.02);
+}
+
+/* ───────── Arabic and right-to-left ───────── */
+/* Arabic text anywhere (also short Arabic lines inside the English interface) uses Arabic typefaces. */
+:lang(ar) {
+  font-family: var(--font-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+  letter-spacing: 0;
+}
+:lang(ar) .font-display,
+.font-display:lang(ar) {
+  font-family: var(--font-arabic-display), var(--font-arabic), serif;
+  letter-spacing: 0;
+}
+html[lang="ar"] body {
+  font-family: var(--font-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+  font-feature-settings: normal;
+}
+/* Latin letter-spacing and capitals have no meaning in Arabic script. */
+html[lang="ar"] .uppercase { text-transform: none; }
+html[lang="ar"] [class*="tracking-"] { letter-spacing: 0 !important; }
+html[lang="ar"] .leading-tight,
+html[lang="ar"] .leading-snug { line-height: 1.45; }
+/* Directional icons point the other way in right-to-left layouts. */
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-left,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-arrow-up-right,
+[dir="rtl"] .lucide-move-right,
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+/* Text typed by people keeps its own direction inside either layout. */
+.user-text { unicode-bidi: plaintext; }
+
+/* ───────── Home hero ───────── */
+@keyframes hy-kenburns {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+}
+.hy-kenburns {
+  animation: hy-kenburns 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hy-kenburns { animation: none; transform: scale(1.04); }
+}
+
+/* "You are here" dot on the map */
+.hy-me {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+.hy-me::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+  background: rgb(37 99 235 / 0.25);
+  animation: hy-pulse 2s ease-out infinite;
+}
+
+/* Grid items default to min-width:auto, so a wide child (a scrolling tab strip, a long word)
+   can stretch a column past the screen on phones. Let grid items shrink; their own content
+   wraps, truncates or scrolls as each component intends. */
+.grid > * {
+  min-width: 0;
+}
+
+@keyframes hy-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="hy-fade-up"] {
+    animation: none !important;
+  }
 }

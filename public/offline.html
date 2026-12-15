@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Offline · Hayya</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fbf7f0; color: #2b2420; font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; }
+  img { width: 72px; height: 72px; border-radius: 20px; }
+  h1 { font-family: Georgia, serif; font-weight: 600; margin: 18px 0 6px; }
+  p { color: #6b5f57; max-width: 320px; margin: 0 auto 20px; line-height: 1.5; }
+  button { background: #c2643f; color: #fff; border: 0; border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="" />
+    <h1>You're offline</h1>
+    <p>Pages you've already opened still work. Reconnect to see this one.</p>
+    <button onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

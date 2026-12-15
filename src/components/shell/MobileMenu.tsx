@@ -1,0 +1,52 @@
+"use client";
+
+import { resetAndResync } from "@/lib/sync/client";
+import Link from "next/link";
+import { RefreshCcw, Repeat2 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { useHayya } from "@/store/useHayya";
+import { toast } from "@/components/ui/Toast";
+import { moreNav, primaryNav, workspaceNav } from "./nav";
+import { InstallApp } from "./InstallApp";
+import { LangSwitch } from "./LangSwitch";
+import { useT } from "@/lib/i18n";
+
+export function MobileMenu({ open, onClose, onSwitchRole }: { open: boolean; onClose: () => void; onSwitchRole: () => void }) {
+  const role = useHayya((s) => s.role);
+  const { t } = useT();
+  const ws = workspaceNav[role];
+  const items = ws ? [...primaryNav, ...moreNav, ws] : [...primaryNav, ...moreNav];
+  return (
+    <Modal open={open} onClose={onClose} title={t("common.menu")} size="sm">
+      <div className="grid grid-cols-2 gap-2">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href} onClick={onClose} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 text-[14px] font-semibold text-ink hover:border-line-strong">
+              <Icon className="h-5 w-5 text-terra-500" />
+              {t(item.k)}
+            </Link>
+          );
+        })}
+      </div>
+      <div className="mt-4 grid gap-2">
+        <button type="button" onClick={onSwitchRole} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[14px] font-semibold text-ivory">
+          <Repeat2 className="h-4 w-4" /> {t("shell.switchDemoRole")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            void resetAndResync();
+            onClose();
+            toast(t("shell.resetDone"), t("shell.resetBody"), "info");
+          }}
+          className="flex h-10 items-center justify-center gap-1.5 text-[13px] font-medium text-ink-3"
+        >
+          <RefreshCcw className="h-3.5 w-3.5" /> {t("shell.reset")}
+        </button>
+        <LangSwitch className="h-11 justify-center" />
+        <InstallApp />
+      </div>
+    </Modal>
+  );
+}

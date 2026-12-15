@@ -1,0 +1,50 @@
+import { Award, CalendarDays, CalendarRange, HandHeart, Home, Leaf, Map, MessagesSquare, MountainSnow, ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, UsersRound, type LucideIcon } from "lucide-react";
+import type { Role } from "@/lib/types";
+import type { Key } from "@/lib/i18n";
+
+export interface NavItem {
+  href: string;
+  label: string;
+  short: string;
+  /** Translation keys for label and short label. */
+  k: Key;
+  ks: Key;
+  icon: LucideIcon;
+  match: (p: string) => boolean;
+  /** shown with more weight (Organise) */
+  prominent?: boolean;
+}
+
+const item = (href: string, k: Key, ks: Key, icon: LucideIcon, match: (p: string) => boolean, prominent?: boolean): NavItem => ({ href, label: k, short: ks, k, ks, icon, match, prominent });
+
+const home = item("/", "nav.home", "nav.home", Home, (p) => p === "/");
+const events = item("/events", "nav.events", "nav.events.short", CalendarDays, (p) => p.startsWith("/events"));
+const organise = item("/organise", "nav.organise", "nav.organise", Sparkles, (p) => p.startsWith("/organise") || p.startsWith("/proposals"), true);
+const map = item("/map", "nav.map", "nav.map.short", Map, (p) => p.startsWith("/map"));
+const market = item("/market", "nav.market", "nav.market.short", ShoppingBag, (p) => p.startsWith("/market"));
+const community = item("/community", "nav.community", "nav.community", UsersRound, (p) => p.startsWith("/community"));
+const chats = item("/chats", "nav.chats", "nav.chats", MessagesSquare, (p) => p.startsWith("/chats"));
+const profile = item("/profile", "nav.profile", "nav.profile", UserRound, (p) => p.startsWith("/profile"));
+
+export const primaryNav: NavItem[] = [home, events, organise, map, market, community, chats, profile];
+
+/** Community spaces, listed under the main navigation and on the Community page. */
+export const moreNav: NavItem[] = [
+  item("/journey", "nav.journey", "nav.journey.short", MountainSnow, (p) => p.startsWith("/journey")),
+  item("/ghaf", "nav.ghaf", "nav.ghaf.short", Leaf, (p) => p.startsWith("/ghaf") && !p.startsWith("/ghaf/sharing") && !p.startsWith("/ghaf/roots")),
+  item("/ghaf/sharing", "nav.sharing", "nav.sharing.short", HandHeart, (p) => p.startsWith("/ghaf/sharing") || p.startsWith("/ghaf/roots")),
+  item("/play", "nav.play", "nav.play", Award, (p) => p.startsWith("/play")),
+];
+
+export const workspaceNav: Record<Role, NavItem | null> = {
+  member: null,
+  organiser: item("/organise/events", "nav.myEvents", "nav.myEvents", CalendarRange, (p) => p.startsWith("/organise/events")),
+  business: item("/business", "nav.studio", "nav.studio.short", Store, (p) => p.startsWith("/business")),
+  admin: item("/admin", "nav.moderation", "nav.moderation.short", ShieldCheck, (p) => p.startsWith("/admin")),
+};
+
+/** Bottom tabs on phones (a More button follows). Organise sits in the middle. */
+export const mobileNav = (role: Role): NavItem[] => {
+  const ws = workspaceNav[role];
+  return [home, events, organise, chats, role === "business" || role === "admin" ? ws! : map];
+};
