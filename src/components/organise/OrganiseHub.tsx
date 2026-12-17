@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
-import { ArrowRight, BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businessById } from "@/data/businesses";
 import { templates } from "@/lib/events/categories";
@@ -35,33 +36,30 @@ export function OrganiseHub() {
 
   return (
     <div className={pageClass}>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="type-page">{tx("Organise")}</h1>
-        </div>
-        <NewEventLink />
-      </div>
+      <IdeaHero />
 
       {/* Create */}
       <section className="mb-10">
-        <h2 className="mb-3 font-display text-xl font-semibold">{tx("Start something")}</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Link href="/organise/copilot" className="group col-span-2 flex flex-col justify-between rounded-2xl bg-ink p-4 text-ivory md:col-span-1 md:row-span-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
-              <Lightbulb className="h-4 w-4" />
-            </span>
-            <span className="mt-6">
-              <span className="block font-display text-[20px] font-semibold leading-tight">{tx("Start from an idea")}</span>
-              <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold">
-                {tx("Open Co-Pilot")} <ArrowRight className="h-4 w-4" />
-              </span>
-            </span>
-          </Link>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 className="type-section">{tx("Start something")}</h2>
+          <div className="hidden sm:block">
+            <NewEventLink />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {templates.map((t) => (
-            <Link key={t.id} href={`/organise/new?template=${t.id}`} className="rounded-2xl border border-line bg-white p-4 transition-shadow hover:shadow-card">
-              <p className="font-semibold">{tx(t.title)}</p>
+            <Link key={t.id} href={`/organise/new?template=${t.id}`} className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl bg-sand-100 p-3 text-ivory sm:aspect-[16/9] sm:p-4">
+              <Photo src={templateImage[t.id] ?? "/images/heritage.jpg"} alt="" sizes="(max-width: 768px) 50vw, 300px" className="transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+              <span className="relative">
+                <span className="block font-display text-[16px] font-bold leading-tight sm:text-[19px]">{tx(t.title)}</span>
+                <span className="mt-0.5 hidden text-[12.5px] text-white/85 sm:block">{tx(t.blurb)}</span>
+              </span>
             </Link>
           ))}
+        </div>
+        <div className="mt-3 sm:hidden">
+          <NewEventLink className="w-full" />
         </div>
       </section>
 
@@ -70,7 +68,7 @@ export function OrganiseHub() {
           {/* My events */}
           <section>
             <div className="mb-3 flex items-end justify-between">
-              <h2 className="font-display text-xl font-semibold">{tx("My events")}</h2>
+              <h2 className="type-section">{tx("My events")}</h2>
               {mine.length > 3 && (
                 <Link href="/organise/events" className="text-sm font-semibold text-ink-2 hover:text-ink">
                   {tx("See all ({v0})", { v0: mine.length })}
@@ -90,7 +88,7 @@ export function OrganiseHub() {
 
           {/* Drafts */}
           <section>
-            <h2 className="mb-3 font-display text-xl font-semibold">{tx("Drafts")}</h2>
+            <h2 className="mb-3 type-section">{tx("Drafts")}</h2>
             {drafts.length ? (
               <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
                 {drafts.map((d) => (
@@ -132,6 +130,76 @@ export function OrganiseHub() {
         </div>
       </div>
     </div>
+  );
+}
+
+const templateImage: Record<string, string> = {
+  event: "/images/nightmarket.jpg",
+  workshop: "/images/workshop.jpg",
+  gathering: "/images/dallah.jpg",
+  cultural: "/images/sadu.jpg",
+  volunteering: "/images/cleanup.jpg",
+  youth: "/images/exhibition.jpg",
+};
+
+const ideaExamples = ["A beach clean-up in Mirfa", "Nabati poetry night in Liwa", "Coding club in Ruwais"];
+
+/** The top of the Organise page: type an idea here and the Co-Pilot opens with a plan already made. */
+function IdeaHero() {
+  const router = useRouter();
+  const [idea, setIdea] = useState("");
+  const [tooShort, setTooShort] = useState(false);
+  const go = (text: string) => {
+    if (text.trim().length < 8) {
+      setTooShort(true);
+      return;
+    }
+    router.push(`/organise/copilot?idea=${encodeURIComponent(text.trim())}`);
+  };
+  return (
+    <section className="relative mb-10 overflow-hidden rounded-3xl bg-night-900 text-ivory">
+      <Photo src="/images/sunset.jpg" alt="" priority sizes="(max-width: 1024px) 100vw, 1100px" className="opacity-70" />
+      <span className="absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-night-900/10 rtl:bg-gradient-to-l" />
+      <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-12">
+        <h1 className="font-display text-[32px] font-bold leading-[1.1] sm:text-[44px]">{tx("Organise")}</h1>
+        <p className="mt-2 max-w-md text-[15px] text-white/85 sm:text-[16px]">{tx("Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.")}</p>
+        <form
+          className="mt-6 flex flex-col gap-2 sm:flex-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            go(idea);
+          }}
+        >
+          <label htmlFor="hero-idea" className="sr-only">
+            {tx("Your idea")}
+          </label>
+          <input
+            id="hero-idea"
+            value={idea}
+            maxLength={400}
+            onChange={(e) => {
+              setIdea(e.target.value);
+              if (tooShort) setTooShort(false);
+            }}
+            placeholder={tx("What do you want to organise?")}
+            aria-invalid={tooShort}
+            className="h-12 w-full min-w-0 shrink-0 rounded-full sm:w-auto sm:flex-1 border border-white/20 bg-white px-5 text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-terra-400"
+          />
+          <button type="submit" className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-terra-500 px-6 text-[15px] font-bold text-white transition-colors hover:bg-terra-600">
+            <Sparkles className="h-4 w-4" /> {tx("Plan it with Co-Pilot")}
+          </button>
+        </form>
+        {tooShort && <p className="mt-2 text-[13px] font-semibold text-saffron-100">{tx("Write a few words about your idea first, or tap an example.")}</p>}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-[12.5px] text-white/70">{tx("Try:")}</span>
+          {ideaExamples.map((x) => (
+            <button key={x} type="button" onClick={() => go(tx(x))} className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[12.5px] text-white backdrop-blur transition-colors hover:bg-white/20">
+              {tx(x)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -185,7 +253,7 @@ function Collaborations() {
   return (
     <section>
       <div className="mb-3 flex items-end justify-between">
-        <h2 className="font-display text-xl font-semibold">{tx("Collaborations")}</h2>
+        <h2 className="type-section">{tx("Collaborations")}</h2>
         <Link href="/organise/partners" className="text-sm font-semibold text-ink-2 hover:text-ink">
           {tx("Find partners")}
         </Link>
@@ -227,25 +295,23 @@ function Collaborations() {
 
 function Resources() {
   const tools = [
-    { href: "/organise/fundraising", icon: Wallet, title: "Fundraising & support" },
-    { href: "/organise/partners", icon: Handshake, title: "Partner directory" },
-    { href: "/organise/events", icon: FileText, title: "Sponsorship proposals" },
-    { href: "/organise/copilot", icon: Sparkles, title: "Event Co-Pilot" },
-    { href: "/map?filter=places", icon: MapPinned, title: "Places on the map" },
-    { href: "/organise/events", icon: Megaphone, title: "Promotion" },
+    { href: "/organise/fundraising", icon: Wallet, title: "Fundraising & support", tone: "bg-saffron-100 text-saffron-500" },
+    { href: "/organise/partners", icon: Handshake, title: "Partner directory", tone: "bg-terra-100 text-terra-600" },
+    { href: "/organise/events", icon: FileText, title: "Sponsorship proposals", tone: "bg-olive-100 text-olive-600" },
+    { href: "/organise/copilot", icon: Sparkles, title: "Event Co-Pilot", tone: "bg-night-700 text-ivory" },
+    { href: "/map?filter=places", icon: MapPinned, title: "Places on the map", tone: "bg-sage-100 text-sage-500" },
+    { href: "/organise/events", icon: Megaphone, title: "Promotion", tone: "bg-sand-200 text-ink-2" },
   ];
   return (
     <section>
-      <h2 className="mb-3 font-display text-xl font-semibold">{tx("Organising tools")}</h2>
-      <div className="grid gap-2">
+      <h2 className="mb-3 type-section">{tx("Organising tools")}</h2>
+      <div className="grid grid-cols-2 gap-2">
         {tools.map((t) => (
-          <Link key={t.title} href={t.href} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 transition-shadow hover:shadow-card">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand-100">
-              <t.icon className="h-4 w-4" />
+          <Link key={t.title} href={t.href} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3.5 transition-colors hover:border-line-strong hover:bg-sand-50">
+            <span className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", t.tone)}>
+              <t.icon className="h-[18px] w-[18px]" />
             </span>
-            <span className="min-w-0">
-              <span className="block font-semibold">{tx(t.title)}</span>
-            </span>
+            <span className="text-[14px] font-bold leading-snug">{tx(t.title)}</span>
           </Link>
         ))}
       </div>
@@ -268,7 +334,7 @@ function YouthPath({ hasEvent }: { hasEvent: boolean }) {
   const v = useViewer();
   return (
     <section>
-      <h2 className="mb-3 font-display text-xl font-semibold">{tx("Youth-led organising")}</h2>
+      <h2 className="mb-3 type-section">{tx("Youth-led organising")}</h2>
       <ol className="relative space-y-1 border-s-2 border-line ps-4">
         {path.map((p, i) => (
           <li key={p.label}>

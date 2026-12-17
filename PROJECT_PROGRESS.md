@@ -165,3 +165,9 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - At the owner's request, text uses **Dafora** and headings use **Anallop** (both from dafont.com, files in `src/app/fonts`, loaded with `next/font/local`; no new package). Plus Jakarta Sans removed. The wordmark keeps Fraunces/Amiri (`font-brand`); Arabic keeps IBM Plex Sans Arabic.
 - Anallop's free demo draws numbers as placeholder blocks, so its `unicode-range` leaves out 0–9 and numbers come from Dafora. Anallop has one heavy weight, so fake bolding is turned off on headings.
 - Licences: Dafora's file says personal use only; Anallop is a demo. Noted in the README credits; commercial use needs the designers' licences.
+
+## Co-Pilot fix, new fonts, Organise page (17 Dec 2026)
+
+- **Event Co-Pilot fixed.** It took the first theme with any matching word, so "yoga on the beach" became a beach clean-up and "food trucks" a cooking class. It now scores every theme, has arts, wellness and talk themes, reads Arabic ideas and town names (including Sir Bani Yas and Jebel Dhanna), and says when an idea is too short instead of greying out the button. Two new tests.
+- **Fonts:** the owner found Dafora and Anallop wobbly. Text is now **Quicksand** and headings **Comfortaa** (dafont.com, both SIL Open Font Licence, with full numbers and real 300/400/700 weights). Page and section titles are bold. Wordmark unchanged. Dafora and Anallop removed.
+- **Organise page:** a photo banner with an idea box. Typing an idea opens the Co-Pilot with the plan already made (`/organise/copilot?idea=…`). Templates are photo tiles with their one-line description; organising tools are coloured tiles. My events, Drafts, Collaborations and the youth path are unchanged.

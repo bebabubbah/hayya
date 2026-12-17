@@ -3245,5 +3245,11 @@ export const arUi: Record<string, string> = {
  "Art materials for the hands-on session": "أدوات فنية للجلسة التطبيقية",
  "Mats": "حُصر رياضية",
  "A qualified instructor": "مدرب مؤهل",
- "Chairs, a microphone and a screen": "كراسٍ وميكروفون وشاشة"
+ "Chairs, a microphone and a screen": "كراسٍ وميكروفون وشاشة",
+ "Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.": "أخبرنا بفكرتك. يكتب حيّا مسودة خطة، ويجد شركاء محليين، ويساعد الناس على الوصول إليها.",
+ "What do you want to organise?": "ماذا تريد أن تنظّم؟",
+ "Plan it with Co-Pilot": "خطّط لها مع المساعد",
+ "A beach clean-up in Mirfa": "تنظيف شاطئ في المرفأ",
+ "Nabati poetry night in Liwa": "أمسية شعر نبطي في ليوا",
+ "Coding club in Ruwais": "نادي برمجة في الرويس"
 };

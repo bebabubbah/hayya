@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Lightbulb, Plus, Sparkles, X } from "lucide-react";
 import { currentUserId, uid, useHayya } from "@/store/useHayya";
 import { userById } from "@/data/users";
@@ -28,8 +28,10 @@ export function CopilotView() {
   const router = useRouter();
   const role = useHayya((s) => s.role);
   const saveDraft = useHayya((s) => s.saveDraft);
-  const [idea, setIdea] = useState("");
-  const [plan, setPlan] = useState<IdeaPlan | null>(null);
+  // An idea typed on the Organise page arrives as ?idea=…: start with it planned.
+  const fromLink = (useSearchParams().get("idea") ?? "").slice(0, 400);
+  const [idea, setIdea] = useState(fromLink);
+  const [plan, setPlan] = useState<IdeaPlan | null>(() => (fromLink.trim().length >= 8 ? ideaToPlan(fromLink) : null));
   const [tooShort, setTooShort] = useState(false);
 
   const run = (text = idea) => {
