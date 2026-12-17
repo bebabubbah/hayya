@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { introSeen } from "@/lib/intro";
+import { isSignedIn } from "@/lib/session";
 import { ArrowRight, ArrowUpRight, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles } from "lucide-react";
 import { currentUserId, useHayya } from "@/store/useHayya";
 import { LinkButton } from "@/components/ui/Button";
@@ -43,13 +43,13 @@ export function DiscoverView() {
   );
 }
 
-/** The first time Hayya is opened on this device, start with the Sand to Stars journey (it ends in sign-in). */
+/** Until someone signs in on this device, the home page opens the sign-in screen. */
 function FirstVisit() {
   const router = useRouter();
   const params = useSearchParams();
   const plain = params.toString() === "";
   useEffect(() => {
-    if (plain && !introSeen()) router.replace("/journey");
+    if (plain && !isSignedIn()) router.replace("/signin");
   }, [plain, router]);
   return null;
 }

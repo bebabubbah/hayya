@@ -137,3 +137,11 @@ Deployed on 15 Dec 2026 together with the shared data below.
 
 - Every everyday place from OpenStreetMap (587: cafés, restaurants, groceries, mosques, fuel, parks, beaches, stays, sights…) now has a category picture drawn in code (`PlaceArt`), on the home "Near you" list and in the map list and pop-up. Hayya has no licensed photos or logos of these real places, so it doesn't use their brand logos or stand-in photos.
 - Each fictional demo business has a generated monogram logo (`BizLogo`) on business cards, storefronts, product pages, the seller studio, event sponsors, the partner directory and the map pop-up.
+
+## Sign-in screen (17 Dec 2026)
+
+- New `/signin`: a normal-looking sign-in (email, password with show/hide, **Sign in**) plus four **Continue as …** demo account cards that fill the form and sign in. Labelled *Demo* in small print: only the four sample accounts exist, any password works, nothing leaves the device.
+- Lands on each persona's home (organiser → Organise, business → Seller studio, moderator → Moderation, member → Home), or on `?next=` (same-site paths only).
+- The home page now opens sign-in until someone signs in on the device, instead of sending first-time visitors to the Sand to Stars journey. The journey's own ending still signs in. **Sign out** added to the sidebar and the More menu; **Switch role** is unchanged.
+- Code: `src/lib/session.ts` (demo emails, form check, signed-in flag in localStorage `hayya-signed-in`), `src/components/shell/SignInView.tsx`, `tests/session.test.mts` (3 tests). Arabic for every new string.
+- Checked: tsc, lint, 29/29 tests, production build; in Chrome at phone width: wrong email error, demo card → Organise, sign out → home redirects to sign-in, Arabic right to left, no console errors.

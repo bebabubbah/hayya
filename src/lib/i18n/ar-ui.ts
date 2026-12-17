@@ -3146,5 +3146,21 @@ export const arUi: Record<string, string> = {
  "Suggested by local rules, not an AI model": "مقترح بقواعد محلية، وليس نموذج ذكاء اصطناعي",
  "View only": "للعرض فقط",
  "Demo data · approx. pin": "بيانات تجريبية · موقع تقريبي",
- "{v0} logo": "شعار {v0}"
+ "{v0} logo": "شعار {v0}",
+ "Sign in": "تسجيل الدخول",
+ "Sign out": "تسجيل الخروج",
+ "Signing in…": "جارٍ تسجيل الدخول…",
+ "Email": "البريد الإلكتروني",
+ "Password": "كلمة المرور",
+ "Show password": "إظهار كلمة المرور",
+ "Hide password": "إخفاء كلمة المرور",
+ "Enter an email address, like name@example.com.": "اكتب بريداً إلكترونياً، مثل name@example.com.",
+ "Enter your password.": "اكتب كلمة المرور.",
+ "No account with that email. Use one of the demo accounts below.": "ما في حساب بهذا البريد. استخدم أحد الحسابات التجريبية تحت.",
+ "Signed in as {v0}": "سجّلت الدخول باسم {v0}",
+ "Events in Al Dhafra, made with local home businesses.": "فعاليات في الظفرة، بالتعاون مع المشاريع المنزلية المحلية.",
+ "Or use a demo account": "أو استخدم حساباً تجريبياً",
+ "Continue as {v0}": "المتابعة باسم {v0}",
+ "These four sample accounts are the only ones, and any password works. Nothing leaves this device.": "هذه الحسابات الأربعة التجريبية هي الوحيدة، وأي كلمة مرور تنفع. لا يخرج شيء من هذا الجهاز.",
+ "Take the Sand to Stars tour": "خذ جولة من الرمل إلى النجوم"
 };

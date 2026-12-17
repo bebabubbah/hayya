@@ -6,6 +6,7 @@ import { useHayya } from "@/store/useHayya";
 import type { Role } from "@/lib/types";
 import { demoAccounts, userById } from "@/data/users";
 import { markIntroSeen } from "@/lib/intro";
+import { markSignedIn } from "@/lib/session";
 import { cx } from "@/lib/format";
 import { tx } from "@/lib/i18n";
 
@@ -23,6 +24,7 @@ export function JourneySignIn({ onClose, onAgain, className }: { onClose?: () =>
   const signIn = (role: Role) => {
     setRole(role);
     markIntroSeen();
+    markSignedIn();
     router.push("/");
   };
 

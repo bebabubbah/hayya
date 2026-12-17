@@ -11,13 +11,8 @@ import { demoAccounts, userById } from "@/data/users";
 import type { Role } from "@/lib/types";
 import { cx } from "@/lib/format";
 import { tx } from "@/lib/i18n";
+import { ROLE_LANDING } from "@/lib/session";
 
-const landing: Record<Role, string> = {
-  member: "/",
-  organiser: "/organise",
-  business: "/business",
-  admin: "/admin",
-};
 
 export function RoleSwitcher({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
@@ -47,7 +42,7 @@ export function RoleSwitcher({ open, onClose }: { open: boolean; onClose: () => 
               onClick={() => {
                 setRole(r);
                 onClose();
-                router.push(landing[r]);
+                router.push(ROLE_LANDING[r]);
                 toast(tx("Now viewing as {v0}", { v0: tx(u.name) }), tx(acc.label));
               }}
               className={cx(

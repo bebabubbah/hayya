@@ -76,7 +76,7 @@ Right now there's no way to create a shop, and products and order requests stay 
 ## Status
 - Concept: locked
 - Task 0: done (17 Dec 2026). Local git history = the same 2 commits as GitHub; see notes below.
-- Part 1: in progress
+- Part 1 (replaced 17 Dec by the visual and UX pass: 1 sign-in, 2 homepage, 3 Organise, 4 general cleanup): section 1 sign-in done (17 Dec 2026), waiting for the owner's review before section 2
 - Part 2: not started
 - Testers: being booked by the team (target 6: 2 young organisers, 2 home businesses, 1 visitor, 1 spare)
 

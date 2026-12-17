@@ -3,8 +3,9 @@
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { InstallApp, ServiceWorker } from "./InstallApp";
-import { usePathname } from "next/navigation";
-import { Menu, RefreshCcw, Repeat2 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { markSignedOut } from "@/lib/session";
+import { LogOut, Menu, RefreshCcw, Repeat2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { storedRole, useHayya } from "@/store/useHayya";
 import { demoAccounts, userById } from "@/data/users";
@@ -128,6 +129,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [more, setMore] = useState(false);
   const persona = userById(demoAccounts[role].userId)!;
   const { t, lang } = useT();
+  const router = useRouter();
+  const signOut = () => {
+    markSignedOut();
+    setMore(false);
+    router.push("/signin");
+  };
 
   return (
     <div className="min-h-dvh bg-ivory">
@@ -165,6 +172,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Repeat2 className="h-4 w-4" /> {t("shell.switchRole")}
             </button>
+            <button
+              type="button"
+              onClick={signOut}
+              className="mt-1.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-xl text-[12.5px] font-semibold text-ink-2 transition-colors hover:bg-sand-100 hover:text-ink"
+            >
+              <LogOut className="h-3.5 w-3.5" /> {tx("Sign out")}
+            </button>
           </div>
           <button
             type="button"
@@ -195,7 +209,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <MobileTabs onMore={() => setMore(true)} />
       </Suspense>
-      <MobileMenu open={more} onClose={() => setMore(false)} onSwitchRole={() => { setMore(false); setSwitcher(true); }} />
+      <MobileMenu open={more} onClose={() => setMore(false)} onSwitchRole={() => { setMore(false); setSwitcher(true); }} onSignOut={signOut} />
       <RoleSwitcher open={switcher} onClose={() => setSwitcher(false)} />
       <Celebration />
       <Toaster />
