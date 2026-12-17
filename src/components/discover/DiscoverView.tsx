@@ -63,7 +63,7 @@ function Hero() {
       <Image src="/images/dunes.jpg" alt="" fill priority sizes="100vw" className="hy-kenburns -z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1a120b]/90 via-[#1a120b]/30 to-[#1a120b]/5" aria-hidden="true" />
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 sm:px-8 lg:px-12 lg:pb-12">
-        <h1 className="animate-fade-up font-display text-[clamp(56px,11vw,120px)] font-semibold leading-[0.85] tracking-[-0.03em] text-ivory">
+        <h1 className="animate-fade-up font-brand text-[clamp(56px,11vw,120px)] font-semibold leading-[0.85] tracking-[-0.03em] text-ivory">
           {isAr ? "حيّا" : "hayya"}
           <span className="text-terra-400">.</span>
         </h1>

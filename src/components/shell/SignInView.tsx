@@ -293,7 +293,7 @@ export function SignInView() {
             <LangSwitch tone="dark" className="h-9" />
           </div>
           <div>
-            <p className="font-display text-[clamp(56px,10vw,112px)] font-bold leading-[0.85] tracking-[-0.04em] text-ivory">
+            <p className="font-brand text-[clamp(56px,10vw,112px)] font-semibold leading-[0.85] tracking-[-0.03em] text-ivory">
               {isAr ? "حيّا" : "hayya"}
               <span className="text-terra-400">.</span>
             </p>

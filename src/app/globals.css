@@ -125,6 +125,13 @@
   letter-spacing: -0.025em;
 }
 
+/* The hayya wordmark only: the brand keeps its original typefaces. */
+@utility font-brand {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
 /* The two heading sizes every page uses: a page title and a section title. */
 @utility type-page {
   font-family: var(--font-display);
@@ -218,6 +225,11 @@
 /* Arabic text anywhere (also short Arabic lines inside the English interface) uses Arabic typefaces. */
 :lang(ar) {
   font-family: var(--font-arabic), var(--font-jakarta), ui-sans-serif, sans-serif;
+  letter-spacing: 0;
+}
+:lang(ar) .font-brand,
+.font-brand:lang(ar) {
+  font-family: var(--font-arabic-display), var(--font-arabic), serif;
   letter-spacing: 0;
 }
 :lang(ar) .font-display,

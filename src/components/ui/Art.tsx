@@ -44,7 +44,7 @@ export function BizLogo({ business, className }: { business: Pick<Business, "id"
       role="img"
       aria-label={tx("{v0} logo", { v0: name })}
       title={tx("{v0} logo", { v0: name })}
-      className={cx("relative inline-flex shrink-0 items-center justify-center rounded-2xl font-display font-semibold text-white ring-2 ring-white", className ?? "h-12 w-12 text-[17px]")}
+      className={cx("relative inline-flex shrink-0 items-center justify-center rounded-2xl font-brand font-semibold text-white ring-2 ring-white", className ?? "h-12 w-12 text-[17px]")}
       style={{ background: `radial-gradient(circle at 30% 25%, rgba(255,255,255,0.3), transparent 60%), ${c}` }}
     >
       <span className="absolute inset-[3px] rounded-[13px] border border-white/35" aria-hidden="true" />

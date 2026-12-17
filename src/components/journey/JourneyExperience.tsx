@@ -290,7 +290,7 @@ export function JourneyExperience() {
           <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-4 pt-[max(14px,env(safe-area-inset-top))] sm:px-8 sm:pt-6">
             <Link href="/" className="pointer-events-auto flex items-center gap-2 text-[13px] font-semibold tracking-[0.02em]" aria-label={tx("Leave the journey and return to Hayya")}>
               <ArrowLeft className="h-4 w-4" />
-              <span className="font-display font-semibold text-[20px] leading-none">{tx("hayya.")}</span>
+              <span className="font-brand text-[20px] leading-none">{tx("hayya.")}</span>
             </Link>
             <div className="pointer-events-auto flex items-center gap-1.5">
               {!final && (

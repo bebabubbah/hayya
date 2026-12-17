@@ -148,7 +148,7 @@ Deployed on 15 Dec 2026 together with the shared data below.
 
 ## Polish pass: font, accounts, follows, messages (17 Dec 2026)
 
-- **Font**: Plus Jakarta Sans everywhere (headings and text), IBM Plex Sans Arabic for Arabic. Two shared heading styles (`type-page`, `type-section` in globals.css) used by every page; all-caps tracked labels replaced with sentence case.
+- **Font**: Plus Jakarta Sans for headings and text, IBM Plex Sans Arabic for Arabic. The hayya wordmark and business monograms keep Fraunces (and Amiri for حيّا) through `font-brand`. Two shared heading styles (`type-page`, `type-section` in globals.css) used by every page; all-caps tracked labels replaced with sentence case.
 - **Ids**: record ids get 64 random bits (`src/lib/ids.ts`) so two devices can't make the same id.
 - **Personal accounts** (`src/lib/account.ts`): Create account on the sign-in screen; permanent UUID; on the device only, with the public part shared as a `profiles` record. Signed in, you are a resident. Identity: `src/lib/identity.ts`, `useMe`, `useViewer`, `useMyId`.
 - **Follows** (`src/lib/social.ts`, `src/store/socialSlice.ts`): follow businesses and organisers from storefronts, organiser profiles and event pages; follower counts; Profile → People you follow and their upcoming events; followers notified when an event is published.

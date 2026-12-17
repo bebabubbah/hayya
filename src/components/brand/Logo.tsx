@@ -17,7 +17,7 @@ export function Mark({ size = 36, className }: { size?: number; className?: stri
 
 export function Wordmark({ className, tone = "ink" }: { className?: string; tone?: "ink" | "light" }) {
   return (
-    <span className={cx("font-display text-[26px] font-semibold leading-none tracking-tight", tone === "ink" ? "text-ink" : "text-ivory", className)}>
+    <span className={cx("font-brand text-[26px] font-semibold leading-none tracking-tight", tone === "ink" ? "text-ink" : "text-ivory", className)}>
       hayya<span className="text-terra-500">.</span>
     </span>
   );
