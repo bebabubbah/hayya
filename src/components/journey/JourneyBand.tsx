@@ -21,7 +21,7 @@ export function JourneyBand() {
       <div className="relative flex min-h-[260px] flex-col justify-between gap-6 p-6 sm:min-h-[300px] sm:p-10">
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/75">{tx("3D journey")}</p>
         <div>
-          <h2 className="font-display text-[40px] leading-[0.95] tracking-[-0.02em] sm:text-[64px]">{tx("From sand to stars")}</h2>
+          <h2 className="font-display font-semibold text-[40px] leading-[0.95] tracking-[-0.02em] sm:text-[64px]">{tx("From sand to stars")}</h2>
           <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-semibold text-[#141a3a]">
             {tx("Begin the journey")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </span>

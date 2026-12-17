@@ -4,8 +4,9 @@
    Warm ivory canvas, sand neutrals, terracotta primary, olive & sage
    secondaries, saffron for rewards, a deep night tone for evening content. */
 @theme {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* One family for the whole app: headings use the same face, set tighter. */
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --color-ivory: #fbf7f0;
   --color-paper: #f6efe4;
@@ -94,7 +95,6 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
   }
   ::selection {
     background: var(--color-terra-100);
@@ -122,8 +122,7 @@
 
 @utility font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
 }
 
 /* Paper grain used on hero panels — very subtle */
@@ -194,16 +193,16 @@
 /* ───────── Arabic and right-to-left ───────── */
 /* Arabic text anywhere (also short Arabic lines inside the English interface) uses Arabic typefaces. */
 :lang(ar) {
-  font-family: var(--font-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-jakarta), ui-sans-serif, sans-serif;
   letter-spacing: 0;
 }
 :lang(ar) .font-display,
 .font-display:lang(ar) {
-  font-family: var(--font-arabic-display), var(--font-arabic), serif;
+  font-family: var(--font-arabic), var(--font-jakarta), sans-serif;
   letter-spacing: 0;
 }
 html[lang="ar"] body {
-  font-family: var(--font-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-jakarta), ui-sans-serif, sans-serif;
   font-feature-settings: normal;
 }
 /* Latin letter-spacing and capitals have no meaning in Arabic script. */

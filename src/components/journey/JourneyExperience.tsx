@@ -290,7 +290,7 @@ export function JourneyExperience() {
           <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 px-4 pt-[max(14px,env(safe-area-inset-top))] sm:px-8 sm:pt-6">
             <Link href="/" className="pointer-events-auto flex items-center gap-2 text-[13px] font-semibold tracking-[0.02em]" aria-label={tx("Leave the journey and return to Hayya")}>
               <ArrowLeft className="h-4 w-4" />
-              <span className="font-display text-[20px] leading-none">{tx("hayya.")}</span>
+              <span className="font-display font-semibold text-[20px] leading-none">{tx("hayya.")}</span>
             </Link>
             <div className="pointer-events-auto flex items-center gap-1.5">
               {!final && (
@@ -328,7 +328,7 @@ export function JourneyExperience() {
               <span className="tabular-nums">{ch.num}</span> / 0{chapters.length} · {tx(ch.kicker)}
             </p>
             <h1 className="mt-3 font-display text-[44px] font-normal leading-[0.95] tracking-[-0.02em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] sm:text-[76px] lg:text-[96px]">{tx(ch.title)}</h1>
-            <p lang="ar" dir="rtl" className="mt-2 text-end [[dir=rtl]_&]:text-start font-display text-[22px] text-white/80 sm:text-[30px]">
+            <p lang="ar" dir="rtl" className="mt-2 text-end [[dir=rtl]_&]:text-start font-display font-semibold text-[22px] text-white/80 sm:text-[30px]">
               {txOther(ch.title, ch.titleAr)}
             </p>
             <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-white/85 sm:text-[16px]">{tx(ch.line)}</p>
@@ -389,8 +389,8 @@ export function JourneyExperience() {
             </p>
             {panel.kind === "feature" ? (
               <>
-                <h2 className="mt-3 font-display text-[34px] leading-[1.02]">{tx(panel.feature.name)}</h2>
-                <p lang="ar" dir="rtl" className="mt-1 text-end [[dir=rtl]_&]:text-start font-display text-[20px] text-white/75">
+                <h2 className="mt-3 font-display font-semibold text-[34px] leading-[1.02]">{tx(panel.feature.name)}</h2>
+                <p lang="ar" dir="rtl" className="mt-1 text-end [[dir=rtl]_&]:text-start font-display font-semibold text-[20px] text-white/75">
                   {txOther(panel.feature.name, panel.feature.nameAr)}
                 </p>
                 <p className="mt-5 text-[15px] leading-relaxed text-white/85">{tx(panel.feature.body)}</p>
@@ -406,8 +406,8 @@ export function JourneyExperience() {
               </>
             ) : (
               <>
-                <h2 className="mt-3 font-display text-[34px] leading-[1.02]">{tx(panel.chapter.title)}</h2>
-                <p lang="ar" dir="rtl" className="mt-1 text-end [[dir=rtl]_&]:text-start font-display text-[20px] text-white/75">
+                <h2 className="mt-3 font-display font-semibold text-[34px] leading-[1.02]">{tx(panel.chapter.title)}</h2>
+                <p lang="ar" dir="rtl" className="mt-1 text-end [[dir=rtl]_&]:text-start font-display font-semibold text-[20px] text-white/75">
                   {txOther(panel.chapter.title, panel.chapter.titleAr)}
                 </p>
                 <p className="mt-5 text-[15px] leading-relaxed text-white/85">{tx(panel.chapter.line)}</p>
@@ -439,8 +439,8 @@ export function JourneyExperience() {
       {loading && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0b0d16] px-6 text-center">
           <LineArt progress={load} reduced={reduced} />
-          <h1 className="mt-3 font-display text-[40px] leading-[0.98] tracking-[-0.02em] sm:text-[64px]">{tx("From sand to stars")}</h1>
-          <p dir="auto" className="mt-2 font-display text-[22px] text-white/75 sm:text-[28px]">
+          <h1 className="mt-3 font-display font-semibold text-[40px] leading-[0.98] tracking-[-0.02em] sm:text-[64px]">{tx("From sand to stars")}</h1>
+          <p dir="auto" className="mt-2 font-display font-semibold text-[22px] text-white/75 sm:text-[28px]">
             {txOther("From sand to stars", "من الرمل إلى النجوم")}
           </p>
           <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-white/65">
@@ -489,8 +489,8 @@ function TownCard({ id, onMore }: { id: string; onMore: (f: Feature) => void }) 
   return (
     <div key={id} className={cx("pointer-events-auto absolute bottom-[max(88px,calc(env(safe-area-inset-bottom)+80px))] start-4 end-4 max-w-[400px] rounded-3xl p-5 sm:bottom-10 sm:start-8 md:start-[18%]", glass, "animate-[hy-fade-up_0.5s_ease-out]")} aria-live="polite">
       <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">{tx("Towns of Al Dhafra")}</p>
-      <h2 className="mt-2 font-display text-[34px] leading-none sm:text-[44px]">{tx(f.name)}</h2>
-      <p dir="auto" className="mt-1 font-display text-[18px] text-white/70">
+      <h2 className="mt-2 font-display font-semibold text-[34px] leading-none sm:text-[44px]">{tx(f.name)}</h2>
+      <p dir="auto" className="mt-1 font-display font-semibold text-[18px] text-white/70">
         {txOther(f.name, f.nameAr)}
       </p>
       <p className="mt-3 text-[14px] leading-relaxed text-white/85">{tx(f.body)}</p>
@@ -534,7 +534,7 @@ function Unsupported() {
         <Link href="/" className="inline-flex items-center gap-2 text-[13px] font-semibold">
           <ArrowLeft className="h-4 w-4" /> {tx("Back to Hayya")}
         </Link>
-        <h1 className="mt-6 font-display text-[40px] leading-tight">{tx("From sand to stars")}</h1>
+        <h1 className="mt-6 font-display font-semibold text-[40px] leading-tight">{tx("From sand to stars")}</h1>
         <p className="mt-3 text-[14.5px] leading-relaxed text-white/75">{tx("3D isn't supported on this device.")}</p>
         <ol className="mt-8 space-y-6">
           {chapters.map((c) => (
@@ -542,7 +542,7 @@ function Unsupported() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/55">
                 {c.num} · {tx(c.kicker)}
               </p>
-              <h2 className="mt-2 font-display text-[28px]">
+              <h2 className="mt-2 font-display font-semibold text-[28px]">
                 {tx(c.title)} <span dir="auto" className="text-white/60">· {txOther(c.title, c.titleAr)}</span>
               </h2>
               <p className="mt-2 text-[14.5px] leading-relaxed text-white/80">{tx(c.line)}</p>

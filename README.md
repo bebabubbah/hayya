@@ -57,7 +57,7 @@ Without them, everything still works: data stays in the browser and AI features 
 ## Stack
 
 - **Next.js 16** (App Router, Cache Components, Turbopack), **React 19**, **TypeScript**
-- **Tailwind CSS v4** with a custom theme (ivory, sand, terracotta, olive, sage, saffron). Fonts: Manrope and Fraunces.
+- **Tailwind CSS v4** with a custom theme (ivory, sand, terracotta, olive, sage, saffron). Fonts: Plus Jakarta Sans (one family for headings and text) and IBM Plex Sans Arabic.
 - **Leaflet** with **OpenStreetMap** tiles (no API key)
 - **zustand** (persisted to localStorage) for app state, synced to **Postgres** (Neon, `@neondatabase/serverless`) through `/api/sync`
 - **three.js** for the 3D scenes and companions

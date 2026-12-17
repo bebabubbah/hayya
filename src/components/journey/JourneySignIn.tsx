@@ -35,8 +35,8 @@ export function JourneySignIn({ onClose, onAgain, className }: { onClose?: () =>
           <X className="h-4 w-4" />
         </button>
       )}
-      <p className="font-display text-[26px] leading-none">{tx("hayya.")}</p>
-      <h2 id="signin-h" className="mt-5 font-display text-[30px] leading-[1.05] sm:text-[34px]">
+      <p className="font-display font-semibold text-[26px] leading-none">{tx("hayya.")}</p>
+      <h2 id="signin-h" className="mt-5 font-display font-semibold text-[30px] leading-[1.05] sm:text-[34px]">
         {tx("Welcome to Al Dhafra")}
       </h2>
 
