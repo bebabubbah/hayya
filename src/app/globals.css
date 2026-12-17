@@ -4,9 +4,9 @@
    Warm ivory canvas, sand neutrals, terracotta primary, olive & sage
    secondaries, saffron for rewards, a deep night tone for evening content. */
 @theme {
-  /* Body text, buttons and labels: Dafora. Headings: Anallop (missing dashes fall back to Dafora). */
-  --font-sans: var(--font-dafora), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-anallop), var(--font-dafora), ui-sans-serif, system-ui, sans-serif;
+  /* Body text, buttons and labels: Quicksand. Headings: Comfortaa. */
+  --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-comfortaa), var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
 
   --color-ivory: #fbf7f0;
   --color-paper: #f6efe4;
@@ -122,8 +122,8 @@
 
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: 0.005em;
-  /* Anallop has one heavy weight: don't let the browser fake a bolder one */
+  letter-spacing: -0.005em;
+  /* Comfortaa has 300, 400 and 700: don't let the browser fake the weights in between */
   font-synthesis-weight: none;
 }
 
@@ -137,11 +137,11 @@
 /* The two heading sizes every page uses: a page title and a section title. */
 @utility type-page {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-synthesis-weight: none;
   font-size: 28px;
-  line-height: 1.1;
-  letter-spacing: 0.005em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
   @media (width >= 40rem) {
     font-size: 34px;
@@ -149,7 +149,7 @@
 }
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-synthesis-weight: none;
   font-size: 21px;
   line-height: 1.2;
@@ -228,7 +228,7 @@
 /* ───────── Arabic and right-to-left ───────── */
 /* Arabic text anywhere (also short Arabic lines inside the English interface) uses Arabic typefaces. */
 :lang(ar) {
-  font-family: var(--font-arabic), var(--font-dafora), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-quicksand), ui-sans-serif, sans-serif;
   letter-spacing: 0;
 }
 :lang(ar) .font-brand,
@@ -238,11 +238,11 @@
 }
 :lang(ar) .font-display,
 .font-display:lang(ar) {
-  font-family: var(--font-arabic), var(--font-dafora), sans-serif;
+  font-family: var(--font-arabic), var(--font-quicksand), sans-serif;
   letter-spacing: 0;
 }
 html[lang="ar"] body {
-  font-family: var(--font-arabic), var(--font-dafora), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-quicksand), ui-sans-serif, sans-serif;
   font-feature-settings: normal;
 }
 /* Latin letter-spacing and capitals have no meaning in Arabic script. */

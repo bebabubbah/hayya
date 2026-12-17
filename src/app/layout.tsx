@@ -6,17 +6,25 @@ import { AppShell } from "@/components/shell/AppShell";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
-// App fonts from dafont: Dafora (Slide Shoot Type) for text, Anallop (Marvadesign) for headings. See README credits.
-const dafora = localFont({ src: "./fonts/Dafora.ttf", variable: "--font-dafora", display: "swap", weight: "400" });
-const anallop = localFont({
+// App fonts from dafont, both under the SIL Open Font Licence (licence files next to them):
+// Quicksand (Andrew Paglinawan) for text, Comfortaa (Johan Aakerlund) for headings. See README credits.
+const quicksand = localFont({
   src: [
-    { path: "./fonts/Anallop.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/Anallop-Italic.ttf", weight: "400", style: "italic" },
+    { path: "./fonts/Quicksand_Light.otf", weight: "300", style: "normal" },
+    { path: "./fonts/Quicksand_Book.otf", weight: "400", style: "normal" },
+    { path: "./fonts/Quicksand_Bold.otf", weight: "700", style: "normal" },
   ],
-  variable: "--font-anallop",
+  variable: "--font-quicksand",
   display: "swap",
-  // The free demo of Anallop has placeholder blocks instead of numbers: leave 0-9 out, so they come from Dafora.
-  declarations: [{ prop: "unicode-range", value: "U+0000-002F, U+003A-FFFF" }],
+});
+const comfortaa = localFont({
+  src: [
+    { path: "./fonts/Comfortaa-Light.ttf", weight: "300", style: "normal" },
+    { path: "./fonts/Comfortaa-Regular.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/Comfortaa-Bold.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-comfortaa",
+  display: "swap",
 });
 // The hayya wordmark keeps its own typefaces (brand): Fraunces, and Amiri for حيّا.
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], display: "swap", axes: ["SOFT", "opsz"] });
@@ -42,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" dir="ltr" translate="no" suppressHydrationWarning className={`${dafora.variable} ${anallop.variable} ${fraunces.variable} ${plexArabic.variable} ${amiri.variable} antialiased`}>
+    <html lang="en" dir="ltr" translate="no" suppressHydrationWarning className={`${quicksand.variable} ${comfortaa.variable} ${fraunces.variable} ${plexArabic.variable} ${amiri.variable} antialiased`}>
       <head>
         {/* Hayya has its own English/Arabic switch; stop browsers from machine-translating it on top. */}
         <meta name="google" content="notranslate" />
