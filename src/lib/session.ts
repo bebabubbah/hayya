@@ -1,7 +1,7 @@
 // Demo sign-in. There are no real accounts: the four demo personas each have a sample email, and signing in
 // with one of them picks that persona. Whether this device is signed in is kept in localStorage only;
 // nothing is sent to a server and no password is stored or checked against anything.
-import type { Role } from "./types";
+import type { Role } from "./types.ts";
 
 const KEY = "hayya-signed-in";
 

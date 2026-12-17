@@ -76,6 +76,7 @@ export const en = {
   "role.organiser": "Young organiser",
   "role.business": "Local business",
   "role.admin": "Moderator",
+  "role.resident": "Resident",
 
   // places
   "area.Al Dhafra": "Al Dhafra",

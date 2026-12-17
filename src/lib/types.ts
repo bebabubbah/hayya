@@ -601,6 +601,8 @@ export interface AppNotification {
   at: string;
   read: boolean;
   roles: Role[];
+  /** When set, only these people see it (personal accounts and follow updates); `roles` is then ignored. */
+  userIds?: string[];
 }
 
 // ─── Commerce ───────────────────────────────────────────

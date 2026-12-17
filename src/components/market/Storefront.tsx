@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { CalendarHeart, ChevronLeft, Clock, Handshake, Home, MapPin, MessageCircle, Star, Store, Truck } from "lucide-react";
+import { CalendarHeart, ChevronLeft, Clock, Handshake, Home, MapPin, Star, Store, Truck } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businessById } from "@/data/businesses";
 import { DEMO_NOW } from "@/lib/format";
 import { Photo } from "@/components/ui/Photo";
 import { Badge, EmptyState, pageClass } from "@/components/ui/primitives";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { LinkButton } from "@/components/ui/Button";
 import { DemoTag } from "@/components/ui/trust";
 import { BizLogo } from "@/components/ui/Art";
 import { SaveButton } from "@/components/cards/SaveButton";
 import { EventCard, ProductCard } from "@/components/cards/cards";
-import { AskSellerModal } from "./AskSellerModal";
+import { FollowButton, FollowerCount, MessageButton } from "@/components/social/SocialButtons";
 import { tx } from "@/lib/i18n";
 
 export function Storefront() {
@@ -22,7 +22,6 @@ export function Storefront() {
   const products = useHayya((s) => s.products);
   const events = useHayya((s) => s.events);
   const progressQuest = useHayya((s) => s.progressQuest);
-  const [ask, setAsk] = useState(false);
   const biz = businessById(id);
 
   // Visiting a storefront counts toward the "Discover two independent businesses" quest.
@@ -79,11 +78,11 @@ export function Storefront() {
                 <span>{tx("Since")} {biz.since}</span>
               </p>
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button variant="secondary" icon={<MessageCircle className="h-4 w-4" />} onClick={() => setAsk(true)}>
-                {tx("Message")}
-              </Button>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <FollowButton type="business" targetId={biz.id} />
+              <MessageButton type="business" targetId={biz.id} />
               <SaveButton kind="businesses" id={biz.id} label={tx(biz.name)} variant="inline" />
+              <FollowerCount type="business" targetId={biz.id} />
             </div>
           </div>
 
@@ -140,7 +139,6 @@ export function Storefront() {
           </section>
         )}
       </div>
-      <AskSellerModal open={ask} onClose={() => setAsk(false)} businessId={biz.id} />
     </div>
   );
 }

@@ -15,6 +15,8 @@ import { DemoTag, StatusPill, TrustBadge } from "@/components/ui/trust";
 import { EventCard, PlaceCard, ProductCard, BusinessCard } from "@/components/cards/cards";
 import { ProfileCompanion } from "@/components/ghaf/ProfileCompanion";
 import { tx } from "@/lib/i18n";
+import { useMe } from "@/components/shell/useMe";
+import { FollowingSection } from "@/components/social/FollowingSection";
 
 const workspace: Record<string, { href: string; label: string }> = {
   member: { href: "/play", label: "Open passport" },
@@ -36,7 +38,8 @@ export function ProfileView() {
   const stampsEarned = useHayya((s) => s.stampsEarned);
   const [tab, setTab] = useState<SaveKind>("places");
 
-  const user = userById(demoAccounts[role].userId)!;
+  const me = useMe();
+  const user = userById(me.id) ?? userById(demoAccounts[role].userId)!;
   const lvl = levelFor(xp);
   const going = useMemo(() => events.filter((e) => rsvps.includes(e.id)), [events, rsvps]);
   const orders = useMemo(() => enquiries.filter((e) => e.from.includes("(you)")), [enquiries]);
@@ -56,12 +59,12 @@ export function ProfileView() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-3xl font-semibold">{tx(user.name)}</h1>
-            <Badge tone="terra">{tx(demoAccounts[role].label)}</Badge>
+            <Badge tone="terra">{me.label}</Badge>
           </div>
           <p className="text-[13.5px] text-ink-2">
-            @{user.handle} · {tx(user.area)} {tx("· joined")} {fmtDate(user.joined)}
+            {user.handle ? `@${user.handle} · ` : ""}{tx(user.area)} {tx("· joined")} {fmtDate(user.joined)}
           </p>
-          <p className="mt-2 max-w-2xl text-[14.5px] text-ink-2">{tx(user.bio)}</p>
+          {user.bio && <p className="mt-2 max-w-2xl text-[14.5px] text-ink-2">{tx(user.bio)}</p>}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {user.interests.map((i) => (
               <Badge key={i}>{tx(i)}</Badge>
@@ -83,7 +86,7 @@ export function ProfileView() {
         </div>
       </section>
 
-      <p className="mt-2"><DemoTag label="Fictional demo persona" /></p>
+      {!me.own && <p className="mt-2"><DemoTag label="Fictional demo persona" /></p>}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -100,6 +103,8 @@ export function ProfileView() {
       </div>
 
       <ProfileCompanion className="mt-6" />
+
+      <FollowingSection className="mt-10 scroll-mt-24" />
 
       <section id="going" className="mt-10 scroll-mt-24">
         <SectionHeader title={tx("You're going")} href="/events" />

@@ -24,7 +24,7 @@ import { collaborations as seedCollabs } from "@/data/organise";
 import { notifications as seedNotifications } from "@/data/notifications";
 import { initialStamps, quests, stamps, XP } from "@/data/play";
 import { businessById } from "@/data/businesses";
-import { demoAccounts, userById } from "@/data/users";
+import { demoAccounts, registerAccountProfiles, userById } from "@/data/users";
 import type { DraftMeta } from "@/lib/organise";
 import { seedMemories, storyById, type GhafMemory, type MemoryStatus } from "@/data/ghaf";
 import { defaultCompanion, type AnimalId, type Companion, type ItemSlot } from "@/data/wildlife";
@@ -44,7 +44,12 @@ import type { WildCompanion } from "@/data/companions";
 import { autoCheck } from "@/lib/moderation";
 import { translate, type Key } from "@/lib/i18n";
 import { DEMO_NOW } from "@/lib/format";
-import { eventsActions, eventsInitial, roleOfUser, seedEventsList, viewerFor, type EventsActions, type EventsState } from "./eventsSlice";
+import { newId } from "@/lib/ids";
+import { getActiveAccountId, setActiveAccountId } from "@/lib/identity";
+import { notifyFollowers, socialActions, socialInitial, type SocialActions, type SocialState } from "./socialSlice";
+import { publicPart, rememberAccountActive, type PublicProfile } from "@/lib/account";
+import { followersOf, isMyNotification } from "@/lib/social";
+import { eventsActions, eventsInitial, seedEventsList, viewerFor, type EventsActions, type EventsState } from "./eventsSlice";
 import { canManageEvent } from "@/lib/events/access";
 
 export type SaveKind = "places" | "events" | "products" | "businesses";
@@ -63,7 +68,9 @@ export interface Celebration {
   xp?: number;
 }
 
-interface State extends EventsState {
+interface State extends EventsState, SocialState {
+  /** This tab's own account id when signed in with one (not saved with the rest; see lib/identity). */
+  accountId: string | null;
   role: Role;
   area: Area | "All";
   saved: Record<SaveKind, string[]>;
@@ -109,7 +116,9 @@ interface State extends EventsState {
 
 export type NewContribution = Omit<Contribution, "id" | "status" | "flags" | "submittedAt" | "approvedAt" | "leafId" | "sample" | "availability" | "moderatorNote">;
 
-interface Actions extends EventsActions {
+interface Actions extends EventsActions, SocialActions {
+  /** Sign in with the device's own account (a resident), or with a demo persona. */
+  signInAccount: (p: PublicProfile) => void;
   setRole: (role: Role) => void;
   setArea: (area: Area | "All") => void;
   toggleSave: (kind: SaveKind, id: string) => boolean;
@@ -126,7 +135,8 @@ interface Actions extends EventsActions {
   redeem: (rewardId: string, cost: number) => string | null;
   dismissCelebration: () => void;
   markRead: (id: string) => void;
-  markAllRead: (role: Role) => void;
+  /** Marks everything addressed to the signed-in person as read. */
+  markAllRead: (role?: Role) => void;
   notify: (n: Omit<AppNotification, "id" | "at" | "read">) => void;
   submitSighting: (s: Sighting) => void;
   moderateSighting: (id: string, status: ModerationStatus, reason?: string) => void;
@@ -165,8 +175,8 @@ interface Actions extends EventsActions {
 }
 
 const nowISO = () => new Date().toISOString();
-let counter = 0;
-export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${(counter++).toString(36)}`;
+/** A new record id, unique across devices (see lib/ids). */
+export const uid = newId;
 
 const seedEnquiries: Enquiry[] = [
   {
@@ -254,6 +264,8 @@ const initialState = (): State => ({
     "u-khalid": { speciesId: "red-fox", name: "Thaloob", look: { eyes: "round", eyeColour: "#c08a2b", coat: 0, expression: "curious", accessory: "scarf", scarfColour: "#3f5b4a" }, createdAt: "2026-12-04T19:00:00+04:00", updatedAt: "2026-12-04T19:00:00+04:00" },
   },
   ...eventsInitial(),
+  ...socialInitial(),
+  accountId: null,
 });
 
 /** A notification written in both languages from translation keys. */
@@ -282,8 +294,20 @@ export const useHayya = create<State & Actions>()(
         ...initialState(),
 
         setRole: (role) => {
+          // picking a demo persona leaves your own account
           rememberRole(role);
-          set({ role });
+          rememberAccountActive(false);
+          setActiveAccountId(null);
+          set({ role, accountId: null });
+        },
+        signInAccount: (p) => {
+          rememberRole("member");
+          rememberAccountActive(true);
+          setActiveAccountId(p.id);
+          set({ role: "member", accountId: p.id });
+          const pub = publicPart(p);
+          const cur = get().profiles.find((x) => x.id === p.id);
+          if (!cur || JSON.stringify(cur) !== JSON.stringify(pub)) get().upsertProfile(pub);
         },
         setArea: (area) => set({ area }),
 
@@ -357,8 +381,7 @@ export const useHayya = create<State & Actions>()(
               rsvps: s.rsvps.filter((x) => x !== eventId),
               events: s.events.map((e) => (e.id === eventId && mine.status === "Going" && !next ? { ...e, registered: Math.max(0, e.registered - 1) } : e)),
             }));
-            const promoted = next ? roleOfUser(next.userId) : undefined;
-            if (promoted) get().notify({ kind: "event", title: "You have a place", body: `A place opened up at ${ev.title}. You're now going.`, href: `/events/${eventId}`, roles: [promoted] });
+            if (next) get().notifyPerson(next.userId, { kind: "event", title: "You have a place", body: `A place opened up at ${ev.title}. You're now going.`, href: `/events/${eventId}` });
             return false;
           }
           if (ev.status !== "Published") return false;
@@ -424,7 +447,11 @@ export const useHayya = create<State & Actions>()(
         dismissCelebration: () => set({ celebration: null }),
 
         markRead: (id) => set((s) => ({ notifications: s.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)) })),
-        markAllRead: (role) => set((s) => ({ notifications: s.notifications.map((n) => (n.roles.includes(role) ? { ...n, read: true } : n)) })),
+        markAllRead: () => {
+          const me = currentUserId(get().role);
+          const own = get().accountId;
+          set((s) => ({ notifications: s.notifications.map((n) => (isMyNotification(n, s.role, me, !!own) ? { ...n, read: true } : n)) }));
+        },
         notify: (n) => set((s) => ({ notifications: [{ ...n, id: uid("n"), at: nowISO(), read: false }, ...s.notifications] })),
 
         submitSighting: (sighting) => {
@@ -464,13 +491,20 @@ export const useHayya = create<State & Actions>()(
           const ev = get().events.find((e) => e.id === id);
           set((s) => ({ events: s.events.map((x) => (x.id === id ? { ...x, status: approve ? "Published" : "Rejected" } : x)) }));
           if (!ev) return;
-          get().notify({
+          get().notifyPerson(ev.organiserId, {
             kind: "event",
             title: approve ? "Your event is published" : "Your event needs changes",
             body: approve ? `${ev.title} is now live in What's Happening and on the map.` : `${ev.title} wasn't approved. Check the moderator's note and resubmit.`,
             href: approve ? `/events/${id}` : `/organise/events/${id}`,
-            roles: [roleOfUser(ev.organiserId) ?? "organiser"],
           });
+          if (approve) {
+            // people who follow the organiser or a business taking part hear about it
+            const host = get();
+            const organiser = userById(ev.organiserId)?.name ?? "An organiser you follow";
+            notifyFollowers(host, "organiser", ev.organiserId, { kind: "event", title: `New event from ${organiser}`, body: ev.title, href: `/events/${id}` });
+            for (const sp of ev.sponsors ?? [])
+              notifyFollowers(host, "business", sp.businessId, { kind: "event", title: `${businessById(sp.businessId)?.name ?? "A business you follow"} is part of a new event`, body: ev.title, href: `/events/${id}` }, followersOf(host.follows, "organiser", ev.organiserId));
+          }
           if (approve && ev.organiserId === demoAccounts.organiser.userId) {
             award(XP.organiseEvent, `Event published: ${ev.title}`);
             grantStamp("st-host", XP.organiseEvent);
@@ -670,6 +704,7 @@ export const useHayya = create<State & Actions>()(
           }),
 
         ...eventsActions(set as never, get as never),
+        ...socialActions(set as never, get as never),
 
         resetDemo: () => set({ ...initialState() }),
       };
@@ -693,12 +728,18 @@ export const useHayya = create<State & Actions>()(
       partialize: (s) => {
         // role is kept per tab (see rememberRole) so two tabs can be two people without fighting over it
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { celebration, role, ...rest } = s;
+        const { celebration, role, accountId, ...rest } = s;
         return rest;
       },
     },
   ),
 );
+
+// Shared profiles of personal accounts become known people for userById (names on messages, followers, events).
+registerAccountProfiles(useHayya.getState().profiles);
+useHayya.subscribe((s, prev) => {
+  if (s.profiles !== prev.profiles) registerAccountProfiles(s.profiles);
+});
 
 const ROLE_KEY = "hayya-role";
 const ROLES: Role[] = ["member", "organiser", "business", "admin"];
@@ -729,5 +770,5 @@ export function publicContributions(s: Pick<State, "contributions" | "memories">
 
 /** Current persona for the active role. */
 export function currentUserId(role: Role) {
-  return demoAccounts[role].userId;
+  return (role === "member" ? getActiveAccountId() : null) ?? demoAccounts[role].userId;
 }

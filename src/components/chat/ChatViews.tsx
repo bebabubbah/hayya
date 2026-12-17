@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/Field";
 import { toast } from "@/components/ui/Toast";
 import type { ChatMessage, HayyaEvent } from "@/lib/types";
 import { unreadCount, useViewer, visibleMessages } from "@/components/events/hooks";
+import { ChatRules, DmInboxList, useMyThreads } from "@/components/social/DmViews";
 
 const NONE: string[] = [];
 
@@ -57,6 +58,7 @@ function useMyChats() {
 export function ChatInbox() {
   const v = useViewer();
   const list = useMyChats();
+  const threads = useMyThreads();
   const chat = useHayya((s) => s.chat);
   const read = useHayya((s) => s.chatRead);
   const blocks = useHayya((s) => s.chatBlocks[v.userId] ?? NONE);
@@ -72,7 +74,17 @@ export function ChatInbox() {
 
   return (
     <div className={cx(pageClass, "max-w-3xl")}>
-      <h1 className="mb-6 font-display text-[30px] font-semibold tracking-tight">{tx("Chats")}</h1>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-[30px] font-semibold tracking-tight">{tx("Chats")}</h1>
+        <ChatRules />
+      </div>
+      {threads.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-[15px] font-bold text-ink">{tx("Messages")}</h2>
+          <DmInboxList />
+        </section>
+      )}
+      {threads.length > 0 && <h2 className="mb-3 text-[15px] font-bold text-ink">{tx("Event chats")}</h2>}
       {rows.length === 0 ? (
         <EmptyState
           icon={<MessagesSquare className="h-5 w-5" />}
@@ -187,7 +199,7 @@ export function ChatRoom() {
       <div className="flex-1 overflow-y-auto border-line bg-sand-50/60 px-4 py-4 sm:border-x" aria-live="polite">
         <p className="mx-auto mb-4 flex max-w-md items-center justify-center gap-1.5 text-[11.5px] text-ink-3">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-olive-600" />
-          {tx("Nicknames only")}
+          {tx("Everyone here is anonymous except the organiser")}
         </p>
         {msgs.length === 0 && <p className="py-10 text-center text-sm text-ink-3">{tx("No messages yet")}</p>}
         <ul className="space-y-3">

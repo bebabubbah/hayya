@@ -35,6 +35,9 @@ export function AdminDashboard() {
   const events = useHayya((s) => s.events);
   const listings = useHayya((s) => s.listings);
   const chatReports = useHayya((s) => s.chatReports);
+  const dmReports = useHayya((s) => s.dmReports);
+  const dms = useHayya((s) => s.dms);
+  const resolveDm = useHayya((s) => s.resolveDmReport);
   const chat = useHayya((s) => s.chat);
   const allEvents = useHayya((s) => s.events);
   const reports = useHayya((s) => s.reports);
@@ -50,7 +53,7 @@ export function AdminDashboard() {
   const verifiable = useMemo(() => sightings.filter((s) => s.status === "Approved" && s.trust !== "Officially verified").slice(0, 4), [sightings]);
   const pendingEvents = useMemo(() => events.filter((e) => e.status === "Pending review"), [events]);
   const pendingListings = listings.filter((l) => l.status === "Pending review");
-  const openChat = chatReports.filter((r) => r.status === "Open");
+  const openChat = [...chatReports, ...dmReports].filter((r) => r.status === "Open");
   const openReports = reports.filter((r) => r.status === "Open");
 
   return (
@@ -276,7 +279,7 @@ export function AdminDashboard() {
         {/* Event chat reports */}
         <section id="chat" className="scroll-mt-32">
           <SectionHeader title={tx("Reported chat messages")} />
-          {chatReports.length === 0 && <p className="rounded-2xl bg-paper p-4 text-[13.5px] text-ink-2">{tx("No reports")}</p>}
+          {chatReports.length === 0 && dmReports.length === 0 && <p className="rounded-2xl bg-paper p-4 text-[13.5px] text-ink-2">{tx("No reports")}</p>}
           <ul className="space-y-3">
             {chatReports.map((r) => {
               const m = chat.find((x) => x.id === r.messageId);
@@ -297,6 +300,31 @@ export function AdminDashboard() {
                         {tx("Remove message")}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => { resolveChat(r.id, "Dismissed"); toast(tx("Report dismissed"), undefined, "info"); }}>
+                        {tx("Dismiss")}
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+            {dmReports.map((r) => {
+              const m = dms.find((x) => x.id === r.messageId);
+              return (
+                <li key={r.id} className="rounded-2xl border border-line bg-white p-4 shadow-card">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold">{tx("Direct message")}</p>
+                    <StatusPill status={r.status} />
+                  </div>
+                  <p className="mt-1.5 rounded-xl bg-sand-50 p-2.5 text-[13.5px]">“{m?.text ?? tx("(message no longer available)")}”</p>
+                  <p className="mt-1 text-[12.5px] text-ink-3">
+                    {tx("Reason:")} {r.reason} · {timeAgo(r.at)}
+                  </p>
+                  {r.status === "Open" && (
+                    <div className="mt-3 flex gap-2">
+                      <Button size="sm" variant="danger" onClick={() => { resolveDm(r.id, "Removed"); toast(tx("Message removed")); }}>
+                        {tx("Remove message")}
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => { resolveDm(r.id, "Dismissed"); toast(tx("Report dismissed"), undefined, "info"); }}>
                         {tx("Dismiss")}
                       </Button>
                     </div>

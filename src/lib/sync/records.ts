@@ -16,6 +16,11 @@ export const SYNCED = {
   supportRequests: "list",
   feedback: "list",
   notifications: "list",
+  profiles: "list",
+  follows: "list",
+  dmThreads: "list",
+  dms: "list",
+  dmReports: "list",
 } as const;
 
 export type Coll = keyof typeof SYNCED;
@@ -76,7 +81,7 @@ const time = (r: unknown) => {
   return typeof t === "string" ? t : "";
 };
 /** Display order the app expects for collections that grow over time. */
-const ORDER: Partial<Record<Coll, "asc" | "desc">> = { chat: "asc", notifications: "desc", announcements: "desc" };
+const ORDER: Partial<Record<Coll, "asc" | "desc">> = { chat: "asc", dms: "asc", notifications: "desc", announcements: "desc" };
 
 /**
  * Apply records from the server to a snapshot. Returns only the collections that changed, or null if nothing did.

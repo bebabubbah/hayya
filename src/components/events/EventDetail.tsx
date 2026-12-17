@@ -1,5 +1,6 @@
 "use client";
 
+import { FollowButton, MessageButton } from "@/components/social/SocialButtons";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -214,9 +215,10 @@ export function EventDetail() {
             {org && (
               <section>
                 <h2 className="mb-3 font-display text-2xl font-semibold">{tx("Organiser")}</h2>
-                <Link href={`/profile/${org.id}`} className="flex items-start gap-4 rounded-2xl border border-line bg-white p-4 hover:shadow-card">
+                <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-start">
+                <Link href={`/profile/${org.id}`} className="flex min-w-0 flex-1 items-start gap-4">
                   <Avatar name={org.name} color={org.color} size={52} />
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-semibold">
                       {tx(org.name)}
                       {org.age ? <span className="font-normal text-ink-3">, {org.age}</span> : null}
@@ -228,6 +230,11 @@ export function EventDetail() {
                     <p className="mt-1.5 text-[13px] font-semibold text-ink underline-offset-2 hover:underline">{tx("View organiser portfolio →")}</p>
                   </div>
                 </Link>
+                <div className="flex shrink-0 gap-2">
+                  <FollowButton type="organiser" targetId={org.id} size="sm" />
+                  <MessageButton type="organiser" targetId={org.id} size="sm" />
+                </div>
+                </div>
               </section>
             )}
 

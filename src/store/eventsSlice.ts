@@ -31,6 +31,8 @@ import { businessById } from "@/data/businesses";
 import { draftFromEvent, seedAnnouncements, seedBudget, seedCommitments, seedRegistrations, seedRequests } from "@/data/eventSupport";
 import { events as seedEvents } from "@/data/events";
 import { DEMO_NOW } from "@/lib/format";
+import { newId } from "@/lib/ids";
+import { getActiveAccountId } from "@/lib/identity";
 
 export interface EventsState {
   drafts: EventDraft[];
@@ -101,11 +103,11 @@ type Set = (p: Partial<Host> | ((s: Host) => Partial<Host>)) => void;
 type Get = () => Host;
 
 const nowISO = () => new Date().toISOString();
-let n = 0;
-const id = (p: string) => `${p}-${Date.now().toString(36)}${(n++).toString(36)}`;
+const id = newId;
 
 export function viewerFor(role: Role): Viewer {
-  const userId = demoAccounts[role].userId;
+  const own = role === "member" ? getActiveAccountId() : null;
+  const userId = own ?? demoAccounts[role].userId;
   return { userId, role, businessId: userById(userId)?.businessId };
 }
 

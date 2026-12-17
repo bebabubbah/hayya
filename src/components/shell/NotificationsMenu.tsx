@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Bell, CalendarDays, Camera, Handshake, Lightbulb, ShieldCheck, ShoppingBag, Target } from "lucide-react";
-import { useHayya } from "@/store/useHayya";
+import { currentUserId, useHayya } from "@/store/useHayya";
+import { isMyNotification } from "@/lib/social";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 import { cx, timeAgoIn } from "@/lib/format";
 import { useT } from "@/lib/i18n";
@@ -58,7 +59,9 @@ export function NotificationsMenu() {
   const [open, setOpen] = useState(false);
   const { t } = useT();
   const [filter, setFilter] = useState<"all" | "unread">("all");
-  const mine = all.filter((n) => n.roles.includes(role)).sort((a, b) => b.at.localeCompare(a.at));
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId(role);
+  const mine = all.filter((n) => isMyNotification(n, role, me, !!accountId)).sort((a, b) => b.at.localeCompare(a.at));
   const unread = mine.filter((n) => !n.read).length;
   const list = filter === "unread" ? mine.filter((n) => !n.read) : mine;
 

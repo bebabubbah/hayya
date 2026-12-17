@@ -73,6 +73,7 @@ export const ar: Record<Key, string> = {
   "role.organiser": "منظّم شاب",
   "role.business": "مشروع محلي",
   "role.admin": "مشرف",
+  "role.resident": "من السكان",
 
   "area.Al Dhafra": "الظفرة",
   "area.Liwa": "ليوا",

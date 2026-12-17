@@ -15,6 +15,7 @@ import { DemoTag } from "@/components/ui/trust";
 import { EventCard } from "@/components/cards/cards";
 import { Photo } from "@/components/ui/Photo";
 import { tx } from "@/lib/i18n";
+import { FollowButton, FollowerCount, MessageButton } from "@/components/social/SocialButtons";
 
 export function PublicProfile() {
   const { id } = useParams<{ id: string }>();
@@ -47,7 +48,7 @@ export function PublicProfile() {
             <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-terra-600">{isOrganiser ? tx("Community organiser") : user.role === "business" ? tx("Local business owner") : tx("{v0} · community member", { v0: levelFor(user.xp).current.name })}</p>
             <h1 className="mt-1 font-display text-[34px] font-semibold leading-tight">{tx(user.name)}</h1>
             <p className="text-[13.5px] text-ink-2">
-              @{user.handle} · {tx(user.area)}
+              {user.handle ? `@${user.handle} · ` : ""}{tx(user.area)}
               {user.age ? ` · ${user.age}` : ""} {tx("· on Hayya since")} {fmtDate(user.joined)}
             </p>
             <p className="mt-2 max-w-2xl text-[15px] text-ink-2">{tx(user.bio)}</p>
@@ -59,7 +60,16 @@ export function PublicProfile() {
               ))}
             </div>
           </div>
-          <DemoTag label="Fictional profile" />
+          <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+            {user.handle ? <DemoTag label="Fictional profile" /> : null}
+            {isOrganiser && (
+              <div className="flex flex-wrap items-center gap-2">
+                <FollowButton type="organiser" targetId={user.id} />
+                <MessageButton type="organiser" targetId={user.id} />
+              </div>
+            )}
+            {isOrganiser && <FollowerCount type="organiser" targetId={user.id} />}
+          </div>
         </div>
       </section>
 

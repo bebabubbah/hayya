@@ -6,8 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, MapPin, Search, ShoppingBag } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useHayya } from "@/store/useHayya";
-import { demoAccounts, userById } from "@/data/users";
 import { Avatar } from "@/components/ui/primitives";
+import { useMe } from "./useMe";
 import { CompanionAvatar } from "@/components/companion/CompanionAvatar";
 import type { Area } from "@/lib/types";
 import { cx } from "@/lib/format";
@@ -79,12 +79,11 @@ function HomeAware({ home, children }: { home: React.ReactNode; children: React.
 
 export function TopBar({ onSwitchRole }: { onSwitchRole: () => void }) {
   const router = useRouter();
-  const role = useHayya((s) => s.role);
   const cartCount = useHayya((s) => s.cart.reduce((n, l) => n + l.qty, 0));
-  const persona = userById(demoAccounts[role].userId)!;
-  const pal = useHayya((s) => s.companion3d[demoAccounts[role].userId]);
+  const me = useMe();
+  const pal = useHayya((s) => s.companion3d[me.id]);
   const [q, setQ] = useState("");
-  const { t, tv } = useT();
+  const { t } = useT();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -136,12 +135,12 @@ export function TopBar({ onSwitchRole }: { onSwitchRole: () => void }) {
           <NotificationsMenu />
           <button type="button" onClick={onSwitchRole} className="hidden items-center gap-2 rounded-xl py-1 ps-1 pe-2 hover:bg-sand-100 sm:flex" aria-label={t("shell.switchDemoRole")}>
             <span className="relative">
-              <Avatar name={persona.name} color={persona.color} size={32} />
+              <Avatar name={me.name} color={me.color} size={32} />
               {pal && <CompanionAvatar companion={pal} size={18} className="absolute -bottom-1 -end-1.5" />}
             </span>
             <span className="hidden text-start leading-tight xl:block">
-              <span className="block text-[13px] font-semibold text-ink">{tv(persona.name).split(" ")[0]}</span>
-              <span className="block text-[11px] text-ink-3">{t(`role.${role}`)}</span>
+              <span className="block text-[13px] font-semibold text-ink">{me.first}</span>
+              <span className="block text-[11px] text-ink-3">{me.label}</span>
             </span>
           </button>
         </div>

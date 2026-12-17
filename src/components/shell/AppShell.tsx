@@ -5,10 +5,11 @@ import Link from "next/link";
 import { InstallApp, ServiceWorker } from "./InstallApp";
 import { usePathname, useRouter } from "next/navigation";
 import { markSignedOut } from "@/lib/session";
+import { loadAccount, storedAccountActive } from "@/lib/account";
+import { useMe } from "./useMe";
 import { LogOut, Menu, RefreshCcw, Repeat2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { storedRole, useHayya } from "@/store/useHayya";
-import { demoAccounts, userById } from "@/data/users";
 import { cx } from "@/lib/format";
 import { Avatar } from "@/components/ui/primitives";
 import { Toaster, toast } from "@/components/ui/Toast";
@@ -27,6 +28,9 @@ function Hydrator() {
     void withoutPushAsync(() => useHayya.persist.rehydrate()).then(() => {
       const r = storedRole();
       if (r && r !== useHayya.getState().role) useHayya.setState({ role: r });
+      // this tab was signed in with the device's own account: restore it (and re-share its public profile)
+      const own = loadAccount();
+      if (own && storedAccountActive()) useHayya.getState().signInAccount(own);
       startSync();
     });
     // Another tab on this device saved: take its data (chat, RSVPs, proposals). The persona is not part of
@@ -124,10 +128,9 @@ function MobileTabs({ onMore }: { onMore: () => void }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const role = useHayya((s) => s.role);
   const [switcher, setSwitcher] = useState(false);
   const [more, setMore] = useState(false);
-  const persona = userById(demoAccounts[role].userId)!;
+  const me = useMe();
   const { t, lang } = useT();
   const router = useRouter();
   const signOut = () => {
@@ -159,10 +162,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="rounded-2xl border border-line bg-white p-3">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">{t("shell.demoRole")}</p>
             <div className="flex items-center gap-2.5">
-              <Avatar name={persona.name} color={persona.color} size={34} />
+              <Avatar name={me.name} color={me.color} size={34} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-semibold text-ink">{tx(persona.name)}</p>
-                <p className="truncate text-[12px] text-ink-2">{t(`role.${role}`)}</p>
+                <p className="truncate text-[13.5px] font-semibold text-ink">{me.name}</p>
+                <p className="truncate text-[12px] text-ink-2">{me.label}</p>
               </div>
             </div>
             <button

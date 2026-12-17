@@ -7,10 +7,13 @@ import { canManageEvent, isPublic } from "@/lib/events/access";
 import { DEMO_NOW } from "@/lib/format";
 import type { ChatMessage, HayyaEvent, Registration } from "@/lib/types";
 
-/** The signed-in demo persona. */
+/** The signed-in person: their own account or the demo persona. */
 export function useViewer() {
   const role = useHayya((s) => s.role);
-  return useMemo(() => viewerFor(role), [role]);
+  const accountId = useHayya((s) => s.accountId);
+  // accountId is read by viewerFor through lib/identity; it is listed so the viewer updates when it changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => viewerFor(role), [role, accountId]);
 }
 
 /** My live (not cancelled) registration for an event, if any. */

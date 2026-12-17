@@ -118,7 +118,17 @@ export const users: User[] = [
   { id: "u-hamad", name: "Hamad Sultan", handle: "hamad.s", role: "member", area: "Sila", bio: "", color: "#6f8a6a", interests: ["photography"], xp: 870, joined: "2026-07-19" },
 ];
 
-export const userById = (id: string) => users.find((u) => u.id === id);
+// People who made their own account (shared public profiles), registered by the store as they arrive.
+const accountUsers = new Map<string, User>();
+export function registerAccountProfiles(list: { id: string; name: string; area: User["area"]; color: string; joined: string }[]) {
+  accountUsers.clear();
+  for (const p of list) accountUsers.set(p.id, { id: p.id, name: p.name, handle: "", role: "member", area: p.area, bio: "", color: p.color, interests: [], xp: 0, joined: p.joined });
+}
+
+export const userById = (id: string) => users.find((u) => u.id === id) ?? accountUsers.get(id);
+
+/** The person who runs a business, if they have an account in the demo. */
+export const businessOwnerId = (businessId: string) => users.find((u) => u.businessId === businessId)?.id;
 
 export const demoAccounts: Record<"member" | "organiser" | "business" | "admin", { userId: string; label: string; blurb: string }> = {
   member: { userId: "u-layla", label: "Community member", blurb: "Explore, RSVP, shop local, collect stamps" },

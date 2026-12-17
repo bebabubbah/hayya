@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { dbConfigured, head, since, write } from "@/lib/sync/db";
 import { dedupe, invalid, LIMITS, type Change } from "@/lib/sync/records";
 import { autoCheck, hasPersonalInfo } from "@/lib/moderation";
+import { isValidProfile } from "@/lib/account";
+import { isValidDm, isValidFollow, isValidThread } from "@/lib/social";
 
 // Shared demo world. GET ?head=1 → { head }; GET ?since=N → { rows, head, more }; POST { changes } → { head }.
 // There are no real accounts in the prototype, so anyone with the link can write; the server limits size and
@@ -39,19 +41,24 @@ function limited(ip: string) {
 }
 
 const BAD_TEXT = new Set(["language", "harassment", "hate"]);
-const MESSAGE_COLLS = new Set(["chat", "announcements", "feedback"]);
+const MESSAGE_COLLS = new Set(["chat", "announcements", "feedback", "dms", "profiles"]);
+
+/** Shape checks for the people collections: a record that is not well formed is refused. */
+const SHAPE: Partial<Record<string, (d: unknown) => boolean>> = { profiles: isValidProfile, follows: isValidFollow, dmThreads: isValidThread, dms: isValidDm };
 
 /** Text people wrote in this record, for the automatic checks. */
 function textOf(c: Change): string {
   const d = c.data as Record<string, unknown>;
   const pick = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
-  return [pick("text"), pick("title"), pick("summary"), pick("description"), pick("message")].join("\n");
+  return [pick("text"), pick("title"), pick("summary"), pick("description"), pick("message"), pick("name"), pick("reason")].join("\n");
 }
 
 function refuse(c: Change): string | null {
   const why = invalid(c);
   if (why) return why;
   if (c.deleted) return null;
+  const shape = SHAPE[c.coll];
+  if (shape && !shape(c.data)) return "malformed record";
   const text = textOf(c);
   if (!text.trim()) return null;
   if (autoCheck({ title: "", description: text, hasPhoto: false, hasAudio: false }).some((f) => BAD_TEXT.has(f))) return "text breaks the guidelines";

@@ -23,7 +23,7 @@ const organise = item("/organise", "nav.organise", "nav.organise", Sparkles, (p)
 const map = item("/map", "nav.map", "nav.map.short", Map, (p) => p.startsWith("/map"));
 const market = item("/market", "nav.market", "nav.market.short", ShoppingBag, (p) => p.startsWith("/market"));
 const community = item("/community", "nav.community", "nav.community", UsersRound, (p) => p.startsWith("/community"));
-const chats = item("/chats", "nav.chats", "nav.chats", MessagesSquare, (p) => p.startsWith("/chats"));
+const chats = item("/chats", "nav.chats", "nav.chats", MessagesSquare, (p) => p.startsWith("/chats") || p.startsWith("/messages"));
 const profile = item("/profile", "nav.profile", "nav.profile", UserRound, (p) => p.startsWith("/profile"));
 
 export const primaryNav: NavItem[] = [home, events, organise, map, market, community, chats, profile];
