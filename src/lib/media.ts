@@ -5,6 +5,7 @@
 // this prototype has no media server, so a contribution's media is only visible on the device that made it.
 
 import { useEffect, useState } from "react";
+import { newId } from "./ids";
 
 const DB = "hayya-media";
 const STORE = "blobs";
@@ -39,7 +40,7 @@ function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<
 
 /** Store a blob and return its "idb:" reference. Throws if the device's storage is full. */
 export async function putMedia(blob: Blob): Promise<string> {
-  const id = `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const id = newId("m");
   await tx("readwrite", (s) => s.put(blob, id));
   return `idb:${id}`;
 }

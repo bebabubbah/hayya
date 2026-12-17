@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useHayya } from "@/store/useHayya";
+import { newId } from "@/lib/ids";
 import { apply, COLLS, dedupe, diff, LIMITS, type Change } from "./records";
 
 export type SyncStatus = "starting" | "live" | "offline" | "unavailable";
@@ -123,7 +124,7 @@ async function push() {
 
 function enqueue(changes: Change[]) {
   const list = readOutbox();
-  for (const c of changes) list.push({ ...c, k: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` });
+  for (const c of changes) list.push({ ...c, k: newId("q") });
   writeOutbox(list);
   schedulePush();
 }
