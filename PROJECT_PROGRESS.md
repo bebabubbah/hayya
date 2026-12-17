@@ -159,3 +159,9 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - **Navigation**: main menu is Home, Events, Organise, Marketplace, Chats, Profile; Live Map and Community head *More to explore* (nothing removed).
 - **Fixed**: a hydration mismatch when signed in with a personal account (render code now reads identity from the store).
 - Not done: a server for accounts and permissions; messages are readable in the raw shared data.
+
+## Fonts: Dafora and Anallop (17 Dec 2026)
+
+- At the owner's request, text uses **Dafora** and headings use **Anallop** (both from dafont.com, files in `src/app/fonts`, loaded with `next/font/local`; no new package). Plus Jakarta Sans removed. The wordmark keeps Fraunces/Amiri (`font-brand`); Arabic keeps IBM Plex Sans Arabic.
+- Anallop's free demo draws numbers as placeholder blocks, so its `unicode-range` leaves out 0–9 and numbers come from Dafora. Anallop has one heavy weight, so fake bolding is turned off on headings.
+- Licences: Dafora's file says personal use only; Anallop is a demo. Noted in the README credits; commercial use needs the designers' licences.

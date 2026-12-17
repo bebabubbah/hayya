@@ -4,9 +4,9 @@
    Warm ivory canvas, sand neutrals, terracotta primary, olive & sage
    secondaries, saffron for rewards, a deep night tone for evening content. */
 @theme {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  /* One family for the whole app: headings use the same face, set tighter. */
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Body text, buttons and labels: Dafora. Headings: Anallop (missing dashes fall back to Dafora). */
+  --font-sans: var(--font-dafora), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anallop), var(--font-dafora), ui-sans-serif, system-ui, sans-serif;
 
   --color-ivory: #fbf7f0;
   --color-paper: #f6efe4;
@@ -122,7 +122,9 @@
 
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: 0.005em;
+  /* Anallop has one heavy weight: don't let the browser fake a bolder one */
+  font-synthesis-weight: none;
 }
 
 /* The hayya wordmark only: the brand keeps its original typefaces. */
@@ -135,10 +137,11 @@
 /* The two heading sizes every page uses: a page title and a section title. */
 @utility type-page {
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 400;
+  font-synthesis-weight: none;
   font-size: 28px;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: 0.005em;
   color: var(--color-ink);
   @media (width >= 40rem) {
     font-size: 34px;
@@ -146,10 +149,11 @@
 }
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
+  font-synthesis-weight: none;
   font-size: 21px;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.005em;
   color: var(--color-ink);
   @media (width >= 40rem) {
     font-size: 24px;
@@ -224,7 +228,7 @@
 /* ───────── Arabic and right-to-left ───────── */
 /* Arabic text anywhere (also short Arabic lines inside the English interface) uses Arabic typefaces. */
 :lang(ar) {
-  font-family: var(--font-arabic), var(--font-jakarta), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-dafora), ui-sans-serif, sans-serif;
   letter-spacing: 0;
 }
 :lang(ar) .font-brand,
@@ -234,11 +238,11 @@
 }
 :lang(ar) .font-display,
 .font-display:lang(ar) {
-  font-family: var(--font-arabic), var(--font-jakarta), sans-serif;
+  font-family: var(--font-arabic), var(--font-dafora), sans-serif;
   letter-spacing: 0;
 }
 html[lang="ar"] body {
-  font-family: var(--font-arabic), var(--font-jakarta), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-dafora), ui-sans-serif, sans-serif;
   font-feature-settings: normal;
 }
 /* Latin letter-spacing and capitals have no meaning in Arabic script. */

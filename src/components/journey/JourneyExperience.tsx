@@ -327,7 +327,7 @@ export function JourneyExperience() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
               <span className="tabular-nums">{ch.num}</span> / 0{chapters.length} · {tx(ch.kicker)}
             </p>
-            <h1 className="mt-3 font-display text-[44px] font-normal leading-[0.95] tracking-[-0.02em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] sm:text-[76px] lg:text-[96px]">{tx(ch.title)}</h1>
+            <h1 className="mt-3 font-display text-[44px] font-normal leading-[0.95] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] sm:text-[76px] lg:text-[96px]">{tx(ch.title)}</h1>
             <p lang="ar" dir="rtl" className="mt-2 text-end [[dir=rtl]_&]:text-start font-display font-semibold text-[22px] text-white/80 sm:text-[30px]">
               {txOther(ch.title, ch.titleAr)}
             </p>
@@ -439,7 +439,7 @@ export function JourneyExperience() {
       {loading && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0b0d16] px-6 text-center">
           <LineArt progress={load} reduced={reduced} />
-          <h1 className="mt-3 font-display font-semibold text-[40px] leading-[0.98] tracking-[-0.02em] sm:text-[64px]">{tx("From sand to stars")}</h1>
+          <h1 className="mt-3 font-display font-semibold text-[40px] leading-[0.98] sm:text-[64px]">{tx("From sand to stars")}</h1>
           <p dir="auto" className="mt-2 font-display font-semibold text-[22px] text-white/75 sm:text-[28px]">
             {txOther("From sand to stars", "من الرمل إلى النجوم")}
           </p>

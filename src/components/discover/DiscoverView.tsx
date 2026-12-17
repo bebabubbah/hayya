@@ -235,7 +235,7 @@ function NearRow({ item }: { item: NearItem }) {
 function SectionTitle({ title, href, link }: { title: string; href?: string; link?: string }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
-      <h2 className="font-display text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[32px]">{title}</h2>
+      <h2 className="font-display text-[28px] font-semibold leading-none text-ink sm:text-[32px]">{title}</h2>
       {href && link && (
         <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-ink-2 hover:text-terra-600">
           {link} <ArrowRight className="h-4 w-4" />

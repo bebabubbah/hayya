@@ -450,7 +450,7 @@ export function GhafMode() {
           {/* title and today's status */}
           <section className={cx("pointer-events-none absolute inset-x-0 bottom-[max(24px,env(safe-area-inset-bottom))] px-5 sm:bottom-10 sm:start-8 sm:end-auto sm:max-w-[560px] sm:px-0", leaf && "max-sm:hidden")}>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">{t("ghaf.kicker")}</p>
-            <h1 className="mt-2 font-display font-semibold text-[44px] leading-[0.95] tracking-[-0.02em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] sm:text-[72px]">{t("ghaf.title")}</h1>
+            <h1 className="mt-2 font-display font-semibold text-[44px] leading-[0.95] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] sm:text-[72px]">{t("ghaf.title")}</h1>
             <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-white/85 sm:text-[15.5px]" aria-live="polite">
               {status}
             </p>
@@ -515,7 +515,7 @@ export function GhafMode() {
             <path d="M104 118 c 3 -4 8 -4 10 0 c -3 3 -7 3 -10 0Z" fill="#f3d37a" opacity={progress} />
           </svg>
           <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.26em] text-white/55">{t("ghaf.loaderKicker")}</p>
-          <h1 className="mt-3 font-display font-semibold text-[40px] leading-[0.98] tracking-[-0.02em] sm:text-[60px]">{t("ghaf.title")}</h1>
+          <h1 className="mt-3 font-display font-semibold text-[40px] leading-[0.98] sm:text-[60px]">{t("ghaf.title")}</h1>
           {!isAr && (
             <p lang="ar" dir="rtl" className="mt-2 font-display font-semibold text-[22px] text-white/75 sm:text-[28px]">
               حكاية غافة

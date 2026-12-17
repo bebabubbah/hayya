@@ -57,7 +57,7 @@ Without them, everything still works: data stays in the browser and AI features 
 ## Stack
 
 - **Next.js 16** (App Router, Cache Components, Turbopack), **React 19**, **TypeScript**
-- **Tailwind CSS v4** with a custom theme (ivory, sand, terracotta, olive, sage, saffron). Fonts: Plus Jakarta Sans (headings and text) and IBM Plex Sans Arabic; the hayya wordmark keeps Fraunces (Amiri in Arabic).
+- **Tailwind CSS v4** with a custom theme (ivory, sand, terracotta, olive, sage, saffron). Fonts: Dafora (text) and Anallop (headings), IBM Plex Sans Arabic for Arabic; the hayya wordmark keeps Fraunces (Amiri in Arabic).
 - **Leaflet** with **OpenStreetMap** tiles (no API key)
 - **zustand** (persisted to localStorage) for app state, synced to **Postgres** (Neon, `@neondatabase/serverless`) through `/api/sync`
 - **three.js** for the 3D scenes and companions
@@ -155,5 +155,7 @@ Sign in at `/signin` (the home page opens it until you sign in): type one of the
 - Calendar starts at December 2026 because the demo is pinned to 14 Dec 2026 (`DEMO_NOW` in `src/lib/format.ts`).
 
 ## Credits
+
+Fonts: **Dafora** by Slide Shoot Type and **Anallop** by Marvadesign, from dafont.com (`src/app/fonts`). Both are free versions: Dafora is "for personal use only" and Anallop is a demo whose numbers are placeholders (Hayya shows numbers in Dafora instead). Commercial use needs a licence from the designers. Fraunces, Amiri and IBM Plex Sans Arabic: Google Fonts (OFL).
 
 Photos: Wikimedia Commons contributors (CC BY / CC BY-SA / CC0; full list at `/credits`). Map data © OpenStreetMap contributors.
