@@ -30,11 +30,17 @@ export function CopilotView() {
   const saveDraft = useHayya((s) => s.saveDraft);
   const [idea, setIdea] = useState("");
   const [plan, setPlan] = useState<IdeaPlan | null>(null);
+  const [tooShort, setTooShort] = useState(false);
 
   const run = (text = idea) => {
-    if (text.trim().length < 8) return;
+    if (text.trim().length < 8) {
+      setTooShort(true);
+      return;
+    }
+    setTooShort(false);
     setIdea(text);
     setPlan(ideaToPlan(text));
+    requestAnimationFrame(() => document.getElementById("copilot-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   const toDraft = () => {
@@ -78,9 +84,15 @@ export function CopilotView() {
             run();
           }}
         >
-          <Textarea label="Your idea" rows={3} value={idea} maxLength={400} onChange={(e) => setIdea(e.target.value)} placeholder={tx(examples[0])} />
+          <Textarea label="Your idea" rows={3} value={idea} maxLength={400} onChange={(e) => {
+              setIdea(e.target.value);
+              if (tooShort) setTooShort(false);
+            }}
+            placeholder={`${tx("For example:")} ${tx(examples[0])}`}
+            error={tooShort ? "Write a few words about your idea first, or tap an example." : undefined}
+          />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="dark" disabled={idea.trim().length < 8} icon={<Lightbulb className="h-4 w-4" />}>
+            <Button type="submit" variant="dark" icon={<Lightbulb className="h-4 w-4" />}>
               {tx("Suggest a plan")}
             </Button>
             <span className="text-[12px] text-ink-3">{tx("Try:")}</span>
@@ -94,7 +106,7 @@ export function CopilotView() {
       </Card>
 
       {plan && (
-        <div className="mt-6 grid gap-4">
+        <div id="copilot-plan" className="mt-6 grid scroll-mt-20 gap-4">
           <Card className="grid gap-3 p-5 sm:grid-cols-2">
             <Input label="Working title" value={plan.title} onChange={(e) => setPlan({ ...plan, title: e.target.value })} />
             <Input label="Audience" value={plan.audience} onChange={(e) => setPlan({ ...plan, audience: e.target.value })} />

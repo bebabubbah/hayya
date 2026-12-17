@@ -49,3 +49,19 @@ test("a drafted proposal's purpose doesn't repeat the event summary", () => {
   const without = draftProposal(base);
   assert.notEqual(without.purpose, base.summary);
 });
+
+test("the co-pilot weighs every theme instead of taking the first word it knows", () => {
+  const yoga = ideaToPlan("yoga on the beach in Mirfa");
+  assert.equal(yoga.category, "Sports");
+  assert.ok(!/clean/i.test(yoga.activities.join(" ")));
+  assert.equal(ideaToPlan("a night market with food trucks").category, "Markets");
+  assert.equal(ideaToPlan("art exhibition by local students").title, "Art Exhibition");
+  assert.equal(ideaToPlan("a beach clean-up in Mirfa").category, "Volunteering");
+});
+
+test("the co-pilot understands Arabic ideas and town names", () => {
+  const p = ideaToPlan("أمسية شعر نبطي وقهوة للشباب في ليوا");
+  assert.equal(p.category, "Culture & heritage");
+  assert.equal(p.area, "Liwa");
+  assert.equal(p.audience, "Young people aged 16–30");
+});

@@ -25,30 +25,51 @@ export interface IdeaPlan {
 }
 
 const AREAS: [RegExp, Area][] = [
-  [/madinat\s*zayed|madinat\s*zaid/i, "Madinat Zayed"],
-  [/liwa|mezaira/i, "Liwa"],
-  [/mirfa|marfa/i, "Mirfa"],
-  [/ruwais/i, "Ruwais"],
-  [/ghayathi|ghiyathi/i, "Ghayathi"],
-  [/\bsila\b|silaa/i, "Sila"],
-  [/delma|dalma/i, "Delma"],
+  [/madinat\s*zayed|madinat\s*zaid|مدينة زايد/i, "Madinat Zayed"],
+  [/liwa|mezaira|ليوا|مزيرعة/i, "Liwa"],
+  [/mirfa|marfa|المرفأ|مرفأ/i, "Mirfa"],
+  [/ruwais|الرويس|رويس/i, "Ruwais"],
+  [/ghayathi|ghiyathi|غياثي/i, "Ghayathi"],
+  [/\bsila\b|silaa|السلع/i, "Sila"],
+  [/delma|dalma|دلما/i, "Delma"],
+  [/sir\s*bani\s*yas|صير بني ياس/i, "Sir Bani Yas"],
+  [/jebel\s*dhanna|jabal\s*dhanna|جبل الظنة/i, "Jebel Dhanna"],
 ];
 
-type Theme = { cat: EventCategory; key: string };
-const THEMES: [RegExp, Theme][] = [
-  [/cook|recipe|cuisine|kitchen|bak(e|ing)|food|dish|chef|harees|luqaimat/i, { cat: "Workshops", key: "cooking" }],
-  [/football|futsal|sport|tournament|\brun\b|running|race|padel|basketball|volleyball|fitness/i, { cat: "Sports", key: "sport" }],
-  [/clean|litter|recycl|environment|plant(ing)?|trees?|ghaf|sustainab|beach/i, { cat: "Volunteering", key: "environment" }],
-  [/star|astronom|telescope|night sky|meteor/i, { cat: "Outdoors", key: "stars" }],
-  [/photo|camera|film/i, { cat: "Photography", key: "photo" }],
-  [/market|bazaar|souq|stall|makers?/i, { cat: "Markets", key: "market" }],
-  [/startup|business|entrepreneur|pitch|selling/i, { cat: "Entrepreneurship", key: "business" }],
-  [/code|coding|robot|tech|programming|\bai\b|science|stem/i, { cat: "Workshops", key: "tech" }],
-  [/heritage|tradition|culture|sadu|falcon|poetry|nabati|majlis|dance|ayyala/i, { cat: "Culture & heritage", key: "heritage" }],
-  [/hike|camp|desert|dune|outdoor|nature/i, { cat: "Outdoors", key: "outdoors" }],
-  [/family|kids|children/i, { cat: "Family", key: "family" }],
-  [/workshop|class|course|session|lesson/i, { cat: "Workshops", key: "workshop" }],
+// Each theme lists the words that point to it, in English and Arabic. Every theme is scored by how many of
+// its words appear, and the best score wins (ties go to the earlier theme). An earlier version took the first
+// theme with any match, so "yoga on the beach" became a beach clean-up and "food trucks" a cooking class.
+type Theme = { cat: EventCategory; key: string; words: RegExp[] };
+const THEMES: Theme[] = [
+  { cat: "Markets", key: "market", words: [/market|bazaar|souq|stall|makers?\b|food\s*trucks?|pop-?up/i, /سوق|بازار|بسطة|عربات الطعام/] },
+  { cat: "Workshops", key: "cooking", words: [/cook|recipe|cuisine|kitchen|bak(e|ing)|chef|harees|luqaimat/i, /\bfood\b|\bdish/i, /طبخ|طبيخ|وصفة|مطبخ|خبز|هريس|لقيمات|أكل|طعام/] },
+  { cat: "Sports", key: "wellness", words: [/yoga|meditat|pilates|stretch|wellbeing|wellness|mindful|breath/i, /walk(ing)? club|health walk/i, /يوغا|تأمل|صحة|لياقة هادئة/] },
+  { cat: "Sports", key: "sport", words: [/football|futsal|soccer|cricket|padel|basketball|volleyball|tennis|tournament|match/i, /sport|\brun\b|running|race|marathon|fitness|cycling|bike/i, /كرة|رياضة|بطولة|مباراة|جري|سباق|دراجات/] },
+  { cat: "Volunteering", key: "environment", words: [/clean-?\s?up|litter|rubbish|recycl|plastic/i, /environment|sustainab|planting|plant trees|ghaf|mangrove/i, /تنظيف|نفايات|تدوير|بيئة|زراعة|أشجار|غاف|قرم/] },
+  { cat: "Outdoors", key: "stars", words: [/star|astronom|telescope|night sky|meteor|planet|moon/i, /نجوم|فلك|تلسكوب|سماء الليل|القمر/] },
+  { cat: "Photography", key: "photo", words: [/photo|camera|film/i, /تصوير|كاميرا|صور/] },
+  { cat: "Culture & heritage", key: "arts", words: [/\bart\b|arts\b|artist|exhibition|gallery|paint|drawing|sketch|mural|calligraph/i, /music|concert|band|sing|oud|theatre|theater|craft|pottery/i, /فن|رسم|معرض|لوحة|خط عربي|موسيقى|حفل|عود|مسرح|حرف/] },
+  { cat: "Educational", key: "talk", words: [/talk|lecture|book club|reading|library|story ?time|debate|panel/i, /محاضرة|ندوة|كتاب|قراءة|مكتبة|حكاية|نقاش/] },
+  { cat: "Entrepreneurship", key: "business", words: [/startup|business|entrepreneur|pitch|selling|founder/i, /ريادة|مشروع|شركة ناشئة|أعمال/] },
+  { cat: "Workshops", key: "tech", words: [/\bcod(e|ing)\b|robot|tech|programming|\bai\b|science|stem|3d print/i, /برمجة|روبوت|تقنية|علوم|ذكاء اصطناعي/] },
+  { cat: "Culture & heritage", key: "heritage", words: [/heritage|tradition|culture|sadu|falcon|camel|majlis|ayyala|dance/i, /poetry|nabati|qahwa|gahwa|dates/i, /تراث|تقاليد|ثقافة|سدو|صقور|هجن|مجلس|عيالة|شعر|نبطي|قهوة/] },
+  { cat: "Outdoors", key: "outdoors", words: [/hike|hiking|camp|desert|dune|outdoor|nature|beach|safari/i, /رحلة|تخييم|صحراء|كثبان|طبيعة|شاطئ|البر/] },
+  { cat: "Family", key: "family", words: [/family|families|kids|children|parents/i, /عائلة|عائلات|أسر|أطفال|أولياء/] },
+  { cat: "Workshops", key: "workshop", words: [/workshop|class|course|session|lesson|training/i, /ورشة|دورة|درس|تدريب/] },
 ];
+
+function pickTheme(text: string): Theme {
+  let best: Theme | null = null;
+  let bestScore = 0;
+  for (const t of THEMES) {
+    const score = t.words.filter((re) => re.test(text)).length;
+    if (score > bestScore) {
+      best = t;
+      bestScore = score;
+    }
+  }
+  return best ?? { cat: "Community", key: "community", words: [] };
+}
 
 const titleCase = (s: string) =>
   s
@@ -62,6 +83,11 @@ function findTitle(text: string, fallback: string) {
   const m = text.match(/(?:organi[sz]e|host|run|plan|start|hold|make|do)\s+(?:a|an|the|some)?\s*(.+?)(?:\s+for\s+|\s+in\s+|\s+at\s+|\s+with\s+|[.,!?]|$)/i);
   const t = m?.[1]?.trim();
   if (t && t.length >= 4 && t.length <= 70) return titleCase(t);
+  // No verb: use the start of the idea itself, up to "for", "in", "with"…, if it reads like a name.
+  if (/^[\x20-\x7E]+$/.test(text) && !/^(i|we|my|our)\b/i.test(text)) {
+    const head = text.replace(/^(a|an|the|some)\s+/i, "").split(/\s+(?:for|in|at|with|by|every|this|next)\s+|[.,!?]/i)[0].trim();
+    if (head.length >= 4 && head.length <= 50 && head.split(" ").length <= 6) return titleCase(head);
+  }
   return fallback;
 }
 
@@ -72,14 +98,14 @@ function findAudience(text: string) {
 
 export function ideaToPlan(raw: string): IdeaPlan {
   const text = raw.trim().replace(/\s+/g, " ").slice(0, 400);
-  const theme = THEMES.find(([re]) => re.test(text))?.[1] ?? { cat: "Workshops" as EventCategory, key: "community" };
+  const theme = pickTheme(text);
   const area = AREAS.find(([re]) => re.test(text))?.[1] ?? null;
   const audienceRaw = findAudience(text);
-  const young = /student|youth|young|teen|school|universit|college/i.test(text);
-  const minors = /school|teen|kids|children|under 18|grade/i.test(text);
-  const online = /online|virtual|zoom|remote/i.test(text);
-  const outdoorish = ["environment", "stars", "outdoors", "sport", "photo"].includes(theme.key);
-  const food = theme.key === "cooking" || theme.key === "market" || /food|coffee|qahwa|dinner|lunch|breakfast/i.test(text);
+  const young = /student|youth|young|teen|school|universit|college|طلاب|طالبات|شباب|مدرسة|جامعة|مراهق/i.test(text);
+  const minors = /school|teen|kids|children|under 18|grade|مدرسة|مراهق|أطفال/i.test(text);
+  const online = /online|virtual|zoom|remote|عن بعد|أونلاين/i.test(text);
+  const outdoorish = ["environment", "stars", "outdoors", "sport", "photo", "wellness"].includes(theme.key) || /beach|outdoor|park|شاطئ|حديقة/i.test(text);
+  const food = theme.key === "cooking" || theme.key === "market" || /food|coffee|qahwa|gahwa|dinner|lunch|breakfast|أكل|طعام|قهوة|عشاء|غداء|فطور/i.test(text);
   const fallbackTitle: Record<string, string> = {
     cooking: "Community Cooking Workshop",
     sport: "Community Sports Day",
@@ -93,6 +119,9 @@ export function ideaToPlan(raw: string): IdeaPlan {
     outdoors: "Desert Outing",
     family: "Family Afternoon",
     workshop: "Community Workshop",
+    arts: "Community Arts Evening",
+    wellness: "Morning Wellness Session",
+    talk: "Community Talk",
     community: "Community Gathering",
   };
   const title = findTitle(text, fallbackTitle[theme.key]);
@@ -111,7 +140,10 @@ export function ideaToPlan(raw: string): IdeaPlan {
     outdoors: ["Meeting point and safety briefing", "Guided outing", "Rest stop with water and shade", "Activity", "Return and debrief"],
     family: ["Welcome and name badges", "Activity stations for different ages", "Snack break", "Group activity", "Thank-you and goodbye"],
     workshop: ["Welcome and introductions", "Session 1", "Break", "Session 2", "Show-and-tell and feedback"],
-    community: ["Welcome", "Main activity", "Community time", "Ideas for next time", "Thanks and close"],
+    arts: ["Welcome and a look at the work on show", "Artist talk or demonstration", "Hands-on session for visitors", "Live music or performance", "Feedback wall and thanks"],
+    wellness: ["Welcome and a quick health check", "Gentle warm-up", "Main session led by a qualified instructor", "Cool-down and water", "Tea and time to talk"],
+    talk: ["Welcome and introductions", "Talk by the speaker", "Questions from the room", "Small-group discussion", "Thanks and what's next"],
+    community: ["Welcome with qahwa and dates", "Introductions around the room", "The main activity, led by the organiser", "Ideas for the next gathering", "Thanks and close"],
   };
   const activities = activitiesByTheme[theme.key];
   const structure = activities.slice(0, 5).map((t, i) => ({ at: `+${i * 30} min`, title: t }));
@@ -124,6 +156,9 @@ export function ideaToPlan(raw: string): IdeaPlan {
     ...(theme.key === "sport" ? ["Pitch or court booking", "Balls, bibs and a first-aid kit"] : []),
     ...(theme.key === "environment" ? ["Gloves, bags and litter pickers", "Water for volunteers"] : []),
     ...(theme.key === "tech" ? ["Laptops or kits", "Power strips and Wi-Fi"] : []),
+    ...(theme.key === "arts" ? ["Display boards or easels", "Art materials for the hands-on session"] : []),
+    ...(theme.key === "wellness" ? ["Mats", "A qualified instructor"] : []),
+    ...(theme.key === "talk" ? ["Chairs, a microphone and a screen"] : []),
     ...(outdoorish && !online ? ["Shade and drinking water"] : []),
     "Signage and a sign-in sheet",
     "A first-aid kit and someone trained to use it",
@@ -152,8 +187,8 @@ export function ideaToPlan(raw: string): IdeaPlan {
     "Volunteers",
     ...(food || theme.key === "market" ? (["Vendors"] as CollabNeed[]) : []),
     "Sponsors",
-    ...(["cooking", "tech", "heritage", "workshop", "business"].includes(theme.key) ? (["Workshop hosts"] as CollabNeed[]) : []),
-    ...(theme.key === "business" ? (["Speakers"] as CollabNeed[]) : []),
+    ...(["cooking", "tech", "heritage", "workshop", "business", "arts", "wellness"].includes(theme.key) ? (["Workshop hosts"] as CollabNeed[]) : []),
+    ...(["business", "talk"].includes(theme.key) ? (["Speakers"] as CollabNeed[]) : []),
     ...(["stars", "sport", "tech"].includes(theme.key) ? (["Equipment"] as CollabNeed[]) : []),
     ...(young ? (["Community partners"] as CollabNeed[]) : []),
   ];
