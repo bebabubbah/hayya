@@ -63,7 +63,7 @@ export function Storefront() {
                 )}
                 <DemoTag label="Demo seller" />
               </div>
-              <h1 className="mt-2 flex items-center gap-3 font-display text-[32px] font-semibold leading-tight"><BizLogo business={biz} className="h-14 w-14 text-[20px]" />{tx(biz.name)}</h1>
+              <h1 className="mt-2 flex items-center gap-3 type-page"><BizLogo business={biz} className="h-14 w-14 text-[20px]" />{tx(biz.name)}</h1>
               <p className="mt-1 text-[15px] text-ink-2">{tx(biz.tagline)}</p>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
                 <span className="flex items-center gap-1 font-semibold text-ink">
@@ -88,7 +88,7 @@ export function Storefront() {
 
           <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
             <div>
-              <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-ink-3">{tx("Our story")}</h2>
+              <h2 className="text-[13px] font-semibold text-ink-3">{tx("Our story")}</h2>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{tx(biz.story)}</p>
               <p className="mt-2 text-[13px] text-ink-3">{tx("Run by")} {tx(biz.ownerName)}</p>
             </div>
@@ -117,7 +117,7 @@ export function Storefront() {
         </div>
 
         <section className="mt-10">
-          <h2 className="mb-4 font-display text-2xl font-semibold">{tx("Products ·")} {list.length}</h2>
+          <h2 className="mb-4 type-section">{tx("Products ·")} {list.length}</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {list.map((p) => (
               <ProductCard key={p.id} product={p} />
@@ -127,7 +127,7 @@ export function Storefront() {
 
         {supporting.length > 0 && (
           <section className="mt-10">
-            <h2 className="mb-1 flex items-center gap-2 font-display text-2xl font-semibold">
+            <h2 className="mb-1 flex items-center gap-2 type-section">
               <CalendarHeart className="h-6 w-6 text-terra-500" /> {tx("Find them at")}
             </h2>
             <p className="mb-4 text-sm text-ink-2">{tx("Community events")} {tx(biz.name)} {tx("is supporting.")}</p>

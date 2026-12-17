@@ -36,7 +36,8 @@ export function useGhafDay() {
 export function useGhafProgress(realDay: string | null): GhafProgress {
   const ghaf = useHayya((s) => s.ghaf);
   const memories = useHayya((s) => s.memories);
-  const me = currentUserId("member");
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId("member", accountId);
   return useMemo(() => {
     const cats = new Set<string>();
     ghaf.read.forEach((id) => {

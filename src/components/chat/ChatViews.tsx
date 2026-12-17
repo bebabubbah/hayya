@@ -75,7 +75,7 @@ export function ChatInbox() {
   return (
     <div className={cx(pageClass, "max-w-3xl")}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-[30px] font-semibold tracking-tight">{tx("Chats")}</h1>
+        <h1 className="type-page">{tx("Chats")}</h1>
         <ChatRules />
       </div>
       {threads.length > 0 && (

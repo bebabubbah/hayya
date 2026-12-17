@@ -26,10 +26,12 @@ const community = item("/community", "nav.community", "nav.community", UsersRoun
 const chats = item("/chats", "nav.chats", "nav.chats", MessagesSquare, (p) => p.startsWith("/chats") || p.startsWith("/messages"));
 const profile = item("/profile", "nav.profile", "nav.profile", UserRound, (p) => p.startsWith("/profile"));
 
-export const primaryNav: NavItem[] = [home, events, organise, map, market, community, chats, profile];
+export const primaryNav: NavItem[] = [home, events, organise, market, chats, profile];
 
-/** Community spaces, listed under the main navigation and on the Community page. */
+/** Everything else, listed under "More to explore" (still one click away). */
 export const moreNav: NavItem[] = [
+  map,
+  community,
   item("/journey", "nav.journey", "nav.journey.short", MountainSnow, (p) => p.startsWith("/journey")),
   item("/ghaf", "nav.ghaf", "nav.ghaf.short", Leaf, (p) => p.startsWith("/ghaf") && !p.startsWith("/ghaf/sharing") && !p.startsWith("/ghaf/roots")),
   item("/ghaf/sharing", "nav.sharing", "nav.sharing.short", HandHeart, (p) => p.startsWith("/ghaf/sharing") || p.startsWith("/ghaf/roots")),

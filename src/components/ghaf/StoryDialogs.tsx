@@ -75,11 +75,11 @@ export function StoryDialog({ story, day, isToday, onClose }: { story: GhafStory
 
         <dl className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
           <div>
-            <dt className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Why it matters")}</dt>
+            <dt className="text-[12.5px] font-semibold text-ink-3">{tx("Why it matters")}</dt>
             <dd className="mt-1 text-[14px] text-ink-2">{tx(story.importance)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Where")}</dt>
+            <dt className="text-[12.5px] font-semibold text-ink-3">{tx("Where")}</dt>
             <dd className="mt-1 flex items-start gap-1.5 text-[14px] text-ink-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-terra-500" />
               {tx(story.location)}
@@ -88,7 +88,7 @@ export function StoryDialog({ story, day, isToday, onClose }: { story: GhafStory
         </dl>
 
         <div>
-          <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Facts")}</h3>
+          <h3 className="text-[12.5px] font-semibold text-ink-3">{tx("Facts")}</h3>
           <ul className="mt-2 space-y-1.5">
             {story.facts.map((f) => (
               <li key={f} className="flex gap-2 text-[14px] text-ink-2">
@@ -101,7 +101,7 @@ export function StoryDialog({ story, day, isToday, onClose }: { story: GhafStory
 
         {(places.length > 0 || evs.length > 0) && (
           <div>
-            <h3 className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Find it on Hayya")}</h3>
+            <h3 className="text-[12.5px] font-semibold text-ink-3">{tx("Find it on Hayya")}</h3>
             <div className="mt-2 flex flex-wrap gap-2">
               {places.map((p) => (
                 <LinkButton key={p.id} href={`/map?place=${p.id}`} variant="secondary" size="sm" icon={<MapPin className="h-3.5 w-3.5" />}>
@@ -205,7 +205,7 @@ export function VisitorDialog({ animal, qa, onClose }: { animal: Animal | null; 
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx(label)}</dt>
+      <dt className="text-[12.5px] font-semibold text-ink-3">{tx(label)}</dt>
       <dd className="mt-0.5 text-ink-2">{value}</dd>
     </div>
   );

@@ -145,7 +145,8 @@ function Chips<T extends string>({ value, options, onChange, label }: { value: T
 export function CompanionStudio() {
   const { t, pick, isAr, date } = useT();
   const role = useHayya((s) => s.role);
-  const userId = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const userId = currentUserId(role, accountId);
   const saved = useHayya((s) => s.companion3d[userId]);
   const save = useHayya((s) => s.saveCompanion3d);
   const [habitat, setHabitat] = useState<Habitat | "all">("all");
@@ -198,7 +199,7 @@ export function CompanionStudio() {
       </Link>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-terra-500">{t("comp.kicker")}</p>
+          <p className="text-[12.5px] font-semibold text-terra-500">{t("comp.kicker")}</p>
           <h1 className="mt-1 font-display text-[34px] font-semibold leading-tight sm:text-[44px]">{t("comp.title")}</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{t("comp.intro")}</p>
         </div>
@@ -206,7 +207,7 @@ export function CompanionStudio() {
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-2.5 pe-4">
             <CompanionAvatar companion={saved} size={52} />
             <div className="leading-tight">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">{t("comp.current")}</p>
+              <p className="text-[12.5px] font-semibold text-ink-3">{t("comp.current")}</p>
               <p className="text-[15px] font-semibold">{tx(saved.name)}</p>
               <p className="text-[12px] text-ink-3">{t("comp.since", { date: date(saved.createdAt) })}</p>
             </div>
@@ -318,7 +319,7 @@ export function CompanionStudio() {
                 </dl>
 
                 <div className="mt-5 border-t border-line pt-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-terra-500">{t("comp.customise")}</p>
+                  <p className="text-[12.5px] font-semibold text-terra-500">{t("comp.customise")}</p>
                   <div className="mt-3 grid gap-4">
                     <label className="block">
                       <span className="text-[13px] font-semibold">{t("comp.name")}</span>

@@ -155,7 +155,8 @@ export function SharingCircle() {
 function ContributionDialog({ c, onClose }: { c: Contribution; onClose: () => void }) {
   const { t, date } = useT();
   const role = useHayya((s) => s.role);
-  const me = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId(role, accountId);
   const interests = useHayya((s) => s.interests);
   const sendInterest = useHayya((s) => s.sendInterest);
   const withdrawInterest = useHayya((s) => s.withdrawInterest);

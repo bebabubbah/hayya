@@ -45,8 +45,8 @@ export function PublicProfile() {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <Avatar name={user.name} color={user.color} size={96} />
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-terra-600">{isOrganiser ? tx("Community organiser") : user.role === "business" ? tx("Local business owner") : tx("{v0} · community member", { v0: levelFor(user.xp).current.name })}</p>
-            <h1 className="mt-1 font-display text-[34px] font-semibold leading-tight">{tx(user.name)}</h1>
+            <p className="text-[12.5px] font-semibold text-terra-600">{isOrganiser ? tx("Community organiser") : user.role === "business" ? tx("Local business owner") : tx("{v0} · community member", { v0: levelFor(user.xp).current.name })}</p>
+            <h1 className="mt-1 type-page">{tx(user.name)}</h1>
             <p className="text-[13.5px] text-ink-2">
               {user.handle ? `@${user.handle} · ` : ""}{tx(user.area)}
               {user.age ? ` · ${user.age}` : ""} {tx("· on Hayya since")} {fmtDate(user.joined)}

@@ -67,7 +67,7 @@ export function CopilotView() {
 
   return (
     <div className={cx(pageClass, "max-w-4xl")}>
-      <h1 className="flex items-center gap-2 font-display text-[30px] font-semibold tracking-tight">
+      <h1 className="flex items-center gap-2 type-page">
         <Sparkles className="h-6 w-6" /> {tx("Event Co-Pilot")} <DemoTag label="Suggested by local rules, not an AI model" />
       </h1>
 

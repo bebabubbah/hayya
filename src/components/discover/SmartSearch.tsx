@@ -127,8 +127,8 @@ export function SearchResults() {
     <section id="results" className="scroll-mt-24 animate-fade-up rounded-3xl border border-line bg-paper/70 p-4 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-ink-3">{tx("Results for")}</p>
-          <h2 className="mt-1 font-display text-2xl font-semibold text-ink">“{tx(q)}”</h2>
+          <p className="text-[12.5px] font-semibold text-ink-3">{tx("Results for")}</p>
+          <h2 className="mt-1 type-section">“{tx(q)}”</h2>
           {loading ? (
             <p className="mt-2 flex items-center gap-2 text-sm text-ink-2">
               <Loader2 className="h-4 w-4 animate-spin" /> {tx("Understanding your request…")}

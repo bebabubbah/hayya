@@ -60,7 +60,7 @@ export function NotificationsMenu() {
   const { t } = useT();
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const accountId = useHayya((s) => s.accountId);
-  const me = currentUserId(role);
+  const me = currentUserId(role, accountId);
   const mine = all.filter((n) => isMyNotification(n, role, me, !!accountId)).sort((a, b) => b.at.localeCompare(a.at));
   const unread = mine.filter((n) => !n.read).length;
   const list = filter === "unread" ? mine.filter((n) => !n.read) : mine;

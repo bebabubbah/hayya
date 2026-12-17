@@ -23,7 +23,7 @@ export function CommunityView() {
   const seen = sightings.filter((x) => x.status === "Approved").length;
   return (
     <div className={pageClass}>
-      <h1 className="font-display text-[30px] font-semibold tracking-tight sm:text-[34px]">{tx("Community")}</h1>
+      <h1 className="type-page">{tx("Community")}</h1>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {spaces.map((x) => (

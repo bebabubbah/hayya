@@ -105,8 +105,8 @@ type Get = () => Host;
 const nowISO = () => new Date().toISOString();
 const id = newId;
 
-export function viewerFor(role: Role): Viewer {
-  const own = role === "member" ? getActiveAccountId() : null;
+export function viewerFor(role: Role, accountId: string | null = getActiveAccountId()): Viewer {
+  const own = role === "member" ? accountId : null;
   const userId = own ?? demoAccounts[role].userId;
   return { userId, role, businessId: userById(userId)?.businessId };
 }

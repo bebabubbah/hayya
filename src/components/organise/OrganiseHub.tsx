@@ -37,7 +37,7 @@ export function OrganiseHub() {
     <div className={pageClass}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[30px] font-semibold tracking-tight sm:text-[34px]">{tx("Organise")}</h1>
+          <h1 className="type-page">{tx("Organise")}</h1>
         </div>
         <NewEventLink />
       </div>
@@ -294,7 +294,7 @@ export function MyEvents() {
   return (
     <div className={cx(pageClass, "max-w-4xl")}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-[30px] font-semibold tracking-tight">{tx("My events")}</h1>
+        <h1 className="type-page">{tx("My events")}</h1>
         <NewEventLink />
       </div>
       {mine.length === 0 && (
@@ -304,7 +304,7 @@ export function MyEvents() {
       )}
       {upcoming.length > 0 && (
         <section className="mb-8">
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-ink-3">{tx("Upcoming and in review")}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-ink-3">{tx("Upcoming and in review")}</h2>
           <div className="space-y-2">
             {upcoming.map((e) => (
               <EventRow key={e.id} event={e} />
@@ -314,7 +314,7 @@ export function MyEvents() {
       )}
       {past.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-ink-3">{tx("Past")}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-ink-3">{tx("Past")}</h2>
           <div className="space-y-2">
             {past.map((e) => (
               <EventRow key={e.id} event={e} />

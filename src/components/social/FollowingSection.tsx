@@ -32,7 +32,7 @@ export function FollowingSection({ className }: { className?: string }) {
 
   return (
     <section id="following" className={className}>
-      <SectionHeader title={tx("Following")} />
+      <SectionHeader title={tx("People you follow")} />
       {mine.length === 0 ? (
         <EmptyState icon={<Users className="h-5 w-5" />} title={tx("Follow local businesses and organisers to hear about their events")} action={<LinkButton href="/market">{tx("Find local makers")}</LinkButton>} />
       ) : (

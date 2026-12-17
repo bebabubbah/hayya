@@ -14,5 +14,5 @@ export function useMe() {
     return { id: accountId, name: profile?.name ?? "", first: (profile?.name ?? "").split(" ")[0], color: profile?.color ?? "#c2643f", area: profile?.area, label: t("role.resident"), own: true, role };
   }
   const u = userById(demoAccounts[role].userId)!;
-  return { id: currentUserId(role), name: tv(u.name), first: tv(u.name).split(" ")[0], color: u.color, area: u.area, label: t(`role.${role}`), own: false, role };
+  return { id: currentUserId(role, null), name: tv(u.name), first: tv(u.name).split(" ")[0], color: u.color, area: u.area, label: t(`role.${role}`), own: false, role };
 }

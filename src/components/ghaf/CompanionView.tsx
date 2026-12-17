@@ -21,7 +21,8 @@ const slots: { slot: ItemSlot; title: string; hint: string }[] = [
 
 export function CompanionView() {
   const role = useHayya((s) => s.role);
-  const userId = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const userId = currentUserId(role, accountId);
   const companion = useHayya((s) => s.companions[userId]);
   const chooseCompanion = useHayya((s) => s.chooseCompanion);
   const setItem = useHayya((s) => s.setCompanionItem);
@@ -57,7 +58,7 @@ export function CompanionView() {
           <CompanionPortrait companion={previewCompanion} className="w-full" sizes="(max-width: 1024px) 90vw, 420px" priority />
           <div className="mt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-2xl font-semibold">{preview.name}</h2>
+              <h2 className="type-section">{preview.name}</h2>
               <span dir="rtl" lang="ar" className="font-display text-xl font-semibold text-ink-2">
                 {preview.nameAr}
               </span>
@@ -95,7 +96,7 @@ export function CompanionView() {
         <div className="space-y-10">
           {/* Species picker */}
           <section>
-            <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-ink-3">Species</h2>
+            <h2 className="text-[13px] font-semibold text-ink-3">Species</h2>
             <div role="radiogroup" aria-label="Choose a species to preview" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {animals.map((a) => {
                 const active = a.id === previewId;
@@ -129,7 +130,7 @@ export function CompanionView() {
 
           {/* Customise */}
           <section aria-labelledby="customise-h">
-            <h2 id="customise-h" className="text-[13px] font-bold uppercase tracking-[0.12em] text-ink-3">
+            <h2 id="customise-h" className="text-[13px] font-semibold text-ink-3">
               Customise
             </h2>
             {!companion ? (

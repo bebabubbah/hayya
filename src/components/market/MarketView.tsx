@@ -80,7 +80,7 @@ export function MarketView() {
           <Photo src="/images/dates.jpg" alt={tx("Fresh khalas dates")} sizes="(max-width:1024px) 100vw, 760px" priority />
           <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/40 to-transparent" />
           <div className="relative flex h-full max-w-md flex-col justify-end p-6 text-ivory sm:p-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-saffron-400">{tx("This week's collection")}</p>
+            <p className="text-[12.5px] font-semibold text-saffron-400">{tx("This week's collection")}</p>
             <h2 className="mt-2 font-display text-3xl font-semibold leading-tight">{tx("The Liwa winter table")}</h2>
             <div className="mt-4">
               <LinkButton href="/market/store/b-wadi" variant="primary" size="sm">

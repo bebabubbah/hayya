@@ -29,10 +29,11 @@ export function GhafView() {
   const role = useHayya((s) => s.role);
   const ghaf = useHayya((s) => s.ghaf);
   const memories = useHayya((s) => s.memories);
-  const companion = useHayya((s) => s.companion3d[currentUserId(s.role)]);
+  const companion = useHayya((s) => s.companion3d[currentUserId(s.role, s.accountId)]);
   const readGhafStory = useHayya((s) => s.readGhafStory);
   const meetVisitor = useHayya((s) => s.meetVisitor);
-  const me = currentUserId("member");
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId("member", accountId);
 
   const story = day ? storyForDay(day) : null;
   const visitor = day ? visitorForDay(day) : null;
@@ -82,7 +83,7 @@ export function GhafView() {
     <div className={pageClass}>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-terra-600">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-terra-600">
             <GhafLeaf className="h-5 w-5" /> {tx("The Ghaf Tree ·")}{" "}
             <span lang="ar" dir="rtl" className="normal-case tracking-normal">
               حكاية غافة
@@ -112,9 +113,9 @@ export function GhafView() {
         <Image src="/ghaf/scene.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 1200px" className="object-cover object-[66%_55%] opacity-70 transition-transform duration-700 group-hover:scale-[1.03]" />
         <span className="absolute inset-0 bg-gradient-to-r from-[#141020]/85 via-[#141020]/40 to-transparent" />
         <span className="absolute inset-y-0 start-0 flex max-w-md flex-col justify-center p-6 sm:p-10">
-          <span className="w-fit rounded-sm bg-[#e0ff6a] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#141020]">{tx("Ghaf mode · 3D")}</span>
+          <span className="w-fit rounded-sm bg-[#e0ff6a] px-2 py-0.5 text-[12.5px] font-semibold text-[#141020]">{tx("Ghaf mode · 3D")}</span>
           <span className="mt-3 text-[26px] font-semibold uppercase leading-[1.05] sm:text-[34px]">{tx("Walk the desert and collect the leaves")}</span>
-          <span className="mt-3 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.16em]">
+          <span className="mt-3 inline-flex items-center gap-2 text-[13px] font-semibold">
             {tx("Enter")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
         </span>
@@ -125,7 +126,7 @@ export function GhafView() {
         <div className="flex items-start gap-3 p-4 sm:p-5">
           <GhafLeaf className="mt-0.5 h-8 w-8 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{day ? (qa ? tx("Leaf for {v0}", { v0: fmtDate(`${day}T12:00:00+04:00`) }) : tx("Today's leaf · {v0}", { v0: fmtDate(`${day}T12:00:00+04:00`) })) : tx("Today's leaf")}</p>
+            <p className="text-[12.5px] font-semibold text-ink-3">{day ? (qa ? tx("Leaf for {v0}", { v0: fmtDate(`${day}T12:00:00+04:00`) }) : tx("Today's leaf · {v0}", { v0: fmtDate(`${day}T12:00:00+04:00`) })) : tx("Today's leaf")}</p>
             {story ? (
               <>
                 <p className="mt-0.5 font-display text-[18px] font-semibold leading-snug">{tx(story.title)}</p>
@@ -144,7 +145,7 @@ export function GhafView() {
         <div className="flex items-start gap-3 p-4 sm:p-5">
           <PawPrint className="mt-1 h-6 w-6 shrink-0 text-terra-500" />
           <div className="min-w-0">
-            <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Today's visitor")}</p>
+            <p className="text-[12.5px] font-semibold text-ink-3">{tx("Today's visitor")}</p>
             {visitor ? (
               <>
                 <p className="mt-0.5 font-display text-[18px] font-semibold leading-snug">{tx(visitor.name)}</p>
@@ -165,7 +166,7 @@ export function GhafView() {
             <>
               <CompanionAvatar companion={companion} size={80} ring={false} />
               <div className="min-w-0">
-                <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Your companion")}</p>
+                <p className="text-[12.5px] font-semibold text-ink-3">{tx("Your companion")}</p>
                 <p className="font-semibold">
                   {tx(companion.name)} <span className="font-normal text-ink-3">· {speciesById(companion.speciesId)?.name}</span>
                 </p>
@@ -176,7 +177,7 @@ export function GhafView() {
             </>
           ) : (
             <div>
-              <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">{tx("Your companion")}</p>
+              <p className="text-[12.5px] font-semibold text-ink-3">{tx("Your companion")}</p>
               <LinkButton href="/ghaf/companion" size="sm" variant="soft" className="mt-2" iconRight={<ArrowRight className="h-3.5 w-3.5" />}>
                 {tx("Choose a companion")}
               </LinkButton>
@@ -282,7 +283,7 @@ export function GhafView() {
 
         {role === "member" && (
           <div className="mt-8">
-            <h3 className="text-[13px] font-bold uppercase tracking-[0.12em] text-ink-3">{tx("Your submissions")}</h3>
+            <h3 className="text-[13px] font-semibold text-ink-3">{tx("Your submissions")}</h3>
             {mine.length === 0 ? (
               <p className="mt-2 text-[14px] text-ink-2">{tx("Nothing shared yet")}</p>
             ) : (

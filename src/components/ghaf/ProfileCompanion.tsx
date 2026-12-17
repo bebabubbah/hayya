@@ -16,7 +16,8 @@ import { GhafLeaf } from "./GhafLeaf";
 export function ProfileCompanion({ className }: { className?: string }) {
   const { t, pick, date } = useT();
   const role = useHayya((s) => s.role);
-  const userId = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const userId = currentUserId(role, accountId);
   const companion = useHayya((s) => s.companion3d[userId]);
   const ghaf = useHayya((s) => s.ghaf);
   const s = speciesById(companion?.speciesId);
@@ -33,14 +34,14 @@ export function ProfileCompanion({ className }: { className?: string }) {
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-terra-500">{t("comp.current")}</p>
+          <p className="text-[12.5px] font-semibold text-terra-500">{t("comp.current")}</p>
           {companion && s ? (
             <>
               <p className="mt-1 text-[14px] text-ink-2">
                 <span className="block">{t("comp.welcome", { user: first })}</span>
                 <span className="block">{t("comp.hello", { name: companion.name })}</span>
               </p>
-              <h2 className="font-display text-2xl font-semibold">{tx(companion.name)}</h2>
+              <h2 className="type-section">{tx(companion.name)}</h2>
               <p className="text-[13.5px] text-ink-2">
                 {pick(s.name, s.nameAr)} · {t("comp.since", { date: date(companion.createdAt, { day: "numeric", month: "long", year: "numeric" }) })}
               </p>
@@ -48,7 +49,7 @@ export function ProfileCompanion({ className }: { className?: string }) {
             </>
           ) : (
             <>
-              <h2 className="font-display text-2xl font-semibold">{t("comp.none")}</h2>
+              <h2 className="type-section">{t("comp.none")}</h2>
               <p className="text-[13.5px] text-ink-2">{t("comp.noneBody")}</p>
             </>
           )}

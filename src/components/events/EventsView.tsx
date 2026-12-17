@@ -77,7 +77,7 @@ export function EventsView() {
     <div className={pageClass}>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[30px] font-semibold tracking-tight sm:text-[34px]">{tx("Events")}</h1>
+          <h1 className="type-page">{tx("Events")}</h1>
           <p className="mt-1 text-sm text-ink-2">{tx("{v0} upcoming in Al Dhafra", { v0: upcoming.length })}</p>
         </div>
         <Tabs
@@ -324,7 +324,7 @@ function CalendarView({ events }: { events: HayyaEvent[] }) {
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wide text-ink-3">
+        <div className="grid grid-cols-7 gap-1 text-center text-[12px] font-semibold text-ink-3">
           {[tx("Mon"), tx("Tue"), tx("Wed"), tx("Thu"), tx("Fri"), tx("Sat"), tx("Sun")].map((d) => (
             <div key={d} className="py-1">
               {tx(d)}

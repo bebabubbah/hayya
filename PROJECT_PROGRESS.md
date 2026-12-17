@@ -145,3 +145,17 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - The home page now opens sign-in until someone signs in on the device, instead of sending first-time visitors to the Sand to Stars journey. The journey's own ending still signs in. **Sign out** added to the sidebar and the More menu; **Switch role** is unchanged.
 - Code: `src/lib/session.ts` (demo emails, form check, signed-in flag in localStorage `hayya-signed-in`), `src/components/shell/SignInView.tsx`, `tests/session.test.mts` (3 tests). Arabic for every new string.
 - Checked: tsc, lint, 29/29 tests, production build; in Chrome at phone width: wrong email error, demo card → Organise, sign out → home redirects to sign-in, Arabic right to left, no console errors.
+
+## Polish pass: font, accounts, follows, messages (17 Dec 2026)
+
+- **Font**: Plus Jakarta Sans everywhere (headings and text), IBM Plex Sans Arabic for Arabic. Two shared heading styles (`type-page`, `type-section` in globals.css) used by every page; all-caps tracked labels replaced with sentence case.
+- **Ids**: record ids get 64 random bits (`src/lib/ids.ts`) so two devices can't make the same id.
+- **Personal accounts** (`src/lib/account.ts`): Create account on the sign-in screen; permanent UUID; on the device only, with the public part shared as a `profiles` record. Signed in, you are a resident. Identity: `src/lib/identity.ts`, `useMe`, `useViewer`, `useMyId`.
+- **Follows** (`src/lib/social.ts`, `src/store/socialSlice.ts`): follow businesses and organisers from storefronts, organiser profiles and event pages; follower counts; Profile → People you follow and their upcoming events; followers notified when an event is published.
+- **Messages**: residents start, businesses and organisers reply; block, report, moderation queue (`/admin#chat`); `/messages/[id]`; listed under Chats. Event chats stay anonymous. **How chats work** states the rules.
+- **Notifications** can target one person (`userIds`), so personal accounts get their own.
+- **Server**: `/api/sync` shares five new collections and checks their shape.
+- **Home**: hero has *Organise an event* and *Find local makers*; the Organise block comes first, with the three steps of the loop.
+- **Navigation**: main menu is Home, Events, Organise, Marketplace, Chats, Profile; Live Map and Community head *More to explore* (nothing removed).
+- **Fixed**: a hydration mismatch when signed in with a personal account (render code now reads identity from the store).
+- Not done: a server for accounts and permissions; messages are readable in the raw shared data.

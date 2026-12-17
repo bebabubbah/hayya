@@ -84,7 +84,7 @@ export function PartnersPanel({ event }: { event: HayyaEvent }) {
                   </div>
                 </div>
                 <p className="mt-3 rounded-xl bg-paper p-3 text-[13.5px] text-ink">
-                  <span className="mb-1 flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                  <span className="mb-1 flex items-center gap-1 text-[12.5px] font-semibold text-ink-3">
                     <Sparkles className="h-3 w-3 text-terra-500" /> {tx("Why they fit")}
                   </span>
                   {tx(m.reason)}

@@ -129,7 +129,7 @@ export function BusinessStudio() {
             <BizLogo business={biz} className="absolute bottom-3 start-3 h-12 w-12 text-[17px] shadow-card" />
           </div>
           <div className="flex-1 p-5">
-            <p className="text-[12px] font-bold uppercase tracking-wide text-ink-3">{tx("Storefront preview")}</p>
+            <p className="text-[12.5px] font-semibold text-ink-3">{tx("Storefront preview")}</p>
             <p className="mt-1 font-display text-xl font-semibold">{tx(biz.name)}</p>
             <p className="mt-1 line-clamp-2 text-[13.5px] text-ink-2">{tx(biz.story)}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -143,7 +143,7 @@ export function BusinessStudio() {
         <SectionHeader title={tx("Products")} description={tx("{v0} listings", { v0: products.length })} />
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
           <table className="w-full text-[14px]">
-            <thead className="hidden bg-sand-50 text-start text-[12px] uppercase tracking-wide text-ink-3 sm:table-header-group">
+            <thead className="hidden bg-sand-50 text-start text-[12.5px] font-semibold text-ink-3 sm:table-header-group">
               <tr>
                 <th className="px-4 py-2 font-semibold">{tx("Product")}</th>
                 <th className="px-4 py-2 font-semibold">{tx("Price")}</th>
@@ -285,7 +285,7 @@ export function BusinessStudio() {
                   </div>
                   <StatusPill status={c.status} />
                 </div>
-                <p className="mt-3 text-[12px] font-bold uppercase tracking-wide text-ink-3">{tx(c.type)}</p>
+                <p className="mt-3 text-[12.5px] font-semibold text-ink-3">{tx(c.type)}</p>
                 {c.message && <p className="mt-1 text-[13.5px] text-ink-2">“{tx(c.message)}”</p>}
                 <OfferSummary offer={c.offer} />
                 <p className="mt-2 rounded-xl bg-sand-50 p-2.5 text-[12.5px] text-ink-2">
@@ -482,7 +482,7 @@ function CopyAssistant({ products, businessName, area, onApply }: { products: Pr
     <div className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-2xl font-semibold">
+          <h2 className="flex items-center gap-2 type-section">
             <Wand2 className="h-5 w-5 text-terra-500" /> {tx("Listing assistant")}
           </h2>
         </div>

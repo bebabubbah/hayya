@@ -103,7 +103,7 @@ export function EventDetail() {
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="min-w-0 space-y-8">
             <section>
-              <h2 className="mb-2 font-display text-2xl font-semibold">{tx("About this event")}</h2>
+              <h2 className="mb-2 type-section">{tx("About this event")}</h2>
               <p className="text-[15px] leading-relaxed text-ink-2">{tx(event.description)}</p>
               <div className="mt-3">
                 <DemoTag label="Prototype event — not an officially confirmed listing" />
@@ -138,7 +138,7 @@ export function EventDetail() {
 
             {event.schedule.length > 0 && (
               <section>
-                <h2 className="mb-3 font-display text-2xl font-semibold">{tx("Programme")}</h2>
+                <h2 className="mb-3 type-section">{tx("Programme")}</h2>
                 <ol className="relative space-y-0 border-s-2 border-dashed border-sand-300 ps-6">
                   {event.schedule.map((s, i) => (
                     <li key={i} className="relative pb-5 last:pb-0">
@@ -154,13 +154,13 @@ export function EventDetail() {
 
             {format === "Online" ? (
               <section>
-                <h2 className="mb-2 font-display text-2xl font-semibold">{tx("Location")}</h2>
+                <h2 className="mb-2 type-section">{tx("Location")}</h2>
                 <p className="flex items-center gap-2 text-sm text-ink-2"><Globe2 className="h-4 w-4" /> {tx("Online")}</p>
                 {(going || manages) && event.onlineLink && <p className="mt-1 break-all text-sm font-semibold">{event.onlineLink}</p>}
               </section>
             ) : (
             <section>
-              <h2 className="mb-3 font-display text-2xl font-semibold">{tx("Location")}</h2>
+              <h2 className="mb-3 type-section">{tx("Location")}</h2>
               <div className="h-[260px] overflow-hidden rounded-2xl border border-line">
                 <LeafletMap className="h-full w-full" center={event.coords} zoom={11} markers={[{ id: event.id, coords: event.coords, color: "#c2643f", svg: iconSvg(CalendarDays), label: event.title }]} />
               </div>
@@ -176,7 +176,7 @@ export function EventDetail() {
 
             {event.sponsors.length > 0 && (
               <section id="partners">
-                <h2 className="mb-3 flex items-baseline gap-2 font-display text-2xl font-semibold">{tx("Sponsors & partners")} <DemoTag /></h2>
+                <h2 className="mb-3 flex items-baseline gap-2 type-section">{tx("Sponsors & partners")} <DemoTag /></h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {event.sponsors.map((sp) => {
                     const b = businessById(sp.businessId);
@@ -199,7 +199,7 @@ export function EventDetail() {
 
             {event.accessibility.length > 0 && (
               <section>
-                <h2 className="mb-3 flex items-center gap-2 font-display text-2xl font-semibold">
+                <h2 className="mb-3 flex items-center gap-2 type-section">
                   <Accessibility className="h-6 w-6 text-olive-500" /> {tx("Accessibility")}
                 </h2>
                 <ul className="grid gap-2 sm:grid-cols-2">
@@ -214,7 +214,7 @@ export function EventDetail() {
 
             {org && (
               <section>
-                <h2 className="mb-3 font-display text-2xl font-semibold">{tx("Organiser")}</h2>
+                <h2 className="mb-3 type-section">{tx("Organiser")}</h2>
                 <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-start">
                 <Link href={`/profile/${org.id}`} className="flex min-w-0 flex-1 items-start gap-4">
                   <Avatar name={org.name} color={org.color} size={52} />
@@ -336,7 +336,7 @@ export function EventDetail() {
               <div className="flex items-center gap-4 rounded-3xl border border-line bg-paper p-4">
                 <StampArt stamp={stamp} size={64} locked={!checkedIn} />
                 <div>
-                  <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-ink-3">
+                  <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-3">
                     <StampIcon className="h-3.5 w-3.5" /> {tx("Passport stamp")}
                   </p>
                   <p className="font-semibold">{tx(stamp.name)}</p>
@@ -411,7 +411,7 @@ function Announcements({ event, canRead }: { event: HayyaEvent; canRead: boolean
   if (!list.length) return null;
   return (
     <section>
-      <h2 className="mb-3 flex items-center gap-2 font-display text-2xl font-semibold">
+      <h2 className="mb-3 flex items-center gap-2 type-section">
         <Megaphone className="h-5 w-5 text-ink-3" /> {tx("Updates from the organiser")}
       </h2>
       {canRead ? (
@@ -443,7 +443,7 @@ function Feedback({ event }: { event: HayyaEvent }) {
   if (!went && !all.length) return null;
   return (
     <section>
-      <h2 className="mb-1 font-display text-2xl font-semibold">{tx("Feedback")}</h2>
+      <h2 className="mb-1 type-section">{tx("Feedback")}</h2>
       {all.length > 0 && (
         <p className="mb-3 text-sm text-ink-2">
           {tx("{v0}/5 · {v1} rating(s)", { v0: avg.toFixed(1), v1: all.length })}
@@ -483,7 +483,7 @@ function Similar({ event }: { event: HayyaEvent }) {
   if (!list.length) return null;
   return (
     <section className="mt-12">
-      <h2 className="mb-4 font-display text-2xl font-semibold">{tx("Similar events")}</h2>
+      <h2 className="mb-4 type-section">{tx("Similar events")}</h2>
       <Rail>
         {list.map((e) => (
           <EventCard key={e.id} event={e} />

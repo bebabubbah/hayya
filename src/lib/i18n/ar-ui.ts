@@ -3209,5 +3209,11 @@ export const arUi: Record<string, string> = {
  "You can't send messages here.": "ما تقدر ترسل رسائل هنا.",
  "You'll hear about their new events.": "بتوصلك أخبار فعالياتهم الجديدة.",
  "Your account": "حسابك",
- "Your account is kept on this device. Only your name and town are shared, so others can see who follows them or writes to them.": "حسابك محفوظ على هذا الجهاز. فقط اسمك ومدينتك تتم مشاركتها، عشان يعرف الآخرون من يتابعهم أو يراسلهم."
+ "Your account is kept on this device. Only your name and town are shared, so others can see who follows them or writes to them.": "حسابك محفوظ على هذا الجهاز. فقط اسمك ومدينتك تتم مشاركتها، عشان يعرف الآخرون من يتابعهم أو يراسلهم.",
+ "People you follow": "من تتابعهم",
+ "Plan it": "خطّط لها",
+ "Start from an idea or a template.": "ابدأ من فكرة أو قالب.",
+ "Team up with local businesses": "تعاون مع المشاريع المحلية",
+ "Ask home businesses and farms to supply or support it.": "اطلب من المشاريع المنزلية والمزارع التوريد أو الدعم.",
+ "Visitors and residents sign up and come.": "يسجّل الزوار والسكان ويحضرون."
 };

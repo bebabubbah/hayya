@@ -32,7 +32,7 @@ export function FundraisingHub() {
       <Link href="/organise" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-2 hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> {tx("Organise")}
       </Link>
-      <h1 className="font-display text-[30px] font-semibold tracking-tight">{tx("Fundraising & support")}</h1>
+      <h1 className="type-page">{tx("Fundraising & support")}</h1>
       <div className="mt-3 max-w-3xl">
         <NoMoneyNote />
       </div>

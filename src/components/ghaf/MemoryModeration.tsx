@@ -126,7 +126,7 @@ export function MemoryModeration() {
       )}
       {decided.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-[12px] font-bold uppercase tracking-[0.12em] text-ink-3">{tx("Recently decided")}</h3>
+          <h3 className="text-[12.5px] font-semibold text-ink-3">{tx("Recently decided")}</h3>
           <ul className="mt-2 divide-y divide-line rounded-2xl border border-line bg-white">
             {decided.map((m) => (
               <li key={m.id} className={cx("flex flex-wrap items-center gap-2 px-4 py-2.5 text-[13.5px]")}>

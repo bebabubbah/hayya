@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isSignedIn } from "@/lib/session";
-import { ArrowRight, ArrowUpRight, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Handshake, Lightbulb, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles, Users } from "lucide-react";
 import { currentUserId, useHayya } from "@/store/useHayya";
 import { LinkButton } from "@/components/ui/Button";
 import { places } from "@/data/places";
@@ -33,8 +33,8 @@ export function DiscoverView() {
         <Suspense fallback={null}>
           <QueryResults />
         </Suspense>
-        <WhatsHappening />
         <OrganiseBand />
+        <WhatsHappening />
         <Nearby />
         <Previews />
         <OsmCredit />
@@ -72,6 +72,14 @@ function Hero() {
             <HeroSearchFromParams />
           </Suspense>
           <LocationLine />
+          <div className="mt-5 flex flex-wrap gap-2">
+            <LinkButton href="/organise/new" size="lg" icon={<Plus className="h-4 w-4" />}>
+              {tx("Organise an event")}
+            </LinkButton>
+            <LinkButton href="/market" size="lg" variant="secondary" className="border-white/40 bg-white/90 backdrop-blur">
+              {tx("Find local makers")}
+            </LinkButton>
+          </div>
         </div>
       </div>
       <Link href="/credits" className="absolute bottom-2 end-3 text-[10.5px] text-ivory/55 hover:text-ivory/80">
@@ -360,19 +368,39 @@ function WhatsHappening() {
 function OrganiseBand() {
   const role = useHayya((s) => s.role);
   const drafts = useHayya((s) => s.drafts);
-  const me = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId(role, accountId);
   const draft = drafts.filter((d) => d.ownerId === me).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  const steps = [
+    { icon: Lightbulb, title: tx("Plan it"), body: tx("Start from an idea or a template.") },
+    { icon: Handshake, title: tx("Team up with local businesses"), body: tx("Ask home businesses and farms to supply or support it.") },
+    { icon: Users, title: tx("Bring people together"), body: tx("Visitors and residents sign up and come.") },
+  ];
   return (
     <section aria-labelledby="organise-title" className="overflow-hidden rounded-[28px] border border-line bg-white shadow-card">
-      <div className="p-6 sm:p-8 lg:p-10">
-        <div>
-          <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-olive-50 px-2.5 py-1 text-[12px] font-bold text-olive-600">
+      <div className="grid lg:grid-cols-[1.1fr_1fr]">
+        <div className="p-6 sm:p-8 lg:p-10">
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-olive-50 px-2.5 py-1 text-[12.5px] font-semibold text-olive-600">
             <Sparkles className="h-3.5 w-3.5" /> {tx("Organise")}
           </p>
-          <h2 id="organise-title" className="font-display text-[28px] font-semibold leading-tight tracking-tight sm:text-[34px]">
+          <h2 id="organise-title" className="type-page">
             {tx("Have an idea? Make it happen.")}
           </h2>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <ol className="mt-6 grid gap-4">
+            {steps.map((st, i) => (
+              <li key={st.title} className="flex gap-3.5">
+                <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-terra-50 text-terra-600">
+                  <st.icon className="h-5 w-5" />
+                  <span className="absolute -end-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-[11px] font-bold text-ivory">{i + 1}</span>
+                </span>
+                <span>
+                  <span className="block text-[15px] font-semibold text-ink">{st.title}</span>
+                  <span className="block text-[13.5px] text-ink-2">{st.body}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-7 flex flex-wrap gap-2">
             <LinkButton href="/organise/new" size="lg" variant="dark" icon={<Plus className="h-4 w-4" />}>
               {tx("Create an Event")}
             </LinkButton>
@@ -382,9 +410,13 @@ function OrganiseBand() {
           </div>
           {draft && (
             <Link href={`/organise/new?draft=${draft.id}`} className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-2 hover:text-ink">
-              {tx("Continue your draft: {v0}", { v0: draft.form.title || tx("Untitled event") })} <ArrowRight className="h-4 w-4" />
+              {tx("Continue your draft: {v0}", { v0: draft.form.title || tx("Untitled event") })} <ArrowRight className="flip-rtl h-4 w-4" />
             </Link>
           )}
+        </div>
+        <div className="relative hidden min-h-[320px] lg:block">
+          <Photo src="/images/heritage.jpg" alt="" sizes="(min-width: 1024px) 40vw, 0px" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/30 to-transparent rtl:bg-gradient-to-l" aria-hidden="true" />
         </div>
       </div>
     </section>

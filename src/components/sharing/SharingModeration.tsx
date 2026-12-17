@@ -55,7 +55,8 @@ function ModItem({ c }: { c: Contribution }) {
   const log = useHayya((s) => s.moderationLog);
   const moderate = useHayya((s) => s.moderateContribution);
   const [note, setNote] = useState(c.moderatorNote ?? "");
-  const reviewer = userById(currentUserId(role))?.name ?? "Moderator";
+  const accountId = useHayya((s) => s.accountId);
+  const reviewer = userById(currentUserId(role, accountId))?.name ?? "Moderator";
   const history = log.filter((l) => l.contributionId === c.id);
   const when = (iso: string) => date(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -87,7 +88,7 @@ function ModItem({ c }: { c: Contribution }) {
 
           {/* automatic flags */}
           <div className="mt-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">{t("mod.flags")}</p>
+            <p className="text-[12.5px] font-semibold text-ink-3">{t("mod.flags")}</p>
             {c.flags.length ? (
               <ul className="mt-1 flex flex-wrap gap-1.5">
                 {c.flags.map((f) => (
@@ -105,7 +106,7 @@ function ModItem({ c }: { c: Contribution }) {
           {/* private details: moderators only */}
           <div className="mt-3 grid gap-3 rounded-2xl bg-sand-50 p-3.5 text-[13px] sm:grid-cols-2">
             <div>
-              <p className="mb-1 flex items-center gap-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
+              <p className="mb-1 flex items-center gap-1 text-[12.5px] font-semibold text-ink-3">
                 <Lock className="h-3 w-3" aria-hidden />
                 {t("mod.private")}
               </p>
@@ -128,7 +129,7 @@ function ModItem({ c }: { c: Contribution }) {
               )}
             </div>
             <div>
-              <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">{t("mod.consent")}</p>
+              <p className="mb-1 text-[12.5px] font-semibold text-ink-3">{t("mod.consent")}</p>
               <p>
                 {t("form.cName")}: {yes(c.consent.name)}
               </p>

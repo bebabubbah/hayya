@@ -51,7 +51,8 @@ function Radio<T extends string>({ name, value, options, onChange }: { name: str
 export function ShareForm() {
   const { t, lang: uiLang } = useT();
   const role = useHayya((s) => s.role);
-  const me = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId(role, accountId);
   const user = userById(me);
   const fullName = user?.name ?? "";
   const submit = useHayya((s) => s.submitContribution);
@@ -214,7 +215,7 @@ export function ShareForm() {
         {done ? (
           <section className="rounded-[28px] border border-olive-400/40 bg-white p-6 sm:p-8" aria-live="polite">
             <CheckCircle2 className="h-9 w-9 text-olive-500" aria-hidden />
-            <h2 className="mt-3 font-display text-[24px] font-semibold leading-snug">{t("form.doneTitle")}</h2>
+            <h2 className="mt-3 type-section">{t("form.doneTitle")}</h2>
             <p className="mt-2 text-[15px] text-ink-2">{t("form.doneBody", { branch: t(branchOf(done.category).label) })}</p>
             {done.flags.length > 0 && <p className="mt-3 rounded-xl bg-sand-50 p-3 text-[13.5px] text-ink-2">{t("form.doneFlags", { flags: done.flags.map((f) => t(`flag.${f}` as Key)).join(" · ") })}</p>}
             <div className="mt-5 flex flex-wrap gap-2">

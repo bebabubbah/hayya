@@ -18,7 +18,7 @@ export function CreditsView() {
       </section>
       <div className="mt-6 overflow-x-auto rounded-2xl border border-line bg-white pb-1">
         <table className="w-full min-w-[640px] text-start text-[13px]">
-          <thead className="bg-sand-50 text-[12px] uppercase tracking-wide text-ink-3">
+          <thead className="bg-sand-50 text-[12.5px] font-semibold text-ink-3">
             <tr>
               <th className="px-4 py-2">{tx("Used as")}</th>
               <th className="px-4 py-2">{tx("Source file")}</th>

@@ -202,7 +202,7 @@ export function MapView() {
         <div className="border-b border-line p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="font-display text-2xl font-semibold">{t("nav.map")}</h1>
+              <h1 className="type-page">{t("nav.map")}</h1>
               <p className="text-[13px] text-ink-2">{t("map.count", { n: visible.length, total: items.length })}</p>
             </div>
             <Button size="sm" onClick={() => setFormOpen(true)} icon={<Plus className="h-4 w-4" />}>
@@ -217,7 +217,7 @@ export function MapView() {
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("map.layers")}>
             {filterDefs.map((f) => chip(f.key, t(f.label), f.color, f.icon))}
           </div>
-          <p className="mb-1.5 mt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">{t("map.everyday")}</p>
+          <p className="mb-1.5 mt-3 text-[12.5px] font-semibold text-ink-3">{t("map.everyday")}</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("map.everyday")}>
             {osm === null ? (
               <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-3">
@@ -425,7 +425,7 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
           {closeBtn}
         </div>
         <div className="p-4">
-          <p className="text-[12px] font-bold uppercase tracking-[0.12em]" style={{ color: m.color }}>
+          <p className="text-[12.5px] font-semibold" style={{ color: m.color }}>
             {t(`one.${p.k}` as Key)}
             {sub && ` · ${sub}`}
           </p>
@@ -476,7 +476,7 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
         {item.kind === "business" && <BizLogo business={item.ref} className="absolute -bottom-6 start-4 h-14 w-14 text-[19px] shadow-card" />}
       </div>
       <div className={cx("p-4", item.kind === "business" && "pt-8")}>
-        <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-terra-600">
+        <p className="text-[12.5px] font-semibold text-terra-600">
           {item.kind === "place" ? tv(placeCategoryLabel[item.ref.category]) : item.kind === "event" ? tv(item.ref.category) : item.kind === "business" ? tv(item.ref.type) : `${t("map.sighting")} · ${tv(item.ref.category)}`}
         </p>
         <h2 className="mt-1 font-display text-xl font-semibold leading-tight">
@@ -575,7 +575,7 @@ function PlaceEvents({ events }: { events: import("@/lib/types").HayyaEvent[] })
   if (!events.length) return null;
   return (
     <div className="mt-4">
-      <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.12em] text-ink-3">{t("map.upcomingHere")}</p>
+      <p className="mb-2 text-[12.5px] font-semibold text-ink-3">{t("map.upcomingHere")}</p>
       <ul className="space-y-1.5">
         {events.map((e) => (
           <li key={e.id}>

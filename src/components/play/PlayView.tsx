@@ -81,7 +81,7 @@ export function PlayView() {
       <section className="grain relative overflow-hidden rounded-[28px] bg-night-900 p-6 text-white shadow-lift sm:p-8">
         <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-saffron-400">{tx("Level")} {lvl.index + 1}</p>
+            <p className="text-[13px] font-semibold text-saffron-400">{tx("Level")} {lvl.index + 1}</p>
             <h2 className="mt-1 font-display text-4xl font-semibold">{tx(lvl.current.name)}</h2>
             <p className="mt-1 text-white/70">
               {s.xp.toLocaleString()} {tx("XP")}{lvl.next ? ` · ${tx("{v0} XP to {v1}", { v0: (lvl.next.min - s.xp).toLocaleString(), v1: tx(lvl.next.name) })}` : tx(" · top level reached")}
@@ -154,7 +154,7 @@ export function PlayView() {
         <div className="space-y-8">
           {collections.map((c) => (
             <div key={c}>
-              <h3 className="mb-3 text-[13px] font-bold uppercase tracking-[0.12em] text-ink-3">{tx(c)}</h3>
+              <h3 className="mb-3 text-[13px] font-semibold text-ink-3">{tx(c)}</h3>
               <div className="flex flex-wrap gap-4">
                 {stamps
                   .filter((st) => st.collection === c)

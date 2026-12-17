@@ -86,7 +86,7 @@ export function RootsOfGenerosity() {
       </ul>
 
       <section className="mt-12">
-        <h2 className="font-display text-[24px] font-semibold">{t("roots.fromCommunity")}</h2>
+        <h2 className="type-section">{t("roots.fromCommunity")}</h2>
         {community.length === 0 ? (
           <p className="mt-2 text-[14px] text-ink-2">{t("roots.communityEmpty")}</p>
         ) : (
@@ -156,7 +156,7 @@ function RootsCard({
       <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
         <span className="self-start rounded-md border border-dashed border-sand-400 px-1.5 py-px text-[11px] font-semibold text-ink-3">{t("roots.illustrative")}</span>
         <div>
-          <h2 className="font-display text-[24px] font-semibold leading-tight">{pick(r.name, r.nameAr)}</h2>
+          <h2 className="type-section">{pick(r.name, r.nameAr)}</h2>
           <p className="text-[13.5px] text-ink-2">{pick(r.role, r.roleAr)}</p>
         </div>
         <div className={cx("flex flex-col gap-2 text-[14.5px] leading-relaxed text-ink", isAr && "text-[15.5px]")}>
@@ -165,7 +165,7 @@ function RootsCard({
           ))}
         </div>
         <div className="rounded-2xl bg-sand-50 p-3.5">
-          <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-olive-600">{t("roots.passedOn")}</p>
+          <p className="text-[12.5px] font-semibold text-olive-600">{t("roots.passedOn")}</p>
           <p className="mt-0.5 text-[14px]">{pick(r.passedOn, r.passedOnAr)}</p>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">

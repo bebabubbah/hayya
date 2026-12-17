@@ -1,19 +1,17 @@
 "use client";
 
 import { useMemo } from "react";
-import { useHayya } from "@/store/useHayya";
+import { currentUserId, useHayya } from "@/store/useHayya";
 import { viewerFor } from "@/store/eventsSlice";
 import { canManageEvent, isPublic } from "@/lib/events/access";
 import { DEMO_NOW } from "@/lib/format";
-import type { ChatMessage, HayyaEvent, Registration } from "@/lib/types";
+import type { ChatMessage, HayyaEvent, Registration, Role } from "@/lib/types";
 
 /** The signed-in person: their own account or the demo persona. */
 export function useViewer() {
   const role = useHayya((s) => s.role);
   const accountId = useHayya((s) => s.accountId);
-  // accountId is read by viewerFor through lib/identity; it is listed so the viewer updates when it changes
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => viewerFor(role), [role, accountId]);
+  return useMemo(() => viewerFor(role, accountId), [role, accountId]);
 }
 
 /** My live (not cancelled) registration for an event, if any. */
@@ -46,3 +44,10 @@ export function unreadCount(chat: ChatMessage[], eventId: string, userId: string
 
 /** Directions to a point with Google Maps' documented URL scheme (opens the user's maps app or the website). */
 export const directionsUrl = (c: [number, number]) => `https://www.google.com/maps/dir/?api=1&destination=${c[0]},${c[1]}`;
+
+/** The signed-in person's id, read from the store (so it matches what the server rendered during hydration). */
+export function useMyId(role?: Role) {
+  const current = useHayya((s) => s.role);
+  const accountId = useHayya((s) => s.accountId);
+  return currentUserId(role ?? current, accountId);
+}

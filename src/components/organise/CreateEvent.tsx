@@ -99,7 +99,8 @@ export function CreateEvent() {
   const sp = useSearchParams();
   const router = useRouter();
   const role = useHayya((s) => s.role);
-  const me = currentUserId(role);
+  const accountId = useHayya((s) => s.accountId);
+  const me = currentUserId(role, accountId);
   const persona = userById(me);
   const drafts = useHayya((s) => s.drafts);
   const events = useHayya((s) => s.events);
@@ -205,7 +206,7 @@ export function CreateEvent() {
           {saved || stored ? <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5 text-olive-600" /> {tx("Draft saved")}</span> : null}
         </p>
       </div>
-      <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[32px]">{editing ? tx("Edit event") : tx("Create an event")}</h1>
+      <h1 className="type-page">{editing ? tx("Edit event") : tx("Create an event")}</h1>
       {f.template && !editing && <p className="mt-1 text-sm text-ink-2">{tx("Template: {v0}", { v0: tx(templates.find((t) => t.id === f.template)?.title ?? "") })}</p>}
 
       {/* Progress */}

@@ -58,7 +58,7 @@ export function ProfileView() {
         <Avatar name={user.name} color={user.color} size={84} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-3xl font-semibold">{tx(user.name)}</h1>
+            <h1 className="type-page">{tx(user.name)}</h1>
             <Badge tone="terra">{me.label}</Badge>
           </div>
           <p className="text-[13.5px] text-ink-2">

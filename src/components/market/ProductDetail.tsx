@@ -55,7 +55,7 @@ export function ProductDetail() {
             <Badge tone={product.availability === "In stock" ? "olive" : soldOut ? "red" : "saffron"}>{tx(product.availability)}</Badge>
             <DemoTag />
           </div>
-          <h1 className="mt-3 font-display text-[30px] font-semibold leading-tight">{tx(product.name)}</h1>
+          <h1 className="mt-3 type-page">{tx(product.name)}</h1>
           <Link href={`/market/store/${biz.id}`} className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold text-terra-600 hover:underline">
             {biz.homeBased && <Home className="h-4 w-4" />} {tx(biz.name)}
           </Link>
@@ -132,7 +132,7 @@ export function ProductDetail() {
 
       {more.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-4 font-display text-2xl font-semibold">{tx("More from")} {tx(biz.name)}</h2>
+          <h2 className="mb-4 type-section">{tx("More from")} {tx(biz.name)}</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {more.map((p) => (
               <ProductCard key={p.id} product={p} />

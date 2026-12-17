@@ -32,7 +32,7 @@ export function GhafBand() {
           )}
         </Link>
         <div className="flex flex-col justify-center p-6 sm:p-8">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-terra-500">
+          <p className="flex items-center gap-2 text-[12.5px] font-semibold text-terra-500">
             <GhafLeaf className="h-4 w-4" /> {tx("From the Ghaf tree ·")}{" "}
             <span lang="ar" className="normal-case tracking-normal">
               حكاية غافة

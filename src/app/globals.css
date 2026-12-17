@@ -125,6 +125,30 @@
   letter-spacing: -0.025em;
 }
 
+/* The two heading sizes every page uses: a page title and a section title. */
+@utility type-page {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  @media (width >= 40rem) {
+    font-size: 34px;
+  }
+}
+@utility type-section {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  @media (width >= 40rem) {
+    font-size: 24px;
+  }
+}
+
 /* Paper grain used on hero panels — very subtle */
 @utility grain {
   background-image: radial-gradient(rgb(120 90 60 / 0.05) 1px, transparent 1px);

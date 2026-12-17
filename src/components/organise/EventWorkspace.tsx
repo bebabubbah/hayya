@@ -86,7 +86,7 @@ export function EventWorkspace() {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-[26px] font-semibold leading-tight tracking-tight sm:text-[30px]">{tx(event.title)}</h1>
+            <h1 className="type-page">{tx(event.title)}</h1>
             <StatusPill status={event.status} />
           </div>
           <p className="mt-1 text-sm text-ink-2">

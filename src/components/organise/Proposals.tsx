@@ -52,7 +52,7 @@ export function PartnerDirectory() {
       <Link href="/organise" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-2 hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> {tx("Organise")}
       </Link>
-      <h1 className="flex items-baseline gap-2 font-display text-[30px] font-semibold tracking-tight">{tx("Partner directory")} <DemoTag label="Demo listings: fictional businesses for the prototype" /></h1>
+      <h1 className="flex items-baseline gap-2 type-page">{tx("Partner directory")} <DemoTag label="Demo listings: fictional businesses for the prototype" /></h1>
 
       <div className="mt-5 grid gap-3 rounded-2xl border border-line bg-white p-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="relative">
@@ -205,7 +205,7 @@ export function ProposalBuilder() {
       <Link href={`/organise/events/${event.id}?tab=budget`} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-2 hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> {tx(event.title)}
       </Link>
-      <h1 className="font-display text-[28px] font-semibold tracking-tight">{tx("Sponsorship proposal")}</h1>
+      <h1 className="type-page">{tx("Sponsorship proposal")}</h1>
       {locked && <p className="mt-3 rounded-xl bg-saffron-50 px-3 py-2 text-sm">{tx("Already sent. Reply in its thread.")}</p>}
 
       <fieldset disabled={locked} className="mt-5 grid gap-4">
@@ -303,7 +303,7 @@ export function ProposalBuilder() {
 
 const Sec = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
   <section className="break-inside-avoid border-t border-line py-4 first:border-0 first:pt-0">
-    <h3 className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-ink-3">
+    <h3 className="mb-1 text-[12.5px] font-semibold text-ink-3">
       {n}. {tx(title)}
     </h3>
     {children}
@@ -326,7 +326,7 @@ function ProposalDoc({ c, event }: { c: Collaboration; event: HayyaEvent }) {
     <article className="text-[14px] leading-relaxed">
       <header className="mb-4">
         <p className="text-[12px] text-ink-3">{tx("Proposal to {v0}", { v0: tx(b?.name ?? "") })} · {fmtDate(p.updatedAt)}</p>
-        <h2 className="font-display text-[24px] font-semibold leading-tight">{tx(event.title)}</h2>
+        <h2 className="type-section">{tx(event.title)}</h2>
         <p className="text-ink-2">
           {fmtDateLong(event.start)} · {fmtRange(event.start, event.end).split(" · ").slice(-1)[0]} · {tx(event.venue)}, {tx(event.area)}
         </p>
@@ -443,7 +443,7 @@ export function ProposalThread() {
         <ArrowLeft className="h-4 w-4" /> {owner ? tx(event.title) : tx("Seller studio")}
       </Link>
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <h1 className="font-display text-[26px] font-semibold tracking-tight">{owner ? tx("Proposal to {v0}", { v0: tx(b?.name ?? "") }) : tx("Proposal from {v0}", { v0: tx(userById(c.organiserId)?.name ?? "an organiser") })}</h1>
+        <h1 className="type-page">{owner ? tx("Proposal to {v0}", { v0: tx(b?.name ?? "") }) : tx("Proposal from {v0}", { v0: tx(userById(c.organiserId)?.name ?? "an organiser") })}</h1>
         <StatusPill status={c.status} />
       </div>
 

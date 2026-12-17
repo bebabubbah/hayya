@@ -769,6 +769,7 @@ export function publicContributions(s: Pick<State, "contributions" | "memories">
 }
 
 /** Current persona for the active role. */
-export function currentUserId(role: Role) {
-  return (role === "member" ? getActiveAccountId() : null) ?? demoAccounts[role].userId;
+export function currentUserId(role: Role, accountId: string | null = getActiveAccountId()) {
+  // Components pass the store's accountId so hydration sees the same value the server rendered.
+  return (role === "member" ? accountId : null) ?? demoAccounts[role].userId;
 }

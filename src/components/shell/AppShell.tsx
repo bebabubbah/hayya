@@ -77,13 +77,13 @@ function SidebarNav({ pathname }: { pathname: string | null }) {
       {primaryNav.map((item) => (
         <NavLink key={item.href} item={item} pathname={pathname} />
       ))}
-      <p className="mb-1 mt-5 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">{t("nav.more")}</p>
+      <p className="mb-1 mt-5 px-3 text-[12.5px] font-semibold text-ink-3">{t("nav.more")}</p>
       {moreNav.map((item) => (
         <NavLink key={item.href} item={item} pathname={pathname} />
       ))}
       {ws && (
         <>
-          <p className="mb-1 mt-5 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">{t("nav.workspace")}</p>
+          <p className="mb-1 mt-5 px-3 text-[12.5px] font-semibold text-ink-3">{t("nav.workspace")}</p>
           <NavLink item={ws} pathname={pathname} />
         </>
       )}
@@ -160,7 +160,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="mt-auto space-y-3">
           <div className="rounded-2xl border border-line bg-white p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-3">{t("shell.demoRole")}</p>
+            <p className="mb-2 text-[12.5px] font-semibold text-ink-3">{t("shell.demoRole")}</p>
             <div className="flex items-center gap-2.5">
               <Avatar name={me.name} color={me.color} size={34} />
               <div className="min-w-0 flex-1">
