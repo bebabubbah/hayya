@@ -77,6 +77,7 @@ Right now there's no way to create a shop, and products and order requests stay 
 - Concept: locked
 - Task 0: done (17 Dec 2026). Local git history = the same 2 commits as GitHub; see notes below.
 - Part 1 (replaced 17 Dec by the visual and UX pass: 1 sign-in, 2 homepage, 3 Organise, 4 general cleanup): section 1 sign-in done (17 Dec 2026). Then (17 Dec) a polish pass the owner asked for: one font, personal accounts with permanent ids, follows, resident-to-business messages, chat rules, shared heading styles, home leads with Organise, six-item main menu. Fonts are back to the originals at the owner's request (18 Dec): Manrope for text, Fraunces for headings and the wordmark. Event Co-Pilot fixed (it picked the wrong kind of event). Section 3: Organise hub redesigned (idea box, photo templates); the other Organise pages and section 4 (remaining pages) still have only unified headings and labels
+- 18 Dec: final push for submission done in code: Funding and support with a rules-based assistant and request drafting, guided tour and page tips, /about (feasibility), paid AI path removed, README rewritten. Pushed to GitHub. Still to do by the team: deploy to Vercel (not linked to GitHub; `vercel deploy --prod`), add verified user-testing results, record the demo video, submit by 19 Dec 23:59.
 - Part 2: not started
 - Testers: being booked by the team (target 6: 2 young organisers, 2 home businesses, 1 visitor, 1 spare)
 

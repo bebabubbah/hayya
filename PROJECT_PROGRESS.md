@@ -175,3 +175,11 @@ Deployed on 15 Dec 2026 together with the shared data below.
 ## Original fonts back (18 Dec 2026)
 
 - At the owner's request the app uses its original fonts again: **Manrope** for text and **Fraunces** for headings and the wordmark (Amiri and IBM Plex Sans Arabic in Arabic). The dafont files are removed. Headings keep the shared `type-page` and `type-section` sizes.
+
+## Final push before submission (18 Dec 2026)
+
+- **Funding and support** (`/organise/funding`): 14 real organisations and requirements from official sources, checked 18 Dec 2026; a rules-based assistant that matches an idea or event, flags when a licensed partner is needed and drafts a message or proposal from the organiser's own figures; saved requests on the device. Linked from home, Organise, the Co-Pilot, the event workspace and the menu.
+- **Guided tour** of the real interface and first-visit page tips; restart from Profile › Settings, the sidebar or the phone menu.
+- **How Hayya could run** (`/about`).
+- Removed the optional paid AI path and the Anthropic package. Deleted my test records from the shared database. Claude co-author lines removed from unpushed commits at the owner's request (hackathon rule: commits from team members).
+- 43 tests. README rewritten at the top, with "Changes since Milestone 3".
