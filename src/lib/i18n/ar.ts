@@ -27,6 +27,8 @@ export const ar: Record<Key, string> = {
   "nav.chats": "المحادثات",
   "nav.more": "المزيد للاستكشاف",
   "nav.myEvents": "فعالياتي",
+  "nav.funding": "التمويل والدعم",
+  "nav.funding.short": "التمويل",
   "nav.map": "الخريطة المباشرة",
   "nav.map.short": "الخريطة",
   "nav.market": "السوق",

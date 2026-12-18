@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowLeft, CalendarX, Check, ExternalLink, FileText, Loader2, Megaphone, MessagesSquare, Pencil, Send, Sparkles, Star } from "lucide-react";
+import { AlertCircle, ArrowLeft, CalendarX, Check, ExternalLink, FileText, Loader2, Megaphone, MessagesSquare, Pencil, Send, Sparkles, Star, HandCoins } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { userById } from "@/data/users";
 import { businesses } from "@/data/businesses";
@@ -130,6 +130,9 @@ export function EventWorkspace() {
           <RequestsPanel eventId={event.id} canEdit kinds={budgetCats} title="Resource requests" />
           <CommitmentsPanel eventId={event.id} canEdit />
           <div className="flex flex-wrap gap-2">
+            <LinkButton href={`/organise/funding?event=${event.id}`} variant="primary" icon={<HandCoins className="h-4 w-4" />}>
+              {tx("Find funding for this event")}
+            </LinkButton>
             <LinkButton href={`/organise/events/${event.id}/proposal`} variant="dark" icon={<FileText className="h-4 w-4" />}>
               {tx("Write a sponsorship proposal")}
             </LinkButton>

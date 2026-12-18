@@ -190,6 +190,9 @@ function IdeaHero() {
           </button>
         </form>
         {tooShort && <p className="mt-2 text-[13px] font-semibold text-saffron-100">{tx("Write a few words about your idea first, or tap an example.")}</p>}
+        <Link href="/organise/funding" data-tour="funding-link" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[14px] font-bold text-white backdrop-blur transition-colors hover:bg-white/25">
+          <HandCoins className="h-4 w-4" /> {tx("Need money or support? Find funding")}
+        </Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-[12.5px] text-white/70">{tx("Try:")}</span>
           {ideaExamples.map((x) => (
@@ -295,6 +298,7 @@ function Collaborations() {
 
 function Resources() {
   const tools = [
+    { href: "/organise/funding", icon: HandCoins, title: "Funding opportunities", tone: "bg-terra-500 text-white" },
     { href: "/organise/fundraising", icon: Wallet, title: "Fundraising & support", tone: "bg-saffron-100 text-saffron-500" },
     { href: "/organise/partners", icon: Handshake, title: "Partner directory", tone: "bg-terra-100 text-terra-600" },
     { href: "/organise/events", icon: FileText, title: "Sponsorship proposals", tone: "bg-olive-100 text-olive-600" },

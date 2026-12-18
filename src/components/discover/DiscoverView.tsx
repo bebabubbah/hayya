@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isSignedIn } from "@/lib/session";
-import { ArrowRight, ArrowUpRight, Handshake, Lightbulb, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Handshake, Lightbulb, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles, Users, HandCoins } from "lucide-react";
 import { currentUserId, useHayya } from "@/store/useHayya";
 import { LinkButton } from "@/components/ui/Button";
 import { places } from "@/data/places";
@@ -404,7 +404,10 @@ function OrganiseBand() {
             <LinkButton href="/organise/new" size="lg" variant="dark" icon={<Plus className="h-4 w-4" />}>
               {tx("Create an Event")}
             </LinkButton>
-            <LinkButton href="/organise" size="lg" variant="secondary">
+            <LinkButton href="/organise/funding" size="lg" variant="secondary" icon={<HandCoins className="h-4 w-4" />}>
+              {tx("Find funding")}
+            </LinkButton>
+            <LinkButton href="/organise" size="lg" variant="ghost">
               {tx("Explore Organising Tools")}
             </LinkButton>
           </div>

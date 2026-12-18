@@ -29,6 +29,8 @@ export const en = {
   "nav.chats": "Chats",
   "nav.more": "More to explore",
   "nav.myEvents": "My events",
+  "nav.funding": "Funding and support",
+  "nav.funding.short": "Funding",
   "nav.map": "Live Map",
   "nav.map.short": "Map",
   "nav.market": "Marketplace",

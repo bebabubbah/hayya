@@ -1,4 +1,4 @@
-import { Award, CalendarDays, CalendarRange, HandHeart, Home, Leaf, Map, MessagesSquare, MountainSnow, ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, UsersRound, type LucideIcon } from "lucide-react";
+import { Award, HandCoins, CalendarDays, CalendarRange, HandHeart, Home, Leaf, Map, MessagesSquare, MountainSnow, ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, UsersRound, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
 import type { Key } from "@/lib/i18n";
 
@@ -30,6 +30,7 @@ export const primaryNav: NavItem[] = [home, events, organise, market, chats, pro
 
 /** Everything else, listed under "More to explore" (still one click away). */
 export const moreNav: NavItem[] = [
+  item("/organise/funding", "nav.funding", "nav.funding.short", HandCoins, (p) => p.startsWith("/organise/funding")),
   map,
   community,
   item("/journey", "nav.journey", "nav.journey.short", MountainSnow, (p) => p.startsWith("/journey")),
