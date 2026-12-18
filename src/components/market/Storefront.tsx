@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { CalendarHeart, ChevronLeft, Clock, Handshake, Home, MapPin, Star, Store, Truck } from "lucide-react";
+import { CalendarHeart, ChevronLeft, Clock, Handshake, Home, MapPin, Star, Truck } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businessById } from "@/data/businesses";
 import { DEMO_NOW } from "@/lib/format";
 import { Photo } from "@/components/ui/Photo";
-import { Badge, EmptyState, pageClass } from "@/components/ui/primitives";
-import { LinkButton } from "@/components/ui/Button";
+import { Badge, pageClass } from "@/components/ui/primitives";
 import { DemoTag } from "@/components/ui/trust";
 import { BizLogo } from "@/components/ui/Art";
 import { SaveButton } from "@/components/cards/SaveButton";
 import { EventCard, ProductCard } from "@/components/cards/cards";
 import { FollowButton, FollowerCount, MessageButton } from "@/components/social/SocialButtons";
 import { tx } from "@/lib/i18n";
+import { PlatformStorefront } from "./PlatformStore";
 
 export function Storefront() {
   const { id } = useParams<{ id: string }>();
@@ -29,12 +29,8 @@ export function Storefront() {
     if (biz) progressQuest("q-biz", biz.id);
   }, [biz, progressQuest]);
 
-  if (!biz)
-    return (
-      <div className={pageClass}>
-        <EmptyState icon={<Store className="h-5 w-5" />} title={tx("Store not found")} action={<LinkButton href="/market">{tx("Back to marketplace")}</LinkButton>} />
-      </div>
-    );
+  // businesses registered on Hayya live on the server
+  if (!biz) return <PlatformStorefront id={id} />;
 
   const list = products.filter((p) => p.businessId === biz.id);
   const supporting = events.filter((e) => e.sponsors.some((s) => s.businessId === biz.id) && e.status === "Published" && new Date(e.end) >= DEMO_NOW);

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Hayya — Discover, create, gather",
     short_name: "Hayya",
-    description: "Discover places, makers and events across Al Dhafra, and organise your own with local businesses. Prototype with demo data.",
+    description: "Discover places, makers and events across the UAE, and organise your own with local businesses. Prototype with demo data.",
     start_url: "/",
     scope: "/",
     display: "standalone",

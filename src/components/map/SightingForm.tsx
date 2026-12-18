@@ -1,8 +1,8 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useState, type ChangeEvent } from "react";
-import { Bot, Check, ImagePlus, Loader2, MapPin, ShieldAlert, TriangleAlert } from "lucide-react";
+import { Bot, Check, ImagePlus, Loader2, ShieldAlert, TriangleAlert } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Field";
@@ -12,11 +12,14 @@ import { toast } from "@/components/ui/Toast";
 import { uid, useHayya } from "@/store/useHayya";
 import { moderateSighting } from "@/lib/ai/demo";
 import type { AICheck, Area, LatLng, Sighting, SightingCategory } from "@/lib/types";
-import { HOME, cx, distanceKm } from "@/lib/format";
+import { cx } from "@/lib/format";
 import { demoAccounts } from "@/data/users";
 import { tx } from "@/lib/i18n";
-
-const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false, loading: () => <div className="h-full w-full skeleton" /> });
+import { nearestArea } from "@/data/uae";
+import { isSensitive } from "@/lib/sightingRules";
+import { api, ApiError, upload, useAccount } from "@/lib/platform";
+import { toSighting, usePlatform, type ServerSightingView } from "@/lib/platformData";
+import { LocationPicker } from "./LocationPicker";
 
 const categories: SightingCategory[] = ["Sky & weather", "Wildlife", "Landscape", "Photo spot", "Pop-up", "Gathering", "New business"];
 const demoImages = [
@@ -27,18 +30,6 @@ const demoImages = [
   { src: "/images/popup.jpg", label: "Pop-up" },
   { src: "/images/flamingo.jpg", label: "Birds" },
 ];
-
-const towns: { area: Area; c: LatLng }[] = [
-  { area: "Liwa", c: [23.14, 53.78] },
-  { area: "Madinat Zayed", c: [23.652, 53.7046] },
-  { area: "Mirfa", c: [24.1, 53.48] },
-  { area: "Ruwais", c: [24.11, 52.73] },
-  { area: "Ghayathi", c: [23.9, 52.8] },
-  { area: "Sila", c: [24.07, 51.75] },
-  { area: "Sir Bani Yas", c: [24.32, 52.6] },
-  { area: "Delma", c: [24.48, 52.31] },
-];
-const nearestArea = (c: LatLng) => towns.reduce((best, t) => (distanceKm(t.c, c) < distanceKm(best.c, c) ? t : best)).area;
 
 async function compress(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
@@ -72,6 +63,10 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
   const [check, setCheck] = useState<AICheck | null>(null);
   const [checking, setChecking] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [approximate, setApproximate] = useState(false);
+  const [sending, setSending] = useState(false);
+  const account = useAccount((st) => st.account);
+  const upsert = usePlatform((st) => st.upsertSighting);
 
   const reset = () => {
     setTitle("");
@@ -81,6 +76,7 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
     setCoords(null);
     setErrors({});
     setCheck(null);
+    setApproximate(false);
   };
 
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -103,7 +99,7 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
     const e: Record<string, string> = {};
     if (title.trim().length < 4) e.title = "Give it a short title (at least 4 characters).";
     if (description.trim().length < 10) e.description = "Add a sentence so others know what to look for.";
-    if (!coords) e.coords = "Tap the map to place your sighting.";
+    if (!coords) e.coords = "Choose where you saw it: use your location, search, or drop a pin.";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -117,10 +113,37 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
     }, 650);
   };
 
-  const finalSubmit = () => {
-    if (!check || !coords) return;
-    const sensitive = check.sensitive;
-    // Blur sensitive locations to a ~5 km grid before anything is stored.
+  const finalSubmit = async () => {
+    if (!check || !coords || sending) return;
+    const sensitive = check.sensitive || approximate;
+    if (account) {
+      // shared with everyone (after review), stored on Hayya's server
+      setSending(true);
+      try {
+        let img = image;
+        if (img.startsWith("data:")) {
+          const blob = await (await fetch(img)).blob();
+          img = (await upload(new File([blob], "sighting.jpg", { type: "image/jpeg" }), "sighting")).url;
+        }
+        const r = await api<{ sighting: ServerSightingView }>("/api/sightings", {
+          body: { title: title.trim(), category, description: description.trim(), image: img, lat: coords[0], lon: coords[1], approximate },
+        });
+        upsert(toSighting(r.sighting));
+        toast(tx("Sent for review"), tx("You'll get a notification when it's on the map."));
+        onSubmitted(r.sighting.id);
+        reset();
+        onClose();
+      } catch (e) {
+        const err = e as ApiError;
+        setCheck(null);
+        setErrors({ ...err.errors, coords: err.errors?.location ?? "" });
+        toast(err.message, undefined, "info");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+    // Demo personas and device-only accounts: kept on this device, as before.
     const stored: LatLng = sensitive ? [Math.round(coords[0] * 20) / 20, Math.round(coords[1] * 20) / 20] : coords;
     const s: Sighting = {
       id: uid("s"),
@@ -130,7 +153,7 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
       description: description.trim(),
       coords: stored,
       precision: sensitive ? "approximate" : "exact",
-      area: nearestArea(coords),
+      area: nearestArea(coords).area.name as Area,
       submittedBy: demoAccounts.member.userId,
       submittedAt: new Date().toISOString(),
       status: "Pending review",
@@ -157,7 +180,7 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
             <Button variant="ghost" onClick={() => setCheck(null)}>
               {tx("Edit")}
             </Button>
-            <Button onClick={finalSubmit} icon={<Check className="h-4 w-4" />}>
+            <Button onClick={finalSubmit} disabled={sending} icon={sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}>
               {tx("Submit for review")}
             </Button>
           </>
@@ -201,8 +224,14 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
                 </dd>
                 <dt className="text-ink-3">{tx("Recommendation")}</dt>
                 <dd className="font-semibold">{tx(check.recommendation)}</dd>
+                <dt className="text-ink-3">{tx("Location")}</dt>
+                <dd className="font-semibold" dir="ltr">
+                  {coords ? `${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}` : ""}
+                </dd>
+                <dt className="text-ink-3">{tx("Near")}</dt>
+                <dd className="font-semibold">{coords ? `${tx(nearestArea(coords).area.name)}, ${tx(nearestArea(coords).emirate)}` : ""}</dd>
                 <dt className="text-ink-3">{tx("Location shown publicly")}</dt>
-                <dd className="font-semibold">{check.sensitive ? tx("Blurred to ~5 km area") : tx("Exact pin")}</dd>
+                <dd className="font-semibold">{check.sensitive || approximate ? tx("Blurred to ~5 km area") : tx("Exact pin")}</dd>
               </dl>
               {check.flags.length > 0 ? (
                 <ul className="mt-3 space-y-1.5">
@@ -252,21 +281,24 @@ export function SightingForm({ open, onClose, onSubmitted }: { open: boolean; on
               <p className="mt-1.5 text-[12px] text-ink-3">{errors.image || "Upload your own, or use a demo image for the prototype."}</p>
             </div>
           </div>
-          <div className="flex flex-col">
-            <p className="mb-1.5 flex items-center justify-between text-[13px] font-semibold">
-              {tx("Location")}
-              <button type="button" className="text-[12px] font-semibold text-terra-600" onClick={() => setCoords(HOME)}>
-                {tx("Use my demo location")}
-              </button>
-            </p>
-            <div className={cx("relative h-[300px] overflow-hidden rounded-2xl border md:h-full md:min-h-[320px]", errors.coords ? "border-red-400" : "border-line")}>
-              <LeafletMap markers={[]} onPick={setCoords} picked={coords} className="h-full w-full" center={[23.5, 53.4]} zoom={7} />
-              <div className="pointer-events-none absolute start-2 top-2 z-[500] rounded-lg bg-white/95 px-2.5 py-1.5 text-[12px] font-semibold shadow-card">
-                <MapPin className="me-1 inline h-3.5 w-3.5 text-terra-500" />
-                {coords ? tx("{v0}, {v1} · near {v2}", { v0: coords[0].toFixed(3), v1: coords[1].toFixed(3), v2: nearestArea(coords) }) : tx("Tap the map to place your pin")}
-              </div>
-            </div>
-            <p className="mt-1.5 text-[12px] text-ink-3">{errors.coords || "Wildlife locations are automatically blurred to protect animals."}</p>
+          <div className="flex flex-col gap-3">
+            <p className="text-[13px] font-semibold">{tx("Where did you see it?")}</p>
+            <LocationPicker value={coords} onChange={setCoords} why="Asked once, only to place this pin. Saved only when you submit." error={errors.coords} />
+            <label className="flex items-start gap-2.5 rounded-xl border border-line bg-white p-3 text-[13px]">
+              <input type="checkbox" className="mt-0.5 h-4 w-4 accent-terra-500" checked={approximate || (!!coords && isSensitive(category, `${title} ${description}`))} disabled={isSensitive(category, `${title} ${description}`)} onChange={(e) => setApproximate(e.target.checked)} />
+              <span>
+                <span className="font-semibold text-ink">{tx("Show only the approximate area")}</span>
+                <span className="block text-[12px] text-ink-2">{isSensitive(category, `${title} ${description}`) ? tx("Always on for wildlife, nests and dens, to protect animals.") : tx("Others see a ~5 km area instead of the exact pin.")}</span>
+              </span>
+            </label>
+            {!account && (
+              <p className="rounded-xl bg-sand-50 px-3 py-2 text-[12.5px] text-ink-2">
+                {tx("You're not signed in with a Hayya account, so this stays on this device.")}{" "}
+                <Link href="/signin?create=resident" className="font-semibold text-terra-600">
+                  {tx("Create an account")}
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       )}

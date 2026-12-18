@@ -4,18 +4,23 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { ChevronLeft, Loader2, Sparkles } from "lucide-react";
 import { Mark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Select, Textarea, Toggle } from "@/components/ui/Field";
+import { Input, Select, Textarea, Toggle } from "@/components/ui/Field";
 import { Avatar } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { LangSwitch } from "./LangSwitch";
+import { PasswordField } from "./PasswordField";
+import { CreateAccountForm } from "./CreateAccountForm";
+import { applyAccount, landingFor } from "./accountSession";
+import { api, useAccount, type AccountKind, type PlatformAccount } from "@/lib/platform";
 import { useHayya } from "@/store/useHayya";
 import { demoAccounts, userById } from "@/data/users";
 import { markIntroSeen } from "@/lib/intro";
 import { checkSignIn, DEMO_LOGINS, markSignedIn, ROLE_LANDING, safeNext } from "@/lib/session";
-import { ELSEWHERE, loadAccount, makeAccount, passwordMatches, saveAccount, TOWNS, validateNewAccount, type AccountError, type PersonalAccount } from "@/lib/account";
+import { EMIRATES } from "@/data/uae";
+import { loadAccount, makeAccount, passwordMatches, saveAccount, validateNewAccount, type AccountError, type PersonalAccount } from "@/lib/account";
 import type { Role } from "@/lib/types";
 import { ABOUT_MAX, checkAbout, type AboutProblem } from "@/lib/organisers";
 import { ABOUT_ERRORS } from "@/components/profile/OrganiserCard";
@@ -25,7 +30,7 @@ import { tx, useT } from "@/lib/i18n";
 const SIGNIN_ERRORS = {
   email: "Enter an email address, like name@example.com.",
   password: "Enter your password.",
-  account: "No account with that email on this device. Create one, or use a demo account below.",
+  account: "That email and password don't match an account.",
   wrongPassword: "That password doesn't match this account.",
 } as const;
 
@@ -41,26 +46,6 @@ const CREATE_ERRORS: Record<AccountError, string> = {
 const DEMO_PASSWORD = "hayya-demo";
 
 type Pending = Role | "own" | null;
-
-function PasswordInput({ id, value, onChange, error, autoComplete }: { id: string; value: string; onChange: (v: string) => void; error?: string; autoComplete: string }) {
-  const [show, setShow] = useState(false);
-  return (
-    <Field label="Password" htmlFor={id} error={error}>
-      <div className="relative">
-        <Input id={id} type={show ? "text" : "password"} autoComplete={autoComplete} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} className="pe-11" dir="ltr" />
-        <button
-          type="button"
-          onClick={() => setShow((v) => !v)}
-          aria-label={show ? tx("Hide password") : tx("Show password")}
-          aria-pressed={show}
-          className="absolute end-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-ink-3 hover:bg-sand-100 hover:text-ink"
-        >
-          {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-        </button>
-      </div>
-    </Field>
-  );
-}
 
 function AccountCard({ name, color, label, busy, dim, onClick }: { name: string; color: string; label: string; busy: boolean; dim: boolean; onClick: () => void }) {
   const first = name.split(" ")[0];
@@ -98,6 +83,9 @@ export function SignInView() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<keyof typeof SIGNIN_ERRORS | null>(null);
+  const [serverError, setServerError] = useState("");
+  const available = useAccount((s) => s.available);
+  const loadAccount_ = useAccount((s) => s.load);
   const [pending, setPending] = useState<Pending>(null);
   // create-account form
   const [name, setName] = useState("");
@@ -112,11 +100,16 @@ export function SignInView() {
     const a = loadAccount();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOwn(a);
-  }, []);
+    void loadAccount_();
+    // ?create=business (or resident / organiser) opens sign-up with that account type
+    const want = new URLSearchParams(window.location.search).get("create");
+    if (want) setMode("create");
+  }, [loadAccount_]);
 
   const next = safeNext(params.get("next"));
 
   const enterDemo = (role: Role) => {
+    void useAccount.getState().signOut();
     setRole(role);
     markSignedIn();
     markIntroSeen();
@@ -126,6 +119,7 @@ export function SignInView() {
   };
 
   const enterOwn = (a: PersonalAccount, created = false, organiserAbout?: string) => {
+    void useAccount.getState().signOut();
     signInAccount(a);
     markSignedIn();
     markIntroSeen();
@@ -148,10 +142,24 @@ export function SignInView() {
       return enterOwn(own);
     }
     const r = checkSignIn(email, password);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok && r.error !== "account") return setError(r.error);
     setError(null);
-    setPending(r.role);
-    enterDemo(r.role);
+    setServerError("");
+    if (r.ok) {
+      setPending(r.role);
+      return enterDemo(r.role);
+    }
+    // a Hayya account on the server
+    setPending("own");
+    try {
+      const { account } = await api<{ account: PlatformAccount }>("/api/auth/signin", { body: { email, password } });
+      applyAccount(account);
+      toast(tx("Signed in as {v0}", { v0: account.name }));
+      router.replace(next ?? landingFor(account, false));
+    } catch (err) {
+      setPending(null);
+      setServerError((err as Error).message);
+    }
   };
 
   // A demo account fills the form the way a person would, then signs in.
@@ -190,7 +198,10 @@ export function SignInView() {
   const nameError = ce("name") ?? ce("nameDetails");
 
   let body: ReactNode;
-  if (mode === "create") {
+  if (mode === "create" && available) {
+    const want = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("create") : null;
+    body = <CreateAccountForm next={next} onBack={() => switchMode("signin")} initialKind={(["resident", "business", "organiser"] as const).includes(want as AccountKind) ? (want as AccountKind) : null} />;
+  } else if (mode === "create") {
     body = (
       <>
         <button type="button" onClick={() => switchMode("signin")} className="-ms-1 mb-4 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2 hover:text-ink">
@@ -200,23 +211,18 @@ export function SignInView() {
         <form onSubmit={create} noValidate className="mt-7 grid gap-4">
           <Input label="Name" autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} error={nameError} hint="Shown on your profile and in messages you send." maxLength={40} />
           <Input label="Email" type="email" inputMode="email" autoComplete="username" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={ce("email")} hint="Only used to sign in on this device." dir="ltr" />
-          <PasswordInput id="create-password" value={password} onChange={setPassword} error={ce("password")} autoComplete="new-password" />
-          <Select label="Where do you live?" value={area} onChange={(e) => setArea(e.target.value)} error={ce("area")} hint="Events are in Al Dhafra. Visitors from anywhere in the UAE are welcome.">
+          <PasswordField id="create-password" value={password} onChange={setPassword} error={ce("password")} autoComplete="new-password" />
+          <Select label="Where do you live?" value={area} onChange={(e) => setArea(e.target.value)} error={ce("area")}>
             <option value="">{tx("Choose…")}</option>
-            <optgroup label={tx("Al Dhafra")}>
-              {TOWNS.map((tn) => (
-                <option key={tn} value={tn}>
-                  {tx(tn)}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label={tx("Elsewhere in the UAE")}>
-              {ELSEWHERE.map((tn) => (
-                <option key={tn} value={tn}>
-                  {tx(tn)}
-                </option>
-              ))}
-            </optgroup>
+            {EMIRATES.map((em) => (
+              <optgroup key={em.id} label={tx(em.id)}>
+                {em.areas.map((ar) => (
+                  <option key={ar.name} value={ar.name}>
+                    {tx(ar.name)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </Select>
           <div>
             <Toggle checked={wantsToOrganise} onChange={setWantsToOrganise} label={tx("I also want to organise events")} description={tx("A moderator approves organisers before they can submit events. You can still join and plan straight away.")} />
@@ -264,7 +270,7 @@ export function SignInView() {
             error={error === "email" || error === "account" ? SIGNIN_ERRORS[error] : undefined}
             dir="ltr"
           />
-          <PasswordInput
+          <PasswordField
             id="signin-password"
             value={password}
             onChange={(v) => {
@@ -274,6 +280,7 @@ export function SignInView() {
             error={error === "password" || error === "wrongPassword" ? SIGNIN_ERRORS[error] : undefined}
             autoComplete="current-password"
           />
+          {serverError && <p className="rounded-xl bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700">{tx(serverError)}</p>}
           <Button type="submit" size="lg" className="mt-1 w-full" disabled={!!pending} icon={pending ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined}>
             {pending ? tx("Signing in…") : tx("Sign in")}
           </Button>
@@ -311,7 +318,7 @@ export function SignInView() {
         </ul>
 
         <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-          <span className="italic">{tx("Demo")}</span> · {tx("Demo accounts accept any password. Accounts you create are kept on this device; nothing is checked by a server.")}
+          <span className="italic">{tx("Demo")}</span> · {tx("Demo accounts accept any password and stay on this device. Accounts you create are real Hayya accounts.")}
         </p>
         <Link href="/journey" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-2 hover:text-ink">
           <Sparkles className="h-3.5 w-3.5 text-saffron-500" /> {tx("Take the Sand to Stars tour")}
@@ -336,7 +343,7 @@ export function SignInView() {
               {isAr ? "حيّا" : "hayya"}
               <span className="text-terra-400">.</span>
             </p>
-            <p className="mt-3 max-w-sm text-[15px] font-medium leading-snug text-ivory/85 lg:text-[17px]">{tx("Events in Al Dhafra, made with local home businesses.")}</p>
+            <p className="mt-3 max-w-sm text-[15px] font-medium leading-snug text-ivory/85 lg:text-[17px]">{tx("Events, local businesses and discoveries across the UAE.")}</p>
           </div>
           <Link href="/credits" className="absolute bottom-2 end-3 text-[10.5px] text-ivory/55 hover:text-ivory/80">
             {t("home.photoCredit")}

@@ -2,22 +2,24 @@
 // a permanent id (a UUID, made once and never changed), a display name, a town and a sign-in email and password.
 // Only the public part (id, display name, town, colour, joined date) is shared, through /api/sync, so other people
 // can see who they follow and who wrote to them. The email and the password hash never leave the device.
-import type { Area, Elsewhere, HomeArea } from "./types.ts";
+import type { Area, DhafraTown, Elsewhere, HomeArea } from "./types.ts";
+import { AREA_NAMES } from "../data/uae.ts";
 import { newUserId } from "./ids.ts";
 import { hasPersonalInfo } from "./moderation.ts";
 
-export const TOWNS: Area[] = ["Liwa", "Madinat Zayed", "Mirfa", "Ruwais", "Ghayathi", "Sila", "Delma", "Sir Bani Yas", "Jebel Dhanna"];
+/** Al Dhafra's towns (part of Abu Dhabi). */
+export const TOWNS: DhafraTown[] = ["Liwa", "Madinat Zayed", "Mirfa", "Ruwais", "Ghayathi", "Sila", "Delma", "Sir Bani Yas", "Jebel Dhanna"];
 
-/** The rest of the UAE, for people who visit Al Dhafra rather than live there. */
+/** Emirate-level homes from before areas were listed for every emirate; kept so older accounts stay valid. */
 export const ELSEWHERE: Elsewhere[] = ["Abu Dhabi city", "Al Ain", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"];
 
-/** Every home a person can pick when they sign up. */
-export const HOME_AREAS: HomeArea[] = [...TOWNS, ...ELSEWHERE];
+/** Every home a person can pick when they sign up: any listed area in the seven emirates. */
+export const HOME_AREAS: HomeArea[] = [...new Set([...(AREA_NAMES as Area[]), ...ELSEWHERE])];
 
 export const isHomeArea = (a: unknown): a is HomeArea => typeof a === "string" && HOME_AREAS.includes(a as HomeArea);
 
-/** Lives in Al Dhafra (a resident) rather than elsewhere in the UAE (a visitor). */
-export const livesInDhafra = (a: HomeArea | undefined) => !!a && TOWNS.includes(a as Area);
+/** Lives in one of Al Dhafra's towns. */
+export const livesInDhafra = (a: HomeArea | undefined) => !!a && (TOWNS as string[]).includes(a);
 
 /** What other people see about an account. Shared. */
 export interface PublicProfile {
@@ -86,6 +88,13 @@ async function sha256(text: string): Promise<string> {
 
 /** The password is kept only as a hash salted with the account id. */
 export const hashPassword = (accountId: string, password: string) => sha256(`hayya:${accountId}:${password}`);
+
+/** A stable colour for an account id (used for its avatar). */
+export function colorFor(id: string) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return COLORS[h % COLORS.length];
+}
 
 export async function makeAccount(i: NewAccountInput, today = new Date()): Promise<PersonalAccount> {
   const id = newUserId();

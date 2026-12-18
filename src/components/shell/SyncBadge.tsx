@@ -20,14 +20,14 @@ export function SyncBadge({ className }: { className?: string }) {
         ? tx("Saved in this browser only.")
         : tx("Offline. Changes will sync when you're back online.");
   return (
-    <span className="relative">
+    <span className="relative shrink-0">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setOpen(false)}
         aria-label={`${label}. ${detail}`}
         className={cx(
-          "inline-flex h-10 items-center gap-1.5 rounded-xl border px-2.5 text-[12.5px] font-semibold",
+          "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-[12.5px] font-semibold",
           live ? "border-line bg-white text-ink-2" : "border-amber-300 bg-amber-50 text-amber-900",
           className,
         )}

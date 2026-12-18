@@ -11,6 +11,11 @@ import { en, type Key } from "./en";
 import { ar } from "./ar";
 import { arUi } from "./ar-ui";
 import { setFormatLang } from "@/lib/format";
+import { EMIRATES } from "@/data/uae";
+
+/** Arabic names of the emirates and every listed area (src/data/uae.ts), keyed by their English names. */
+const placeAr: Record<string, string> = Object.fromEntries(EMIRATES.flatMap((e) => [[e.id, e.ar] as const, ...e.areas.map((a) => [a.name, a.ar] as const)]));
+const placeEn = (key: string) => (key.startsWith("area.") ? key.slice(5) : undefined);
 
 export type Lang = "en" | "ar";
 export type { Key };
@@ -39,6 +44,8 @@ function fill(s: string, vars?: Record<string, string | number>) {
 }
 
 export function translate(lang: Lang, key: Key, vars?: Record<string, string | number>) {
+  const place = dicts[lang][key] ?? en[key] ? undefined : placeEn(key);
+  if (place !== undefined) return lang === "ar" ? (placeAr[place] ?? place) : place;
   return fill(dicts[lang][key] ?? en[key] ?? key, vars);
 }
 
@@ -63,7 +70,7 @@ export function tx(english: string | null | undefined, vars?: Record<string, str
   if (english == null) return "";
   const l = useLang.getState().lang;
   const v = vars && Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, x ?? ""]));
-  return fill(l === "ar" ? (arUi[english] ?? (ar as Record<string, string>)[`val.${english}`] ?? generated(english) ?? english) : english, v);
+  return fill(l === "ar" ? (arUi[english] ?? (ar as Record<string, string>)[`val.${english}`] ?? placeAr[english] ?? generated(english) ?? english) : english, v);
 }
 
 /** True while the interface is in Arabic (pages remount on a switch, so this is safe in render). */
@@ -119,7 +126,7 @@ export function useT() {
     const date = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) =>
       new Date(iso).toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", { timeZone: "Asia/Dubai", ...opts });
     /** Translate a fixed English value (a category, type or status) via its "val.<value>" key; unknown values pass through. */
-    const tv = (value: string) => (lang === "ar" ? ((dicts.ar as Record<string, string>)[`val.${value}`] ?? arUi[value] ?? value) : value);
+    const tv = (value: string) => (lang === "ar" ? ((dicts.ar as Record<string, string>)[`val.${value}`] ?? arUi[value] ?? placeAr[value] ?? value) : value);
     return { t, tv, pick, num, date, lang, dir: dirOf(lang), isAr: lang === "ar" };
   }, [lang]);
 }

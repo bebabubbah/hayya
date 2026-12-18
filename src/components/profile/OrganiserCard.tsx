@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Clock, Sparkles, XCircle } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
+import { useAccount } from "@/lib/platform";
+import { REVIEW_LABEL, type ReviewStatus } from "@/lib/roles";
 import { ABOUT_MAX, checkAbout, requestOf, type AboutProblem } from "@/lib/organisers";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Field";
@@ -31,6 +33,7 @@ export function OrganiserCard({ className, compact = false }: { className?: stri
   const [about, setAbout] = useState("");
   const [error, setError] = useState<AboutProblem | null>(null);
   const [open, setOpen] = useState(!compact);
+  const server = useAccount((s) => s.account);
 
   const box = cx("rounded-2xl border border-line bg-white p-4 sm:p-5", className);
 
@@ -46,7 +49,32 @@ export function OrganiserCard({ className, compact = false }: { className?: stri
     );
   }
 
-  const req = requestOf(requests, accountId);
+  // own server accounts apply with the full organiser application
+  if (server && server.id === accountId && server.kind !== "business") {
+    const st = (server.organiserStatus ?? null) as ReviewStatus | null;
+    if (!server.isOrganiser) {
+      const waiting = st === "submitted" || st === "under_review";
+      return (
+        <div className={box}>
+          <p className="flex items-center gap-2 text-[14.5px] font-semibold text-ink">
+            {waiting ? <Clock className="h-5 w-5 text-saffron-500" /> : <Sparkles className="h-5 w-5 text-terra-600" />}
+            {waiting ? tx("Your organiser application is with the moderators") : tx("Become an organiser")}
+          </p>
+          <p className="mt-1 text-[13.5px] text-ink-2">
+            {st && st !== "draft" ? `${tx("Status")}: ${tx(REVIEW_LABEL[st])}. ` : ""}
+            {waiting ? tx("You'll get a notification when they decide.") : tx("Organisers create events, plan budgets, find partners and see ideas from the community. A moderator checks a short application first.")}
+          </p>
+          <div className="mt-3">
+            <LinkButton href="/profile/organiser" variant={waiting ? "secondary" : "primary"}>
+              {waiting ? tx("See your application") : st === "changes_requested" || st === "rejected" ? tx("Update your application") : st === "draft" ? tx("Finish your application") : tx("Apply to organise")}
+            </LinkButton>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  const req = server && server.id === accountId && server.isOrganiser ? ({ status: "Approved" } as const) : requestOf(requests, accountId);
 
   if (req?.status === "Approved") {
     const asOrganiser = role === "organiser";

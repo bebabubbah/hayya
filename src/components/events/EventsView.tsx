@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { EMIRATES, type Emirate } from "@/data/uae";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, List, MapPin, Search, SlidersHorizontal, Sparkles, Users, X } from "lucide-react";
 import { userById } from "@/data/users";
@@ -16,7 +17,7 @@ import { createCategories } from "@/lib/events/categories";
 import { dateRange, filterEvents, isFiltering, shelves, type DateFilter, type EventFilters } from "@/lib/events/discover";
 import { isUpcoming, usePublicEvents } from "./hooks";
 
-const areas: Area[] = ["Madinat Zayed", "Liwa", "Mirfa", "Ruwais", "Ghayathi", "Sila", "Delma"];
+const areaChoices: (Area | Emirate)[] = EMIRATES.flatMap((e) => [e.id, ...e.areas.map((a) => a.name as Area)]);
 const dates: { id: DateFilter; label: string }[] = [
   { id: "any", label: "Any date" },
   { id: "today", label: "Today" },
@@ -33,7 +34,7 @@ function readFilters(sp: URLSearchParams): EventFilters {
     q: sp.get("q") ?? "",
     category: pick<EventCategory | "All">("category", ["All", ...createCategories], "All"),
     date: pick<DateFilter>("date", dates.map((d) => d.id), "any"),
-    area: pick<Area | "All">("area", ["All", ...areas], "All"),
+    area: pick<Area | Emirate | "All">("area", ["All", ...areaChoices], "All"),
     price: pick("price", ["any", "free", "paid"] as const, "any"),
     format: pick<EventFormat | "any">("format", ["any", "In person", "Online", "Hybrid"], "any"),
     available: sp.get("available") === "1",
@@ -78,7 +79,7 @@ export function EventsView() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="type-page">{tx("Events")}</h1>
-          <p className="mt-1 text-sm text-ink-2">{tx("{v0} upcoming in Al Dhafra", { v0: upcoming.length })}</p>
+          <p className="mt-1 text-sm text-ink-2">{tx("{v0} upcoming", { v0: upcoming.length })}</p>
         </div>
         <Tabs
           value={view}
@@ -129,10 +130,15 @@ export function EventsView() {
                 <option key={c} value={c}>{tx(c)}</option>
               ))}
             </Select>
-            <Select label={tx("Location")} value={f.area} onChange={(e) => set({ area: e.target.value as Area | "All" })}>
-              <option value="All">{tx("Anywhere in Al Dhafra")}</option>
-              {areas.map((a) => (
-                <option key={a} value={a}>{tx(a)}</option>
+            <Select label={tx("Location")} value={f.area} onChange={(e) => set({ area: e.target.value as Area | Emirate | "All" })}>
+              <option value="All">{tx("Anywhere in the UAE")}</option>
+              {EMIRATES.map((em) => (
+                <optgroup key={em.id} label={tx(em.id)}>
+                  <option value={em.id}>{tx("All of {v0}", { v0: tx(em.id) })}</option>
+                  {em.areas.map((a) => (
+                    <option key={a.name} value={a.name}>{tx(a.name)}</option>
+                  ))}
+                </optgroup>
               ))}
             </Select>
             <Select label={tx("Price")} value={f.price} onChange={(e) => set({ price: e.target.value as EventFilters["price"] })}>

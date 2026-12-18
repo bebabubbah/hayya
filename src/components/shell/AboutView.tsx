@@ -72,7 +72,7 @@ export function AboutView() {
   return (
     <div className={`${pageClass} max-w-3xl`}>
       <h1 className="type-page">{tx("How Hayya could run")}</h1>
-      <p className="mt-2 text-[15px] text-ink-2">{tx("What it would take to run Hayya for Al Dhafra for real: who, how, and what it costs. These are plans, not existing agreements.")}</p>
+      <p className="mt-2 text-[15px] text-ink-2">{tx("What it would take to run Hayya across the UAE for real, starting in Al Dhafra: who, how, and what it costs. These are plans, not existing agreements.")}</p>
       <div className="mt-6 grid gap-4">
         {sections.map((s) => (
           <Card key={s.title} className="p-5">

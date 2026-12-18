@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, BadgeCheck, CalendarClock, Camera, Check, Flag, HandCoins, MapPin, Store, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CalendarClock, Camera, Check, Flag, MapPin, MessageSquareWarning, Store, X } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { userById } from "@/data/users";
 import type { Sighting } from "@/lib/types";
@@ -18,6 +18,8 @@ import { RoleHint } from "@/components/organise/RoleGate";
 import { MemoryModeration } from "@/components/ghaf/MemoryModeration";
 import { SharingModeration } from "@/components/sharing/SharingModeration";
 import { OrganiserRequests } from "./OrganiserRequests";
+import { ModNav } from "./kit";
+import { ModOverview } from "./ModOverview";
 import { tx } from "@/lib/i18n";
 
 const sections = [
@@ -61,23 +63,28 @@ export function AdminDashboard() {
   return (
     <div className={pageClass}>
       <RoleHint role="admin" message="View only" />
-      <PageHeader eyebrow={tx("Moderation")} title={tx("Moderation")} />
+      <PageHeader title={tx("Moderation")} description={tx("What needs a decision, what's in progress, and what was decided.")} />
+      <ModNav />
+      <ModOverview />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label={tx("Sightings")} value={pendingSightings.length} hint={tx("awaiting review")} icon={<Camera className="h-4 w-4" />} />
-        <Stat label={tx("Events")} value={pendingEvents.length} hint={tx("awaiting review")} icon={<CalendarClock className="h-4 w-4" />} />
-        <Stat label={tx("Listings")} value={pendingListings.length} hint={tx("new businesses")} icon={<Store className="h-4 w-4" />} />
-        <Stat label={tx("Chat reports")} value={openChat.length} hint={tx("open")} icon={<HandCoins className="h-4 w-4" />} />
-        <Stat label={tx("Reports")} value={openReports.length} hint="open" icon={<Flag className="h-4 w-4" />} />
+      <div className="mt-10 rounded-2xl bg-sand-50 p-4 sm:p-5">
+        <h2 className="type-section">{tx("Demo world on this device")}</h2>
+        <p className="mt-1 max-w-2xl text-[12.5px] text-ink-3">{tx("Sightings, events, listings, chats, Sharing Circle and Ghaf memories from the demo personas. These decisions are saved with the demo world, not on the server.")}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <Stat label={tx("Sightings")} value={pendingSightings.length} hint={tx("awaiting review")} icon={<Camera className="h-4 w-4" />} />
+          <Stat label={tx("Events")} value={pendingEvents.length} hint={tx("awaiting review")} icon={<CalendarClock className="h-4 w-4" />} />
+          <Stat label={tx("Listings")} value={pendingListings.length} hint={tx("new businesses")} icon={<Store className="h-4 w-4" />} />
+          <Stat label={tx("Chat reports")} value={openChat.length} hint={tx("open")} icon={<MessageSquareWarning className="h-4 w-4" />} />
+          <Stat label={tx("Reports")} value={openReports.length} hint="open" icon={<Flag className="h-4 w-4" />} />
+        </div>
+        <nav className="no-scrollbar mt-4 flex gap-1 overflow-x-auto" aria-label={tx("Demo moderation sections")}>
+          {sections.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:text-ink">
+              {tx(label)}
+            </a>
+          ))}
+        </nav>
       </div>
-
-      <nav className="no-scrollbar sticky top-16 z-10 -mx-4 mt-6 flex gap-1 overflow-x-auto bg-ivory/90 px-4 py-2 backdrop-blur sm:mx-0 sm:px-0" aria-label={tx("Moderation sections")}>
-        {sections.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:bg-sand-100 hover:text-ink">
-            {tx(label)}
-          </a>
-        ))}
-      </nav>
 
       <OrganiserRequests />
 
@@ -240,6 +247,11 @@ export function AdminDashboard() {
                     <Link href={`/events/${e.id}`} className="self-center text-[13px] font-semibold text-terra-600 hover:underline">
                       {tx("Preview")}
                     </Link>
+                    {/^u-/.test(e.organiserId) && (
+                      <Link href={`/admin/chats?contact=${e.organiserId}&title=${encodeURIComponent(`${tx("About")}: ${e.title}`)}`} className="self-center text-[13px] font-semibold text-terra-600 hover:underline">
+                        {tx("Contact organiser")}
+                      </Link>
+                    )}
                   </div>
                 </div>
               </article>

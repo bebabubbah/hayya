@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Home, PackageSearch, Search, SlidersHorizontal } from "lucide-react";
+import { Home, PackageSearch, Search, SlidersHorizontal, Store } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businesses, businessById } from "@/data/businesses";
 import type { ProductCategory } from "@/lib/types";
@@ -13,6 +13,8 @@ import { DemoTag } from "@/components/ui/trust";
 import { Photo } from "@/components/ui/Photo";
 import { LinkButton } from "@/components/ui/Button";
 import { tx } from "@/lib/i18n";
+import { useApprovedBusinesses } from "@/lib/platformData";
+import { PlatformBusinessCard, PlatformProductCard } from "./PlatformStore";
 
 const cats: (ProductCategory | "All")[] = [
   "All",
@@ -32,6 +34,7 @@ type Sort = "featured" | "price-asc" | "price-desc" | "popular";
 export function MarketView() {
   const params = useSearchParams();
   const products = useHayya((s) => s.products);
+  const { businesses: shops, products: shopProducts } = useApprovedBusinesses();
   const [cat, setCat] = useState<(typeof cats)[number]>("All");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("featured");
@@ -66,12 +69,28 @@ export function MarketView() {
     return sorted;
   }, [products, cat, q, sort, homeOnly, inStock]);
 
+  const shopList = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return shopProducts.filter((p) => {
+      const b = shops.find((x) => x.id === p.businessId);
+      if (cat !== "All" && p.category !== cat) return false;
+      if (homeOnly && b?.profile.category !== "Home business") return false;
+      if (inStock && (p.availability === "Sold out" || p.availability === "Pre-order")) return false;
+      if (needle && !`${p.name} ${p.description} ${b?.profile.name} ${b?.profile.area} ${b?.profile.emirate}`.toLowerCase().includes(needle)) return false;
+      return true;
+    });
+  }, [shopProducts, shops, cat, q, homeOnly, inStock]);
+
   return (
     <div className={pageClass}>
       <PageHeader
         eyebrow={tx("Marketplace")}
-        title={tx("Made in Al Dhafra")}
-        actions={<DemoTag label="Sellers & prices are demo data" />}
+        title={tx("Local makers across the UAE")}
+        actions={
+          <LinkButton href="/business" variant="secondary" size="sm" icon={<Store className="h-4 w-4" />}>
+            {tx("Sell on Hayya")}
+          </LinkButton>
+        }
       />
 
       {/* Curated feature */}
@@ -105,8 +124,19 @@ export function MarketView() {
         </div>
       </section>
 
+      {shops.length > 0 && (
+        <section className="mb-10">
+          <SectionHeader title={tx("Approved businesses")} />
+          <Rail className="sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
+            {shops.map((b) => (
+              <PlatformBusinessCard key={b.id} business={b} />
+            ))}
+          </Rail>
+        </section>
+      )}
+
       <section className="mb-10">
-        <SectionHeader eyebrow={tx("Meet the makers")} title={tx("Independent sellers")} />
+        <SectionHeader eyebrow={tx("Meet the makers")} title={tx("Independent sellers")} action={<DemoTag label="Sample sellers & prices" />} />
         <Rail className="sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
           {businesses.map((b) => (
             <BusinessCard key={b.id} business={b} />
@@ -147,10 +177,13 @@ export function MarketView() {
           ))}
         </div>
         <p className="mb-3 text-[13px] text-ink-3">
-          {list.length} {tx("product")}{list.length === 1 ? "" : "s"}
+          {list.length + shopList.length} {tx("product")}{list.length + shopList.length === 1 ? "" : "s"}
         </p>
-        {list.length ? (
+        {list.length + shopList.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+            {shopList.map((p) => (
+              <PlatformProductCard key={p.id} product={p} business={shops.find((b) => b.id === p.businessId)} />
+            ))}
             {list.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

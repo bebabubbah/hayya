@@ -248,6 +248,9 @@ html[lang="ar"] body {
 }
 /* Latin letter-spacing and capitals have no meaning in Arabic script. */
 html[lang="ar"] .uppercase { text-transform: none; }
+/* In right-to-left, the hidden skip link and corner badges sit a pixel past the edge; never scroll sideways for that.
+   clip (not hidden) keeps sticky headers working. */
+html[dir="rtl"], html[dir="rtl"] body { overflow-x: clip; }
 html[lang="ar"] [class*="tracking-"] { letter-spacing: 0 !important; }
 html[lang="ar"] .leading-tight,
 html[lang="ar"] .leading-snug { line-height: 1.45; }
@@ -317,4 +320,113 @@ html[lang="ar"] .leading-snug { line-height: 1.45; }
   [class*="hy-fade-up"] {
     animation: none !important;
   }
+}
+
+/* Desktop sidebar: a thin scrollbar that only shows its thumb when there is more to scroll. */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-sand-300) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-sand-300);
+  border-radius: 999px;
+}
+
+/* ── 3D map (MapLibre) ─────────────────────────────────── */
+.maplibregl-map {
+  font-family: inherit;
+}
+.maplibregl-ctrl-group {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px -12px rgb(40 25 10 / 0.35) !important;
+  border: 1px solid var(--color-line, #e7ddd0);
+}
+.maplibregl-ctrl-attrib {
+  font-size: 10.5px;
+}
+/* A pin standing on its stem, so it reads clearly when the map is tilted.
+   MapLibre positions the outer element with an inline transform, so only the inner body is scaled. */
+.hy-pin3d {
+  width: 34px;
+  height: 46px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--pin);
+}
+.hy-pin3d:focus-visible {
+  outline: none;
+}
+.hy-pin3d-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transition: transform 0.15s ease;
+}
+.hy-pin3d:hover .hy-pin3d-body,
+.hy-pin3d:focus-visible .hy-pin3d-body {
+  transform: translateY(-2px) scale(1.06);
+}
+.hy-pin3d:focus-visible .hy-pin3d-head {
+  box-shadow: 0 0 0 4px rgb(194 100 63 / 0.35), 0 6px 14px -4px rgb(40 25 10 / 0.45);
+}
+.hy-pin3d-head {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--pin);
+  border: 2.5px solid #fffdf9;
+  box-shadow: 0 6px 14px -4px rgb(40 25 10 / 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.hy-pin3d-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+}
+.hy-pin3d-stem {
+  width: 2.5px;
+  height: 12px;
+  background: linear-gradient(var(--pin), rgb(40 25 10 / 0.25));
+  border-radius: 2px;
+}
+.hy-pin3d-dashed .hy-pin3d-head {
+  background: #fffdf9;
+  border: 2px dashed var(--pin);
+  color: var(--pin);
+}
+.hy-pin3d-selected .hy-pin3d-body,
+.hy-pin3d-selected:hover .hy-pin3d-body {
+  transform: scale(1.25);
+}
+.hy-pin3d .hy-pulse {
+  inset: auto;
+  top: -6px;
+  left: -6px;
+  width: 46px;
+  height: 46px;
+}
+/* The draggable pin used to choose a location. */
+.hy-pick {
+  width: 30px;
+  height: 40px;
+  cursor: grab;
+  background: no-repeat center / contain
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><path d='M15 39C15 39 28 24.5 28 14.5A13 13 0 0 0 2 14.5C2 24.5 15 39 15 39Z' fill='%23c2643f' stroke='white' stroke-width='2.5'/><circle cx='15' cy='14.5' r='5' fill='white'/></svg>");
+  filter: drop-shadow(0 6px 8px rgb(40 25 10 / 0.35));
+}
+.hy-pick:active {
+  cursor: grabbing;
 }

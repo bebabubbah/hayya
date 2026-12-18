@@ -183,3 +183,28 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - **How Hayya could run** (`/about`).
 - Removed the optional paid AI path and the Anthropic package. Deleted my test records from the shared database. Claude co-author lines removed from unpushed commits at the owner's request (hackathon rule: commits from team members).
 - 43 tests. README rewritten at the top, with "Changes since Milestone 3".
+
+## UAE-wide platform, business onboarding and 3D map (19 Dec 2026)
+
+- **UAE-wide.** Seven emirates with their cities and areas (`src/data/uae.ts`, Al Dhafra towns kept under Abu Dhabi). Top-bar picker, events filter and search work by emirate or area. Copy no longer says Hayya is only for Al Dhafra; Al Dhafra stories, journey and funding stay.
+- **Real accounts** (`/api/auth/*`): resident, business or organiser, on any device. Admins are the emails in `HAYYA_ADMIN_EMAILS`.
+- **Business onboarding** (`/business/setup`): details, location (emirate → area → pin), logo and cover, products, verification (licence number, authority, private licence upload, contact, terms), review. Submit stays off until the checklist is complete; the server checks again. At least 4 complete products (photo, description, price or price on request).
+- **Review** at `/admin` → Business applications → `/admin/businesses/[id]`: start review, approve, request changes or reject (note required). The business sees the status, history and reviewer notes, and gets notifications.
+- **Business dashboard**: overview, products (add, edit, availability, remove), enquiries (questions, order requests, collaboration) with status.
+- **Marketplace and map**: only approved businesses are public, with an "Approved by Hayya" badge. Enquiries need sign-in; no payments.
+- **3D Live Map**: MapLibre with free OpenFreeMap tiles, 3D buildings, terrain and hillshade, tilt and rotate, 2D/3D toggle, emirate jump, approved shops and shared sightings as pins.
+- **Sightings**: location by "Use my current location" (asked only on click), search or drag the pin; selection shown before submitting; wildlife always approximate (~5 km). Shared sightings go to admin review. `/sightings/[id]` shows the photo and "Want to visit this sighting?" with Google Maps and Waze links to the sighting's public coordinates; owners can hide the exact pin or delete.
+- **Arabic**: all new text has entries in `ar-ui.ts` (365 new). Needs a native speaker's review.
+
+## Roles, moderation and notifications (19 Dec 2026)
+
+- **Menu by role.** Residents: Home, Events, Live Map, Marketplace, Chats, Profile; Organise moved under More. Organisers keep Organise in the middle. Moderators don't see Funding (funding isn't a moderator task).
+- **Become an organiser** (`/profile/organiser`, linked from Profile): public name, private contact, emirate and area, intro, experience, event types, why, anything else. Draft → Submitted → Under review → Approved / Changes requested / Rejected. Approval (by a moderator, never by yourself) adds organiser tools; the resident account stays.
+- **Suggest an idea** (`/ideas/new`, `/ideas`): anonymous to organisers; a moderator checks it first. Organisers see "Ideas from the community" on Organise and at `/organise/ideas` (search, filter, save, "considering", start planning in the Co-Pilot; no event is created automatically). Moderators see an anonymous reference (M-XXXXXX), never a name.
+- **Organise page:** "Organise an event" and "Find funding" buttons at the top; the "Have an idea?" box can be closed, and stays closed on the account across sign-outs.
+- **Organisers directory** (`/organisers`, `/organisers/[id]`): public profile without contact details, published events, follow, following/followers, message, report.
+- **Organiser messages** (server conversations, in Chats): private between the two, report a message or conversation, block.
+- **Moderation** (`/admin` with tabs): Overview (waiting, in progress, recent decisions), Businesses (documents with preview, download, missing or damaged files flagged; Approve, Request changes, Decline with a required reason), Organisers, Community (sightings and ideas with status and history; Sharing Circle and Ghaf from the demo world), Chats (reported and official conversations: remove message, remove or add member, pause, close, reopen, resolve reports, official message, announcement; moderators can only open a private chat after a report and every look is logged), Reports, Quests (weekly quests for Play with dates, points, publish, unpublish, archive; duplicates refused), History (audit log).
+- **Notifications:** Settings → Notifications (`/settings/notifications`) with one switch per category for each of the person's roles, saved on the account. The bell merges server notifications for the current view with the demo ones, respects the switches, and has dismiss and "Clear read". In-app is the only channel.
+- **Tests:** 19 new unit tests (`tests/roles.test.mts`); 56-step API journey and screenshots of every new screen at 390 px (English, Arabic) and 1440 px.
+

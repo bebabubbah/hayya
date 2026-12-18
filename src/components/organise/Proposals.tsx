@@ -166,7 +166,7 @@ export function ProposalBuilder() {
       title: event!.title,
       summary: event!.summary,
       description: event!.description,
-      audience: event!.familyFriendly ? "Families and young people in Al Dhafra" : "Young people in Al Dhafra",
+      audience: event!.familyFriendly ? `Families and young people in ${event!.area}` : `Young people in ${event!.area}`,
       capacity: event!.capacity,
       organiserName: organiser?.name ?? "",
       gap: summary.gap,

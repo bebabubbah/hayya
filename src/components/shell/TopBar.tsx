@@ -14,16 +14,23 @@ import { cx } from "@/lib/format";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { LangSwitch } from "./LangSwitch";
 import { SyncBadge } from "./SyncBadge";
-import { useT, type Key } from "@/lib/i18n";
+import { tx, useT } from "@/lib/i18n";
+import { EMIRATE_IDS, emirateOfArea, isEmirate, type Emirate } from "@/data/uae";
 
-const areas: (Area | "All")[] = ["All", "Liwa", "Madinat Zayed", "Mirfa", "Ruwais", "Ghayathi", "Sila", "Sir Bani Yas", "Delma"];
+const choices: (Emirate | "All")[] = ["All", ...EMIRATE_IDS];
 
 function LocationPicker() {
   const area = useHayya((s) => s.area);
   const setArea = useHayya((s) => s.setArea);
   const [open, setOpen] = useState(false);
   const { t } = useT();
-  const areaName = (a: Area | "All") => t(`area.${a === "All" ? "Al Dhafra" : a}` as Key);
+  /** "Liwa, Abu Dhabi" for a town, "Dubai" for an emirate, "UAE" for everything. */
+  const areaName = (a: Area | Emirate | "All") => {
+    if (a === "All") return tx("UAE");
+    if (isEmirate(a)) return tx(a);
+    const em = emirateOfArea(a);
+    return em ? `${tx(a)}, ${tx(em)}` : tx(a);
+  };
   return (
     <div className="relative">
       <button
@@ -39,7 +46,7 @@ function LocationPicker() {
         <span className="leading-tight">
           <span className="block text-[11px] font-semibold text-ink-3">{t("shell.exploring")}</span>
           <span className="flex items-center gap-1 text-[13.5px] font-bold text-ink">
-            {t("shell.region", { area: areaName(area) })} <ChevronDown className="h-3.5 w-3.5 text-ink-3" />
+            {areaName(area)} <ChevronDown className="h-3.5 w-3.5 text-ink-3" />
           </span>
         </span>
       </button>
@@ -47,7 +54,7 @@ function LocationPicker() {
         <>
           <div className="fixed inset-0 z-[1300]" onClick={() => setOpen(false)} aria-hidden="true" />
           <ul role="listbox" aria-label={t("shell.chooseArea")} className="absolute start-0 top-12 z-[1301] w-64 animate-fade-up rounded-2xl border border-line bg-white p-1.5 shadow-lift">
-            {areas.map((a) => (
+            {choices.map((a) => (
               <li key={a}>
                 <button
                   type="button"
@@ -63,7 +70,6 @@ function LocationPicker() {
                 </button>
               </li>
             ))}
-            <li className="mt-1 border-t border-line px-3 pb-1.5 pt-2.5 text-[12px] text-ink-3">{t("shell.roadmap")}</li>
           </ul>
         </>
       )}

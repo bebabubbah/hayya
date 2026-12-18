@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { BusinessStudio } from "@/components/business/BusinessStudio";
+import { BusinessHome } from "@/components/business/platform/BusinessOverview";
 
-export const metadata: Metadata = { title: "Seller studio" };
+export const metadata: Metadata = { title: "Business dashboard" };
 
 export default function BusinessPage() {
-  return <BusinessStudio />;
+  return <BusinessHome />;
 }

@@ -7,7 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useHayya } from "@/store/useHayya";
 import { toast } from "@/components/ui/Toast";
 import { startTour } from "./Tour";
-import { moreNav, primaryNav, workspaceNav } from "./nav";
+import { navFor, workspaceNav } from "./nav";
 import { InstallApp } from "./InstallApp";
 import { LangSwitch } from "./LangSwitch";
 import { tx, useT } from "@/lib/i18n";
@@ -16,7 +16,8 @@ export function MobileMenu({ open, onClose, onSwitchRole, onSignOut }: { open: b
   const role = useHayya((s) => s.role);
   const { t } = useT();
   const ws = workspaceNav[role];
-  const items = ws ? [...primaryNav, ...moreNav, ws] : [...primaryNav, ...moreNav];
+  const { primary, more } = navFor(role);
+  const items = ws ? [...primary, ...more, ws] : [...primary, ...more];
   return (
     <Modal open={open} onClose={onClose} title={t("common.menu")} size="sm">
       <div className="grid grid-cols-2 gap-2">

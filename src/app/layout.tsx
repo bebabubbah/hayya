@@ -15,7 +15,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({ variable: "--font-arabic", subsets: ["
 export const metadata: Metadata = {
   title: { default: "Hayya — Discover, create, gather", template: "%s · Hayya" },
   description:
-    "Hayya connects people with the places, makers, events and each other in their community — and helps young people organise events with local businesses. Prototype focused on Al Dhafra, Abu Dhabi.",
+    "Hayya connects people with the places, makers, events and each other in their community — and helps young people organise events with local businesses. Prototype for the UAE, started in Al Dhafra, Abu Dhabi.",
   applicationName: "Hayya",
   appleWebApp: { capable: true, title: "Hayya", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },

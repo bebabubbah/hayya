@@ -246,10 +246,10 @@ export function ideaToPlan(raw: string): IdeaPlan {
   };
 }
 
-function purposeFrom(i: { title: string; summary: string; description?: string }) {
+function purposeFrom(i: { title: string; summary: string; description?: string; area?: string | null }) {
   const d = (i.description ?? "").trim();
   if (d && d !== i.summary.trim()) return d.length > 400 ? `${d.slice(0, 400).replace(/\s+\S*$/, "")}…` : d;
-  return `${i.title} brings people together in Al Dhafra. Write here why it matters and what difference it makes.`;
+  return `${i.title} brings people together in ${i.area || "your community"}. Write here why it matters and what difference it makes.`;
 }
 
 /** A first draft of a sponsorship proposal from the event's own details. Everything stays editable. */

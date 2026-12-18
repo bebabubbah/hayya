@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, BadgeCheck, CalendarDays, Camera, Clock, ExternalLink, Info, List, Loader2, LocateFixed, Map as MapIcon, MapPin, Navigation, Plus, Search, Store, ThumbsUp, X } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
@@ -22,11 +22,15 @@ import { directionsUrl, useMyRegistration } from "@/components/events/hooks";
 import { useT, type Key, tx } from "@/lib/i18n";
 import { BizLogo, PlaceArt } from "@/components/ui/Art";
 import { directionsLink, kindMeta, kindOrder, osmLink, osmName, osmSubtype, useHere, useLocation, useOsmPlaces, type OsmKind } from "@/lib/nearby";
-import { businessFilters, eventFilters, filterDefs, iconSvg, markerStyle, placeFilters, type FilterKey, type MapItem } from "./mapItems";
+import { businessFilters, eventFilters, filterDefs, iconSvg, markerStyle, placeFilters, shopFilters, type FilterKey, type MapItem } from "./mapItems";
+import { usePlatform, useApprovedBusinesses, usePlatformSightings, toSighting, type PlatformSighting, type ServerSightingView } from "@/lib/platformData";
+import { api, useAccount } from "@/lib/platform";
+import { EMIRATES, UAE_VIEW } from "@/data/uae";
+import { NavigateToSighting } from "@/components/sightings/NavigateToSighting";
 import type { MapMarker } from "./LeafletMap";
 import { SightingForm } from "./SightingForm";
 
-const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false, loading: () => <div className="h-full w-full skeleton" /> });
+const Map3D = dynamic(() => import("./Map3D"), { ssr: false, loading: () => <div className="h-full w-full skeleton" /> });
 
 /** Everyday kinds shown by default; the rest (mosques, fuel, health…) are one tap away. */
 const defaultOsm: OsmKind[] = ["cafe", "food", "grocery", "beach", "park", "sight", "shop", "stay"];
@@ -35,12 +39,16 @@ const LIST_MAX = 120;
 
 const allDefault = (): Set<FilterKey> => new Set<FilterKey>([...filterDefs.map((f) => f.key), ...defaultOsm.map((k) => `osm-${k}` as const)]);
 
+const noSubscribe = () => () => {};
+
 export function MapView() {
   const params = useSearchParams();
   const router = useRouter();
   const { t, lang } = useT();
   const events = useHayya((s) => s.events);
   const sightings = useHayya((s) => s.sightings);
+  const { sightings: shared } = usePlatformSightings();
+  const { businesses: shops } = useApprovedBusinesses();
   const osm = useOsmPlaces();
   const { here, live, status } = useHere();
   const pos = useLocation((s) => s.pos);
@@ -53,7 +61,10 @@ export function MapView() {
   const [selected, setSelected] = useState<string | null>(null);
   const [mobileList, setMobileList] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [fitKey, setFitKey] = useState("init");
+  // ?submit=1 opens the form; wait until hydration so the server and first client render match
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // Fit every pin on first load, unless the link opens one item (then the map flies to it instead)
+  const [fitKey, setFitKey] = useState(() => (["place", "event", "sighting", "business", "osm"].some((k) => params.has(k)) ? "" : "init"));
   const [wantFocus, setWantFocus] = useState(false);
   const [focus, setFocus] = useState<{ key: string; to: [number, number]; zoom?: number } | null>(null);
   const fitSeq = useRef(0);
@@ -112,11 +123,15 @@ export function MapView() {
     sightings
       .filter((s) => s.status === "Approved" || (s.status === "Pending review" && s.submittedBy === demoAccounts.member.userId))
       .forEach((s) => list.push({ id: s.id, kind: "sighting", ref: s, coords: s.coords, filters: ["sightings"], title: tx(s.title) }));
+    shared.forEach((s) => list.push({ id: s.id, kind: "sighting", ref: s, coords: s.coords, filters: ["sightings"], title: s.title }));
+    shops
+      .filter((b) => b.profile.coords)
+      .forEach((b) => list.push({ id: b.id, kind: "shop", ref: b, coords: b.profile.coords!, filters: shopFilters(b), title: b.profile.name }));
     (osm ?? []).forEach((p) =>
       list.push({ id: p.id, kind: "osm", ref: p, coords: [p.lat, p.lon], filters: [p.k === "worship" ? "osm-mosque" : `osm-${p.k}`], title: osmName(p, lang, t(`one.${p.k}` as Key)) }),
     );
     return list;
-  }, [events, sightings, osm, lang, t]);
+  }, [events, sightings, shared, shops, osm, lang, t]);
 
   const dist = useMemo(() => new Map(items.map((i) => [i.id, distanceKm(here, i.coords)])), [items, here]);
 
@@ -126,7 +141,12 @@ export function MapView() {
       .filter((i) => i.filters.some((f) => active.has(f)))
       .filter((i) => {
         if (!words.length) return true;
-        const extra = i.kind === "osm" ? `${i.ref.n} ${i.ref.a ?? ""} ${t(`one.${i.ref.k}` as Key)} ${i.ref.t} ${i.ref.s ?? ""}` : "area" in i.ref ? i.ref.area : "";
+        const extra =
+          i.kind === "osm"
+            ? `${i.ref.n} ${i.ref.a ?? ""} ${t(`one.${i.ref.k}` as Key)} ${i.ref.t} ${i.ref.s ?? ""}`
+            : i.kind === "shop"
+              ? `${i.ref.profile.area} ${i.ref.profile.emirate} ${i.ref.profile.category} ${tx(i.ref.profile.area)}`
+              : `${i.ref.area} ${tx(i.ref.area)} ${"emirate" in i.ref ? i.ref.emirate : ""}`;
         const hay = normalise(`${i.title} ${tx(i.title)} ${extra}`);
         return words.every((w) => hay.includes(w));
       })
@@ -214,6 +234,7 @@ export function MapView() {
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("map.search")} className="h-10 w-full rounded-xl border border-line bg-white ps-9 pe-3 text-sm focus:border-terra-400 focus:outline-none focus:ring-4 focus:ring-terra-100" />
           </label>
+          <EmirateJump onGo={(to, zoom) => setFocus({ key: `em-${Date.now()}`, to, zoom })} />
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("map.layers")}>
             {filterDefs.map((f) => chip(f.key, t(f.label), f.color, f.icon))}
           </div>
@@ -267,7 +288,7 @@ export function MapView() {
 
       {/* ── Map ── */}
       <div className="relative min-h-0 flex-1">
-        <LeafletMap markers={markers} selectedId={selected} onSelect={select} className="h-full w-full" fitKey={fitKey} me={me} focus={focus} />
+        <Map3D markers={markers} selectedId={selected} onSelect={select} className="h-full w-full" fitKey={fitKey} me={me} focus={focus} center={UAE_VIEW.center} zoom={UAE_VIEW.zoom} />
 
         {/* Near me */}
         <button
@@ -290,6 +311,7 @@ export function MapView() {
 
         {/* Mobile: filter chips + list toggle */}
         <div className="no-scrollbar absolute inset-x-0 top-2 z-[500] flex gap-1.5 overflow-x-auto px-3 lg:hidden">
+          <EmirateSelect onGo={(to, zoom) => setFocus({ key: `em-${Date.now()}`, to, zoom })} />
           {filterDefs.map((f) => (
             <Chip key={f.key} active={active.has(f.key)} onClick={() => toggle(f.key)} className={cx("h-8 shrink-0 shadow-card", !active.has(f.key) && "bg-white/95")}>
               {t(f.label)}
@@ -346,7 +368,7 @@ export function MapView() {
         )}
       </div>
 
-      <SightingForm open={formOpen} onClose={() => setFormOpen(false)} onSubmitted={(id) => { setActive((a) => new Set([...a, "sightings"])); setSelected(id); }} />
+      <SightingForm open={formOpen && hydrated} onClose={() => setFormOpen(false)} onSubmitted={(id) => { setActive((a) => new Set([...a, "sightings"])); setSelected(id); }} />
     </div>
   );
 }
@@ -354,6 +376,13 @@ export function MapView() {
 function ListThumb({ item }: { item: MapItem }) {
   if (item.kind === "osm") {
     return <PlaceArt kind={item.ref.k} className="h-12 w-12 shrink-0 rounded-lg" iconClass="h-5 w-5" />;
+  }
+  if (item.kind === "shop") {
+    return (
+      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-sand-100">
+        {item.ref.profile.logo && <Photo src={item.ref.profile.logo} alt="" />}
+      </div>
+    );
   }
   return (
     <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-sand-100">
@@ -397,13 +426,18 @@ function ListSubtitle({ item: i }: { item: MapItem }) {
           {t(`one.${i.ref.k}` as Key)} · {area(i.ref.t)}
         </>
       );
+    case "shop":
+      return (
+        <>
+          {tx(i.ref.profile.category)} · {area(i.ref.profile.area)}
+        </>
+      );
   }
 }
 
 function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose: () => void }) {
   const { t, tv, lang, isAr } = useT();
   const events = useHayya((s) => s.events);
-  const confirm = useHayya((s) => s.confirmSighting);
   const osm = `https://www.openstreetmap.org/?mlat=${item.coords[0]}&mlon=${item.coords[1]}#map=15/${item.coords[0]}/${item.coords[1]}`;
   const closeBtn = (
     <button type="button" onClick={onClose} aria-label={t("common.close")} className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-card">
@@ -412,6 +446,9 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
   );
   const shell =
     "absolute inset-x-2 bottom-2 z-[650] max-h-[70%] animate-sheet-up overflow-y-auto rounded-3xl border border-line bg-white shadow-pop lg:inset-x-auto lg:bottom-auto lg:end-4 lg:top-16 lg:max-h-[calc(100%-5rem)] lg:w-[380px]";
+
+  if (item.kind === "shop") return <ShopPanel item={item} km={km} shell={shell} closeBtn={closeBtn} />;
+  if (item.kind === "sighting") return <SightingPanel sighting={item.ref} km={km} shell={shell} closeBtn={closeBtn} />;
 
   if (item.kind === "osm") {
     const p = item.ref;
@@ -469,7 +506,6 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
         {closeBtn}
         <div className="absolute start-3 top-3 flex flex-wrap gap-1">
           {item.kind === "place" && <ProvenanceTag provenance={item.ref.provenance} approximate={item.ref.approximate} />}
-          {item.kind === "sighting" && (item.ref.status === "Pending review" ? <StatusPill status="Pending review" className="bg-white" /> : <TrustBadge trust={item.ref.trust} className="bg-white/95" />)}
           {item.kind === "business" && <DemoTag pill label="Demo business · approx. pin" />}
           {item.kind === "event" && <DemoTag pill label="Demo event" />}
         </div>
@@ -477,7 +513,7 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
       </div>
       <div className={cx("p-4", item.kind === "business" && "pt-8")}>
         <p className="text-[12.5px] font-semibold text-terra-600">
-          {item.kind === "place" ? tv(placeCategoryLabel[item.ref.category]) : item.kind === "event" ? tv(item.ref.category) : item.kind === "business" ? tv(item.ref.type) : `${t("map.sighting")} · ${tv(item.ref.category)}`}
+          {item.kind === "place" ? tv(placeCategoryLabel[item.ref.category]) : item.kind === "event" ? tv(item.ref.category) : tv(item.ref.type)}
         </p>
         <h2 className="mt-1 font-display text-xl font-semibold leading-tight">
           <bdi>{tx(item.title)}</bdi>
@@ -486,7 +522,6 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
         <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-2">
           <MapPin className="h-4 w-4 shrink-0 text-ink-3" />
           {t(`area.${item.ref.area}` as Key)} · {t("place.away", { d: fmtKm(km) })}
-          {item.kind === "sighting" && item.ref.precision === "approximate" && ` · ${t("map.blurred")}`}
         </p>
 
         {item.kind === "event" && (
@@ -501,16 +536,9 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
         )}
 
         <p className="user-text mt-3 text-[14px] leading-relaxed text-ink-2">
-          {tx(item.kind === "place" ? item.ref.description : item.kind === "event" ? item.ref.summary : item.kind === "business" ? item.ref.story : item.ref.description)}
+          {tx(item.kind === "place" ? item.ref.description : item.kind === "event" ? item.ref.summary : item.ref.story)}
         </p>
 
-        {item.kind === "sighting" && (
-          <div className="mt-3 rounded-xl bg-paper p-3 text-[12.5px] text-ink-2">
-            {t("map.sharedBy", { name: userById(item.ref.submittedBy)?.name ?? t("map.aMember"), when: timeAgoIn(item.ref.submittedAt, lang) })}
-            <br />
-            {item.ref.status === "Pending review" ? t("map.onlyYou") : t("map.confirmedBy", { n: item.ref.confirmations })}
-          </div>
-        )}
 
         {item.kind === "place" && <PlaceEvents events={events.filter((e) => e.placeId === item.id && e.status === "Published" && new Date(e.end) >= DEMO_NOW)} />}
 
@@ -550,19 +578,6 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
               </LinkButton>
               <SaveButton kind="businesses" id={item.id} label={tx(item.title)} variant="inline" />
             </>
-          )}
-          {item.kind === "sighting" && item.ref.status === "Approved" && (
-            <Button
-              variant={item.ref.confirmedByMe ? "secondary" : "olive"}
-              disabled={item.ref.confirmedByMe}
-              onClick={() => {
-                confirm(item.id);
-                toast(t("map.thanksConfirm"), t("map.thanksConfirmBody"));
-              }}
-              icon={item.ref.confirmedByMe ? <BadgeCheck className="h-4 w-4" /> : <ThumbsUp className="h-4 w-4" />}
-            >
-              {item.ref.confirmedByMe ? t("map.youConfirmed") : t("map.sawToo")}
-            </Button>
           )}
         </div>
       </div>
@@ -616,5 +631,159 @@ function EventMapActions({ eventId, coords }: { eventId: string; coords: [number
         <Navigation className="h-4 w-4" /> {tx("Directions")}
       </a>
     </>
+  );
+}
+
+/** Jump the camera to an emirate (desktop side panel). */
+function EmirateJump({ onGo }: { onGo: (to: [number, number], zoom: number) => void }) {
+  const { isAr } = useT();
+  return (
+    <div className="no-scrollbar -mx-1 mt-3 flex gap-1 overflow-x-auto px-1" role="group" aria-label={tx("Go to an emirate")}>
+      <button type="button" onClick={() => onGo(UAE_VIEW.center, UAE_VIEW.zoom)} className="h-7 shrink-0 rounded-full bg-ink px-2.5 text-[12px] font-semibold text-ivory">
+        {tx("All UAE")}
+      </button>
+      {EMIRATES.map((e) => (
+        <button key={e.id} type="button" onClick={() => onGo(e.center, e.zoom)} className="h-7 shrink-0 rounded-full border border-line bg-white px-2.5 text-[12px] font-semibold text-ink-2 hover:border-line-strong hover:text-ink">
+          {isAr ? e.ar : e.id}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Jump the camera to an emirate (phones). */
+function EmirateSelect({ onGo }: { onGo: (to: [number, number], zoom: number) => void }) {
+  const { isAr } = useT();
+  return (
+    <label className="relative shrink-0">
+      <span className="sr-only">{tx("Go to an emirate")}</span>
+      <select
+        defaultValue=""
+        onChange={(e) => {
+          const em = EMIRATES.find((x) => x.id === e.target.value);
+          if (em) onGo(em.center, em.zoom);
+          else onGo(UAE_VIEW.center, UAE_VIEW.zoom);
+        }}
+        className="h-8 appearance-none rounded-full border border-transparent bg-ink pe-3 ps-3 text-[12.5px] font-semibold text-ivory shadow-card"
+      >
+        <option value="">{tx("All UAE")}</option>
+        {EMIRATES.map((e) => (
+          <option key={e.id} value={e.id}>
+            {isAr ? e.ar : e.id}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+type PanelProps = { km: number; shell: string; closeBtn: React.ReactNode };
+
+function ShopPanel({ item, km, shell, closeBtn }: PanelProps & { item: Extract<MapItem, { kind: "shop" }> }) {
+  const { t, tv } = useT();
+  const b = item.ref.profile;
+  return (
+    <div className={shell}>
+      <div className="relative aspect-[16/9] bg-sand-100">
+        {b.cover && <Photo src={b.cover} alt="" />}
+        {closeBtn}
+        {b.logo && (
+          <div className="absolute -bottom-6 start-4 h-14 w-14 overflow-hidden rounded-2xl border-2 border-white bg-white shadow-card">
+            <Photo src={b.logo} alt="" />
+          </div>
+        )}
+      </div>
+      <div className="p-4 pt-8">
+        <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-terra-600">
+          {tv(b.category)} · <BadgeCheck className="h-3.5 w-3.5 text-olive-600" /> <span className="text-olive-600">{tx("Approved by Hayya")}</span>
+        </p>
+        <h2 className="mt-1 font-display text-xl font-semibold leading-tight">
+          <bdi>{b.name}</bdi>
+        </h2>
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-2">
+          <MapPin className="h-4 w-4 shrink-0 text-ink-3" />
+          {tx(b.area)}, {tx(b.emirate)} · {t("place.away", { d: fmtKm(km) })}
+        </p>
+        <p className="user-text mt-3 line-clamp-4 text-[14px] leading-relaxed text-ink-2">{b.description}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <LinkButton href={`/market/store/${item.id}`} icon={<Store className="h-4 w-4" />}>
+            {t("map.storefront")}
+          </LinkButton>
+          <a href={directionsUrl(item.coords)} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-sand-50">
+            <Navigation className="h-4 w-4" /> {tx("Directions")}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SightingPanel({ sighting: s, km, shell, closeBtn }: PanelProps & { sighting: import("@/lib/types").Sighting | PlatformSighting }) {
+  const { t, tv, lang } = useT();
+  const confirmLocal = useHayya((st) => st.confirmSighting);
+  const account = useAccount((st) => st.account);
+  const upsert = usePlatform((st) => st.upsertSighting);
+  const server = "source" in s && s.source === "server";
+  const by = server ? (s as PlatformSighting).byName : (userById(s.submittedBy)?.name ?? t("map.aMember"));
+  const mine = server && (s as PlatformSighting).mine;
+  const confirm = async () => {
+    if (!server) {
+      confirmLocal(s.id);
+      toast(t("map.thanksConfirm"), t("map.thanksConfirmBody"));
+      return;
+    }
+    if (!account) {
+      toast(tx("Sign in to confirm sightings"), undefined, "info");
+      return;
+    }
+    try {
+      const r = await api<{ sighting: ServerSightingView }>(`/api/sightings/${s.id}/confirm`, { method: "POST" });
+      upsert(toSighting(r.sighting));
+      toast(t("map.thanksConfirm"), t("map.thanksConfirmBody"));
+    } catch (e) {
+      toast((e as Error).message, undefined, "info");
+    }
+  };
+  return (
+    <div className={shell}>
+      <div className="relative aspect-[16/9] bg-sand-100">
+        <Photo src={s.image} alt={s.title} sizes="380px" />
+        {closeBtn}
+        <div className="absolute start-3 top-3 flex flex-wrap gap-1">
+          {s.status !== "Approved" ? <StatusPill status={s.status} className="bg-white" /> : <TrustBadge trust={s.trust} className="bg-white/95" />}
+        </div>
+      </div>
+      <div className="p-4">
+        <p className="text-[12.5px] font-semibold text-terra-600">
+          {t("map.sighting")} · {tv(s.category)}
+        </p>
+        <h2 className="mt-1 font-display text-xl font-semibold leading-tight">
+          <bdi>{tx(s.title)}</bdi>
+        </h2>
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-2">
+          <MapPin className="h-4 w-4 shrink-0 text-ink-3" />
+          {tx(s.area)}
+          {server ? `, ${tx((s as PlatformSighting).emirate)}` : ""} · {t("place.away", { d: fmtKm(km) })}
+          {s.precision === "approximate" && ` · ${t("map.blurred")}`}
+        </p>
+        <p className="user-text mt-3 text-[14px] leading-relaxed text-ink-2">{tx(s.description)}</p>
+        <p className="mt-3 rounded-xl bg-paper p-3 text-[12.5px] text-ink-2">
+          {t("map.sharedBy", { name: mine ? tx("you") : by, when: timeAgoIn(s.submittedAt, lang) })}
+          <br />
+          {s.status === "Pending review" ? t("map.onlyYou") : s.status === "Rejected" ? tx("Not published: {v0}", { v0: s.rejectionReason ?? "" }) : t("map.confirmedBy", { n: s.confirmations })}
+        </p>
+        {s.status === "Approved" && <NavigateToSighting coords={s.coords} approximate={s.precision === "approximate"} className="mt-4" />}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <LinkButton href={`/sightings/${s.id}`} variant="secondary" iconRight={<ArrowRight className="h-4 w-4 rtl:rotate-180" />}>
+            {tx("Open sighting")}
+          </LinkButton>
+          {s.status === "Approved" && !mine && (
+            <Button variant={s.confirmedByMe ? "secondary" : "olive"} disabled={s.confirmedByMe} onClick={confirm} icon={s.confirmedByMe ? <BadgeCheck className="h-4 w-4" /> : <ThumbsUp className="h-4 w-4" />}>
+              {s.confirmedByMe ? t("map.youConfirmed") : t("map.sawToo")}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

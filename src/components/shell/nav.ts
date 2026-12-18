@@ -28,9 +28,11 @@ const profile = item("/profile", "nav.profile", "nav.profile", UserRound, (p) =>
 
 export const primaryNav: NavItem[] = [home, events, organise, market, chats, profile];
 
+const funding = item("/organise/funding", "nav.funding", "nav.funding.short", HandCoins, (p) => p.startsWith("/organise/funding"));
+
 /** Everything else, listed under "More to explore" (still one click away). */
 export const moreNav: NavItem[] = [
-  item("/organise/funding", "nav.funding", "nav.funding.short", HandCoins, (p) => p.startsWith("/organise/funding")),
+  funding,
   map,
   community,
   item("/journey", "nav.journey", "nav.journey.short", MountainSnow, (p) => p.startsWith("/journey")),
@@ -46,10 +48,22 @@ export const workspaceNav: Record<Role, NavItem | null> = {
   admin: item("/admin", "nav.moderation", "nav.moderation.short", ShieldCheck, (p) => p.startsWith("/admin")),
 };
 
-/** Bottom tabs on phones (a More button follows). Organise sits in the middle. */
+/**
+ * The menu for each role. Organise is the organiser's main tool; residents reach it from More and from
+ * "Become an organiser" on their profile. Moderators don't handle funding, so it isn't in their menu.
+ */
+export function navFor(role: Role): { primary: NavItem[]; more: NavItem[] } {
+  if (role === "organiser") return { primary: primaryNav, more: moreNav };
+  const quietOrganise: NavItem = { ...organise, prominent: false };
+  if (role === "admin") return { primary: [home, events, market, chats, profile], more: moreNav.filter((i) => i !== funding) };
+  return { primary: [home, events, map, market, chats, profile], more: [quietOrganise, ...moreNav.filter((i) => i !== map)] };
+}
+
+/** Bottom tabs on phones (a More button follows). Organise sits in the middle for organisers. */
 export const mobileNav = (role: Role): NavItem[] => {
   const ws = workspaceNav[role];
-  return [home, events, organise, chats, role === "business" || role === "admin" ? ws! : map];
+  if (role === "organiser") return [home, events, organise, chats, map];
+  return [home, events, market, chats, role === "business" || role === "admin" ? ws! : map];
 };
 
 /** The tour's name for a menu item, e.g. "nav-events". */

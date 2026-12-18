@@ -14,7 +14,7 @@ import { cx } from "@/lib/format";
 import { Avatar } from "@/components/ui/primitives";
 import { Toaster, toast } from "@/components/ui/Toast";
 import { Tour, startTour } from "./Tour";
-import { mobileNav, moreNav, primaryNav, tourId, workspaceNav, type NavItem } from "./nav";
+import { mobileNav, navFor, tourId, workspaceNav, type NavItem } from "./nav";
 import { TopBar } from "./TopBar";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { Celebration } from "./Celebration";
@@ -23,6 +23,8 @@ import { LeafWatcher } from "@/components/ghaf/LeafWatcher";
 import { LangSwitch, LangSync } from "./LangSwitch";
 import { useT, tx } from "@/lib/i18n";
 import { resetAndResync, startSync, withoutPushAsync } from "@/lib/sync/client";
+import { useAccount } from "@/lib/platform";
+import { applyAccount } from "./accountSession";
 
 function Hydrator() {
   useEffect(() => {
@@ -31,8 +33,13 @@ function Hydrator() {
       if (r && r !== useHayya.getState().role) useHayya.setState({ role: r });
       // this tab was signed in with the device's own account: restore it (and re-share its public profile)
       const own = loadAccount();
-      if (own && storedAccountActive()) useHayya.getState().signInAccount(own);
+      const deviceAccount = !!own && storedAccountActive();
+      if (deviceAccount) useHayya.getState().signInAccount(own);
       startSync();
+      // a Hayya account signed in on the server (residents, organisers, businesses, administrators)
+      void useAccount.getState().load().then((a) => {
+        if (a && !deviceAccount) applyAccount(a);
+      });
     });
     // Another tab on this device saved: take its data (chat, RSVPs, proposals). The persona is not part of
     // the shared data, so two tabs can act as two different people.
@@ -74,13 +81,14 @@ function SidebarNav({ pathname }: { pathname: string | null }) {
   const role = useHayya((s) => s.role);
   const { t } = useT();
   const ws = workspaceNav[role];
+  const { primary, more } = navFor(role);
   return (
     <nav aria-label={t("shell.mainNav")} className="flex flex-col gap-0.5">
-      {primaryNav.map((item) => (
+      {primary.map((item) => (
         <NavLink key={item.href} item={item} pathname={pathname} />
       ))}
       <p className="mb-1 mt-5 px-3 text-[12.5px] font-semibold text-ink-3">{t("nav.more")}</p>
-      {moreNav.map((item) => (
+      {more.map((item) => (
         <NavLink key={item.href} item={item} pathname={pathname} />
       ))}
       {ws && (
@@ -137,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const signOut = () => {
     markSignedOut();
+    void useAccount.getState().signOut();
     setMore(false);
     router.push("/signin");
   };
@@ -152,7 +161,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 start-0 z-[1100] hidden w-[264px] flex-col border-e border-line bg-paper px-4 pb-4 pt-6 lg:flex">
+      {/* Scrolls on its own when the window is too short to show everything. */}
+      <aside className="sidebar-scroll fixed inset-y-0 start-0 z-[1100] hidden w-[264px] flex-col overflow-y-auto overscroll-contain border-e border-line bg-paper px-4 pb-4 pt-6 lg:flex">
         <Link href="/" className="mb-8 px-2" aria-label={t("shell.home")}>
           <Logo />
         </Link>
@@ -160,9 +170,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarNavWithPath />
         </Suspense>
 
-        <div className="mt-auto space-y-3">
+        <div className="mt-auto space-y-3 pt-6">
           <div className="rounded-2xl border border-line bg-white p-3">
-            <p className="mb-2 text-[12.5px] font-semibold text-ink-3">{t("shell.demoRole")}</p>
+            <p className="mb-2 text-[12.5px] font-semibold text-ink-3">{me.own ? tx("Signed in as") : t("shell.demoRole")}</p>
             <div className="flex items-center gap-2.5">
               <Avatar name={me.name} color={me.color} size={34} />
               <div className="min-w-0 flex-1">

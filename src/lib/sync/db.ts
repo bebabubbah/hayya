@@ -1,16 +1,14 @@
 import "server-only";
-import { neon } from "@neondatabase/serverless";
+import { dbReady, raw } from "@/lib/server/db";
 import type { Change } from "./records";
 
 // The shared demo world: one row per record. `seq` increases on every write so clients can ask "what changed since N".
-const url = process.env.DATABASE_URL;
-const sql = url ? neon(url) : null;
+const sql = { query: raw };
 
-export const dbConfigured = () => !!sql;
+export const dbConfigured = dbReady;
 
 let ready: Promise<void> | null = null;
 function init() {
-  if (!sql) throw new Error("DATABASE_URL is not set");
   ready ??= (async () => {
     await sql.query(`create sequence if not exists hayya_seq`);
     await sql.query(
@@ -39,7 +37,7 @@ export interface Row extends Change {
 /** Latest sequence number (0 when empty). */
 export async function head(): Promise<number> {
   await init();
-  const rows = (await sql!.query(`select coalesce(max(seq), 0)::bigint as seq from hayya_records`)) as { seq: string }[];
+  const rows = (await sql.query(`select coalesce(max(seq), 0)::bigint as seq from hayya_records`)) as { seq: string }[];
   return Number(rows[0]?.seq ?? 0);
 }
 
@@ -49,7 +47,7 @@ export async function head(): Promise<number> {
  */
 export async function since(after: number, limit = 500): Promise<{ rows: Row[]; head: number; more: boolean }> {
   await init();
-  const rows = (await sql!.query(
+  const rows = (await sql.query(
     `select coll, id, data, deleted, seq::bigint as seq from hayya_records
      where seq > $1 or updated_at > now() - interval '5 seconds'
      order by seq asc limit $2`,
@@ -66,7 +64,7 @@ export async function write(changes: Change[]): Promise<number> {
   await init();
   if (!changes.length) return head();
   const payload = JSON.stringify(changes.map((c) => ({ coll: c.coll, id: c.id, data: c.deleted ? null : c.data, deleted: c.deleted })));
-  const rows = (await sql!.query(
+  const rows = (await sql.query(
     `insert into hayya_records (coll, id, data, deleted, seq, updated_at)
      select r.coll, r.id, r.data, coalesce(r.deleted, false), nextval('hayya_seq'), now()
      from jsonb_to_recordset($1::jsonb) as r(coll text, id text, data jsonb, deleted boolean)

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, UserCheck, X } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
-import { livesInDhafra } from "@/lib/account";
+import { emirateOfArea } from "@/data/uae";
 import { NOTE_MAX, type OrganiserRequest } from "@/lib/organisers";
 import { timeAgo } from "@/lib/format";
 import { Avatar, Badge, EmptyState, SectionHeader } from "@/components/ui/primitives";
@@ -43,7 +43,7 @@ export function OrganiserRequests() {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold leading-tight">{r.name}</p>
                   <p className="text-[12.5px] text-ink-3">
-                    {tx(r.area)} · {livesInDhafra(r.area) ? tx("Resident") : tx("Visitor")} · {timeAgo(r.at)}
+                    {tx(r.area)}{emirateOfArea(r.area) && emirateOfArea(r.area) !== r.area ? ` · ${tx(emirateOfArea(r.area)!)}` : ""} · {timeAgo(r.at)}
                   </p>
                 </div>
               </div>

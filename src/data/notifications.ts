@@ -13,6 +13,5 @@ export const notifications: AppNotification[] = [
   { id: "n-10", kind: "collab", title: "New collaboration request", body: "Omar Saif invited Nakhla Home Bakery to vend at Liwa Stargazing Night.", href: "/proposals/c-3", at: "2026-12-14T09:30:00+04:00", read: false, roles: ["business"] },
   { id: "n-11", kind: "market", title: "New order request", body: "Layla R. requested 2 × Saffron luqaimat box for collection.", href: "/business#enquiries", at: "2026-12-13T19:42:00+04:00", read: false, roles: ["business"] },
   { id: "n-12", kind: "system", title: "2 sightings awaiting review", body: "One flagged by the AI assistant for a phone number and sensitive wildlife location.", href: "/admin", at: "2026-12-14T09:15:00+04:00", read: false, roles: ["admin"] },
-  { id: "n-13", kind: "system", title: "Fundraising proposal submitted", body: "Shade & water stations for Mirfa beach — needs review.", href: "/admin#fundraising", at: "2026-12-12T10:05:00+04:00", read: false, roles: ["admin"] },
   { id: "n-14", kind: "event", title: "Event submitted for review", body: "Al Dhafra Youth 5-a-side Cup by Omar Saif.", href: "/admin#events", at: "2026-12-11T14:00:00+04:00", read: true, roles: ["admin"] },
 ];

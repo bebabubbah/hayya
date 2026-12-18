@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Bookmark, CalendarCheck, Camera, Compass, ExternalLink, Package, Store } from "lucide-react";
+import { Bell, Bookmark, CalendarCheck, ChevronRight, Lightbulb, Camera, Compass, ExternalLink, Package, Store } from "lucide-react";
 import { useHayya, type SaveKind } from "@/store/useHayya";
 import { demoAccounts, userById } from "@/data/users";
 import { placeById } from "@/data/places";
@@ -107,6 +107,19 @@ export function ProfileView() {
         ))}
       </div>
 
+      <div className="mt-6 grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        {role !== "business" && role !== "admin" ? <OrganiserCard /> : <div className="hidden lg:block" />}
+        <nav aria-label={tx("Shortcuts")} className="grid content-start gap-2">
+          {role !== "business" && role !== "admin" && (
+            <>
+              <Shortcut href="/ideas/new" icon={<Lightbulb className="h-4 w-4" />} label="Suggest an event idea" hint="Anonymous to organisers" />
+              <Shortcut href="/ideas" icon={<Bookmark className="h-4 w-4" />} label="Your ideas" />
+            </>
+          )}
+          <Shortcut href="/settings/notifications" icon={<Bell className="h-4 w-4" />} label="Notification settings" />
+        </nav>
+      </div>
+
       <ProfileCompanion className="mt-6" />
 
       <FollowingSection className="mt-10 scroll-mt-24" />
@@ -152,7 +165,6 @@ export function ProfileView() {
 
       <section id="settings" className="mt-10 scroll-mt-24">
         <SectionHeader title={tx("Settings")} />
-        <OrganiserCard className="mb-4 max-w-2xl" />
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" icon={<Compass className="h-4 w-4" />} onClick={startTour}>
             {tx("Take the tour")}
@@ -212,5 +224,18 @@ export function ProfileView() {
         </section>
       </div>
     </div>
+  );
+}
+
+function Shortcut({ href, icon, label, hint }: { href: string; icon: React.ReactNode; label: string; hint?: string }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 hover:border-line-strong">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-terra-50 text-terra-600">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-semibold text-ink">{tx(label)}</span>
+        {hint && <span className="block text-[12px] text-ink-3">{tx(hint)}</span>}
+      </span>
+      <ChevronRight className="h-4 w-4 text-ink-3 rtl:rotate-180" />
+    </Link>
   );
 }

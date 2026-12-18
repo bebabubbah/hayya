@@ -2,6 +2,7 @@
 // The UAE weekend is Saturday and Sunday.
 
 import type { Area, EventCategory, EventFormat, HayyaEvent } from "../types";
+import { emirateOfArea, type Emirate } from "../../data/uae.ts";
 
 const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit" });
 const wdFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dubai", weekday: "short" });
@@ -42,7 +43,8 @@ export interface EventFilters {
   q: string;
   category: EventCategory | "All";
   date: DateFilter;
-  area: Area | "All";
+  /** A town or area, a whole emirate, or everywhere. */
+  area: Area | Emirate | "All";
   price: "any" | "free" | "paid";
   format: EventFormat | "any";
   /** only events that still have places (or a waiting list) */
@@ -62,7 +64,7 @@ export function filterEvents(list: HayyaEvent[], f: EventFilters, now: Date, tra
   const words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return list.filter((e) => {
     if (f.category !== "All" && e.category !== f.category) return false;
-    if (f.area !== "All" && e.area !== f.area) return false;
+    if (f.area !== "All" && e.area !== f.area && emirateOfArea(e.area) !== f.area) return false;
     if (f.price === "free" && e.price > 0) return false;
     if (f.price === "paid" && e.price === 0) return false;
     if (f.format !== "any" && formatOf(e) !== f.format) return false;

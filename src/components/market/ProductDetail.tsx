@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { ChevronLeft, Clock, Home, MessageCircle, Minus, PackageX, Plus, ShoppingBag, Star, Truck } from "lucide-react";
+import { ChevronLeft, Clock, Home, MessageCircle, Minus, Plus, ShoppingBag, Star, Truck } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businessById } from "@/data/businesses";
 import { aed } from "@/lib/format";
 import { Photo } from "@/components/ui/Photo";
-import { Badge, EmptyState, pageClass } from "@/components/ui/primitives";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { Badge, pageClass } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/Button";
 import { DemoTag } from "@/components/ui/trust";
 import { BizLogo } from "@/components/ui/Art";
 import { SaveButton } from "@/components/cards/SaveButton";
@@ -17,6 +17,7 @@ import { ProductCard } from "@/components/cards/cards";
 import { toast } from "@/components/ui/Toast";
 import { AskSellerModal } from "./AskSellerModal";
 import { tx } from "@/lib/i18n";
+import { PlatformProductDetail } from "./PlatformStore";
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -26,12 +27,8 @@ export function ProductDetail() {
   const [ask, setAsk] = useState(false);
   const product = products.find((p) => p.id === id);
 
-  if (!product)
-    return (
-      <div className={pageClass}>
-        <EmptyState icon={<PackageX className="h-5 w-5" />} title={tx("Product not found")} action={<LinkButton href="/market">{tx("Back to marketplace")}</LinkButton>} />
-      </div>
-    );
+  // products of businesses registered on Hayya live on the server
+  if (!product) return <PlatformProductDetail id={id} />;
 
   const biz = businessById(product.businessId)!;
   const more = products.filter((p) => p.businessId === biz.id && p.id !== product.id).slice(0, 4);

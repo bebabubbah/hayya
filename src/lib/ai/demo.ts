@@ -337,7 +337,7 @@ export function generatePlan(i: PlanInput): EventPlan {
   return {
     eventId: i.eventId,
     overview: `${i.title} is a ${i.category.toLowerCase()} event at ${i.venue} for around ${guests} people. ${i.description.trim() || "It brings people together around something local and shared."} ${i.paid ? `Tickets at AED ${i.price} help cover costs.` : "Entry is free, with costs covered by partners and vendor fees."}`,
-    audience: i.audience || "Young people and families from across Al Dhafra",
+    audience: i.audience || "Young people and families from the area",
     venue: `${i.venue}. ${i.outdoor ? "Check vehicle access, flat ground and a clear area for parking. Visit at the same time of day beforehand." : "Confirm capacity, accessibility and booking times with the venue manager."}`,
     budget: lines,
     equipment,

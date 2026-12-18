@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
+import { Plus, X, BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businessById } from "@/data/businesses";
 import { templates } from "@/lib/events/categories";
@@ -20,6 +20,8 @@ import { useViewer } from "@/components/events/hooks";
 import { useAttention } from "./EventWorkspace";
 import { NewEventLink } from "./CreateEvent";
 import { OrganiserCard } from "@/components/profile/OrganiserCard";
+import { useDismissed } from "@/components/roles/useDismissed";
+import { CommunityIdeas } from "@/components/roles/OrganiserIdeas";
 
 /** Events the signed-in persona organises, newest date first. */
 export function useMyEvents() {
@@ -37,8 +39,10 @@ export function OrganiseHub() {
 
   return (
     <div className={pageClass}>
+      <OrganiseHeader />
       <IdeaHero />
       {v.role === "member" && <OrganiserCard compact className="mb-8" />}
+      {v.role === "organiser" && <CommunityIdeas />}
 
       {/* Create */}
       <section className="mb-10">
@@ -144,6 +148,26 @@ const templateImage: Record<string, string> = {
   youth: "/images/exhibition.jpg",
 };
 
+/** The page title with the two main ways in: start an event, or find funding for one. */
+function OrganiseHeader() {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="type-page">{tx("Organise")}</h1>
+        <p className="mt-1 text-[13.5px] text-ink-2">{tx("Plan events, budgets and partners, and see what the community wants.")}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <LinkButton href="/organise/funding" variant="secondary" data-tour="funding-link" icon={<HandCoins className="h-4 w-4" />}>
+          {tx("Find funding")}
+        </LinkButton>
+        <LinkButton href="/organise/new" data-tour="organise-new" icon={<Plus className="h-4 w-4" />}>
+          {tx("Organise an event")}
+        </LinkButton>
+      </div>
+    </div>
+  );
+}
+
 const ideaExamples = ["A beach clean-up in Mirfa", "Nabati poetry night in Liwa", "Coding club in Ruwais"];
 
 /** The top of the Organise page: type an idea here and the Co-Pilot opens with a plan already made. */
@@ -151,6 +175,7 @@ function IdeaHero() {
   const router = useRouter();
   const [idea, setIdea] = useState("");
   const [tooShort, setTooShort] = useState(false);
+  const [dismissed, setDismissed] = useDismissed("organise-idea-box");
   const go = (text: string) => {
     if (text.trim().length < 8) {
       setTooShort(true);
@@ -158,12 +183,22 @@ function IdeaHero() {
     }
     router.push(`/organise/copilot?idea=${encodeURIComponent(text.trim())}`);
   };
+  if (dismissed === null) return <div className="mb-10 h-6" aria-hidden="true" />;
+  if (dismissed)
+    return (
+      <button type="button" onClick={() => setDismissed(false)} className="mb-8 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
+        <Lightbulb className="h-4 w-4 text-terra-500" /> {tx("Show the idea box")}
+      </button>
+    );
   return (
     <section className="relative mb-10 overflow-hidden rounded-3xl bg-night-900 text-ivory">
       <Photo src="/images/sunset.jpg" alt="" priority sizes="(max-width: 1024px) 100vw, 1100px" className="opacity-70" />
       <span className="absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-night-900/10 rtl:bg-gradient-to-l" />
-      <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-12">
-        <h1 className="font-display text-[32px] font-bold leading-[1.1] sm:text-[44px]">{tx("Organise")}</h1>
+      <button type="button" onClick={() => setDismissed(true)} aria-label={tx("Hide the idea box")} className="absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25">
+        <X className="h-4 w-4" />
+      </button>
+      <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
+        <h2 className="font-display text-[28px] font-bold leading-[1.1] sm:text-[36px]">{tx("Have an idea?")}</h2>
         <p className="mt-2 max-w-md text-[15px] text-white/85 sm:text-[16px]">{tx("Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.")}</p>
         <form
           data-tour="idea-box"
@@ -193,9 +228,6 @@ function IdeaHero() {
           </button>
         </form>
         {tooShort && <p className="mt-2 text-[13px] font-semibold text-saffron-100">{tx("Write a few words about your idea first, or tap an example.")}</p>}
-        <Link href="/organise/funding" data-tour="funding-link" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[14px] font-bold text-white backdrop-blur transition-colors hover:bg-white/25">
-          <HandCoins className="h-4 w-4" /> {tx("Need money or support? Find funding")}
-        </Link>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-[12.5px] text-white/70">{tx("Try:")}</span>
           {ideaExamples.map((x) => (

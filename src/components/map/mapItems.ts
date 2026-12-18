@@ -4,6 +4,7 @@ import { CalendarDays, Camera, Coffee, Landmark, Mountain, ShoppingBasket, Sprou
 import type { Business, HayyaEvent, LatLng, Place, Sighting } from "@/lib/types";
 import type { Key } from "@/lib/i18n";
 import { kindMeta, type OsmKind, type OsmPlace } from "@/lib/nearby";
+import { shopFilterOf, type PlatformBusiness } from "@/lib/platformData";
 
 export type FilterKey = "places" | "events" | "food" | "farms" | "business" | "markets" | "sightings" | "heritage" | "outdoor" | `osm-${OsmKind}`;
 
@@ -36,7 +37,11 @@ export type MapItem =
   | { id: string; kind: "event"; ref: HayyaEvent; coords: LatLng; filters: FilterKey[]; title: string }
   | { id: string; kind: "business"; ref: Business; coords: LatLng; filters: FilterKey[]; title: string }
   | { id: string; kind: "sighting"; ref: Sighting; coords: LatLng; filters: FilterKey[]; title: string }
-  | { id: string; kind: "osm"; ref: OsmPlace; coords: LatLng; filters: FilterKey[]; title: string };
+  | { id: string; kind: "osm"; ref: OsmPlace; coords: LatLng; filters: FilterKey[]; title: string }
+  | { id: string; kind: "shop"; ref: PlatformBusiness; coords: LatLng; filters: FilterKey[]; title: string };
+
+/** An approved business on Hayya. */
+export const shopFilters = (b: PlatformBusiness): FilterKey[] => ["business", ...shopFilterOf(b.profile.category)];
 
 export function placeFilters(p: Place): FilterKey[] {
   const f: FilterKey[] = [];
@@ -69,7 +74,7 @@ export function businessFilters(b: Business): FilterKey[] {
 export function markerStyle(item: MapItem): { color: string; icon: LucideIcon } {
   if (item.kind === "event") return { color: "#c2643f", icon: CalendarDays };
   if (item.kind === "sighting") return { color: "#2f3650", icon: Camera };
-  if (item.kind === "business") return { color: "#c9912a", icon: Store };
+  if (item.kind === "business" || item.kind === "shop") return { color: "#c9912a", icon: Store };
   if (item.kind === "osm") return { color: kindMeta[item.ref.k].color, icon: kindMeta[item.ref.k].icon };
   const p = item.ref;
   const map: Partial<Record<Place["category"], { color: string; icon: LucideIcon }>> = {

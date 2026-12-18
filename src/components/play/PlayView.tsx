@@ -1,5 +1,6 @@
 "use client";
 
+import { ServerQuests } from "./ServerQuests";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, Gift, Lock, Sparkles, Trophy } from "lucide-react";
@@ -75,7 +76,7 @@ export function PlayView() {
 
   return (
     <div className={pageClass}>
-      <PageHeader eyebrow={tx("Play")} title={tx("Your Al Dhafra passport")} actions={<DemoTag label="Demo rewards" />} />
+      <PageHeader eyebrow={tx("Play")} title={tx("Your Hayya passport")} actions={<DemoTag label="Demo rewards" />} />
 
       {/* Level card */}
       <section className="grain relative overflow-hidden rounded-[28px] bg-night-900 p-6 text-white shadow-lift sm:p-8">
@@ -113,6 +114,8 @@ export function PlayView() {
           </div>
         </div>
       </section>
+
+      <ServerQuests />
 
       {/* Quests */}
       <section id="quests" className="mt-12 scroll-mt-24">

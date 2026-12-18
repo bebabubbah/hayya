@@ -5,7 +5,8 @@
 
 export type LatLng = [number, number];
 
-export type Area =
+/** Towns in Al Dhafra, where Hayya started. They stay part of the wider UAE map. */
+export type DhafraTown =
   | "Liwa"
   | "Madinat Zayed"
   | "Mirfa"
@@ -16,10 +17,48 @@ export type Area =
   | "Delma"
   | "Jebel Dhanna";
 
-/** Where someone lives when it is not in Al Dhafra: visitors come from across the UAE. */
+/** Cities and areas across the seven emirates (see src/data/uae.ts). */
+export type UaeAreaName =
+  | "Abu Dhabi city"
+  | "Khalifa City"
+  | "Saadiyat Island"
+  | "Yas Island"
+  | "Al Ain"
+  | "Deira"
+  | "Bur Dubai"
+  | "Downtown Dubai"
+  | "Jumeirah"
+  | "Dubai Marina"
+  | "Al Barsha"
+  | "Al Qudra"
+  | "Hatta"
+  | "Sharjah city"
+  | "Al Dhaid"
+  | "Mleiha"
+  | "Khor Fakkan"
+  | "Kalba"
+  | "Dibba Al Hisn"
+  | "Ajman city"
+  | "Al Manama"
+  | "Masfout"
+  | "Umm Al Quwain city"
+  | "Falaj Al Mualla"
+  | "Ras Al Khaimah city"
+  | "Al Jazirah Al Hamra"
+  | "Al Marjan Island"
+  | "Jebel Jais"
+  | "Fujairah city"
+  | "Dibba Al Fujairah"
+  | "Al Bidyah"
+  | "Masafi";
+
+/** A city or area anywhere in the UAE. */
+export type Area = DhafraTown | UaeAreaName;
+
+/** Older, emirate-level homes kept so existing accounts stay valid. */
 export type Elsewhere = "Abu Dhabi city" | "Al Ain" | "Dubai" | "Sharjah" | "Ajman" | "Umm Al Quwain" | "Ras Al Khaimah" | "Fujairah";
 
-/** A person's home: an Al Dhafra town or another part of the UAE. Places and events are always in Al Dhafra. */
+/** A person's home: any listed area in the UAE (or an emirate, for older accounts). */
 export type HomeArea = Area | Elsewhere;
 
 /** Where a record comes from. Real public landmarks vs fictional prototype data. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { emirateOfArea } from "@/data/uae";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, CalendarDays, Loader2, MapPinned, Search, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
@@ -112,7 +113,7 @@ export function SearchResults() {
 
   const results = useMemo(() => {
     if (!intent) return null;
-    const inArea = <T extends { area: string }>(x: T) => area === "All" || x.area === area;
+    const inArea = <T extends { area: string }>(x: T) => area === "All" || x.area === area || emirateOfArea(x.area) === area;
     return {
       places: rankPlaces(intent, places.filter(inArea)).slice(0, 8),
       events: rankEvents(intent, events.filter(inArea), DEMO_NOW).slice(0, 8),
@@ -140,7 +141,7 @@ export function SearchResults() {
                 <span>{tx(intent.summary)}.</span>
                 <span className="text-ink-3">
                   {total} {tx("match")}{total === 1 ? "" : "es"}
-                  {area !== "All" ? ` in ${area}` : tx(" across Al Dhafra")}
+                  {area !== "All" ? ` · ${tx(area)}` : ` · ${tx("across the UAE")}`}
                 </span>
               </div>
             )

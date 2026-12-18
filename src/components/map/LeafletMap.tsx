@@ -221,5 +221,5 @@ export default function LeafletMap({ markers, selectedId, onSelect, center = [23
     return () => ro.disconnect();
   }, []);
 
-  return <div ref={el} className={className} style={{ cursor: onPick ? "crosshair" : undefined }} role="application" aria-label={tx("Interactive map of Al Dhafra")} />;
+  return <div ref={el} className={className} style={{ cursor: onPick ? "crosshair" : undefined }} role="application" aria-label={tx("Interactive map of the UAE")} />;
 }

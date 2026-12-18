@@ -62,7 +62,7 @@ export function FundingView() {
       <div data-tour="funding" className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
           <h1 className="type-page">{tx("Funding and support")}</h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">{tx("Find who could support your event in Al Dhafra, check if you can apply, and get a request ready to send.")}</p>
+          <p className="mt-1.5 text-[15px] text-ink-2">{tx("Find who could support your event, check if you can apply, and get a request ready to send.")}</p>
         </div>
       </div>
       <p className="mt-3 flex max-w-3xl items-start gap-2 rounded-xl bg-sand-50 px-3 py-2 text-[12.5px] text-ink-2">
@@ -547,7 +547,7 @@ function DraftModal({ opp, ctx: initial, kind: initialKind, existing, onClose, o
               />
             )}
             <Input label="Your name" value={ctx.senderName} onChange={(e) => set("senderName", e.target.value)} />
-            <Input label="About you (optional)" placeholder={tx("e.g. a student at a university in Al Dhafra")} value={ctx.senderRole} onChange={(e) => set("senderRole", e.target.value)} />
+            <Input label="About you (optional)" placeholder={tx("e.g. a university student in Abu Dhabi")} value={ctx.senderRole} onChange={(e) => set("senderRole", e.target.value)} />
             <Input label="Event name" value={ctx.title} onChange={(e) => set("title", e.target.value)} />
             <div className="grid grid-cols-2 gap-3">
               <Input label="Town" value={ctx.town} onChange={(e) => set("town", e.target.value)} />

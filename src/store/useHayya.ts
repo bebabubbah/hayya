@@ -44,9 +44,17 @@ import type { WildCompanion } from "@/data/companions";
 import { autoCheck } from "@/lib/moderation";
 import { translate, type Key } from "@/lib/i18n";
 import { DEMO_NOW } from "@/lib/format";
+import type { Emirate } from "@/data/uae";
 import { newId } from "@/lib/ids";
 import { getActiveAccountId, setActiveAccountId } from "@/lib/identity";
 import { isApprovedOrganiser } from "@/lib/organisers";
+import { useAccount } from "@/lib/platform";
+
+/** A demo organiser request approved here, or a server account whose organiser application a moderator approved. */
+const mayOrganise = (list: Parameters<typeof isApprovedOrganiser>[0], id: string) => {
+  const acc = useAccount.getState().account;
+  return isApprovedOrganiser(list, id) || (!!acc && acc.id === id && !!acc.isOrganiser);
+};
 import { notifyFollowers, socialActions, socialInitial, type SocialActions, type SocialState } from "./socialSlice";
 import { publicPart, rememberAccountActive, type PublicProfile } from "@/lib/account";
 import { followersOf, isMyNotification } from "@/lib/social";
@@ -73,7 +81,7 @@ interface State extends EventsState, SocialState {
   /** This tab's own account id when signed in with one (not saved with the rest; see lib/identity). */
   accountId: string | null;
   role: Role;
-  area: Area | "All";
+  area: Area | Emirate | "All";
   saved: Record<SaveKind, string[]>;
   cart: CartLine[];
   rsvps: string[];
@@ -85,6 +93,10 @@ interface State extends EventsState, SocialState {
   stampsEarned: { stampId: string; at: string }[];
   questLog: Record<string, string[]>;
   questsDone: string[];
+  /** When each tracked action happened (tracker id → unique keys with time), for quests that run on set dates. */
+  activity: Record<string, { k: string; at: string }[]>;
+  /** Weekly quests from moderators whose points were already given. */
+  questClaims: string[];
   supportedBusinesses: string[];
   events: HayyaEvent[];
   plans: Record<string, EventPlan>;
@@ -123,7 +135,7 @@ interface Actions extends EventsActions, SocialActions {
   /** Your own account as a member or, once a moderator approved it, as an organiser. */
   setAccountView: (view: "member" | "organiser") => boolean;
   setRole: (role: Role) => void;
-  setArea: (area: Area | "All") => void;
+  setArea: (area: Area | Emirate | "All") => void;
   toggleSave: (kind: SaveKind, id: string) => boolean;
   addToCart: (productId: string, qty?: number) => void;
   setQty: (productId: string, qty: number) => void;
@@ -134,12 +146,18 @@ interface Actions extends EventsActions, SocialActions {
   checkIn: (eventId: string) => void;
   recordShare: (eventId: string) => void;
   progressQuest: (questId: string, key: string) => void;
+  /** Give a finished moderator quest's points, once. */
+  claimServerQuest: (id: string, title: string, points: number) => boolean;
   awardXP: (amount: number, label: string) => void;
   redeem: (rewardId: string, cost: number) => string | null;
   dismissCelebration: () => void;
   markRead: (id: string) => void;
   /** Marks everything addressed to the signed-in person as read. */
   markAllRead: (role?: Role) => void;
+  /** Remove one notification from this device. */
+  dismissNotification: (id: string) => void;
+  /** Remove the ones already read that this persona sees. */
+  clearReadNotifications: () => void;
   notify: (n: Omit<AppNotification, "id" | "at" | "read">) => void;
   submitSighting: (s: Sighting) => void;
   moderateSighting: (id: string, status: ModerationStatus, reason?: string) => void;
@@ -238,6 +256,8 @@ const initialState = (): State => ({
   stampsEarned: initialStamps,
   questLog: { "q-biz": ["b-qahwa"], "q-new": ["p-qahwa-room"] },
   questsDone: [],
+  activity: {},
+  questClaims: [],
   supportedBusinesses: ["b-qahwa"],
   events: seedEventsList(),
   plans: {},
@@ -305,7 +325,7 @@ export const useHayya = create<State & Actions>()(
         },
         signInAccount: (p) => {
           // an approved organiser comes back to the view they last used
-          const role: Role = storedRole() === "organiser" && isApprovedOrganiser(get().organiserRequests, p.id) ? "organiser" : "member";
+          const role: Role = storedRole() === "organiser" && mayOrganise(get().organiserRequests, p.id) ? "organiser" : "member";
           rememberRole(role);
           rememberAccountActive(true);
           setActiveAccountId(p.id);
@@ -317,7 +337,7 @@ export const useHayya = create<State & Actions>()(
         setAccountView: (view) => {
           const id = get().accountId;
           if (!id) return false;
-          if (view === "organiser" && !isApprovedOrganiser(get().organiserRequests, id)) return false;
+          if (view === "organiser" && !mayOrganise(get().organiserRequests, id)) return false;
           rememberRole(view);
           set({ role: view });
           return true;
@@ -433,6 +453,11 @@ export const useHayya = create<State & Actions>()(
         },
 
         progressQuest: (questId, key) => {
+          {
+            // every tracked action is kept with its time, also after the built-in quest is done
+            const a = get().activity[questId] ?? [];
+            if (!a.some((x) => x.k === key)) set((st) => ({ activity: { ...st.activity, [questId]: [...a, { k: key, at: nowISO() }].slice(-200) } }));
+          }
           const s = get();
           const quest = quests.find((q) => q.id === questId);
           if (!quest || s.questsDone.includes(questId)) return;
@@ -445,6 +470,14 @@ export const useHayya = create<State & Actions>()(
             award(quest.xp, `Quest complete: ${quest.title}`);
             if (!get().celebration) set({ celebration: { kind: "quest", title: "Quest complete", subtitle: quest.title, xp: quest.xp } });
           }
+        },
+
+        claimServerQuest: (id, title, points) => {
+          if (get().questClaims.includes(id)) return false;
+          set((st) => ({ questClaims: [...st.questClaims, id] }));
+          award(points, `Quest complete: ${title}`);
+          if (!get().celebration) set({ celebration: { kind: "quest", title: "Quest complete", subtitle: title, xp: points } });
+          return true;
         },
 
         awardXP: award,
@@ -466,6 +499,12 @@ export const useHayya = create<State & Actions>()(
           set((s) => ({ notifications: s.notifications.map((n) => (isMyNotification(n, s.role, me, !!own) ? { ...n, read: true } : n)) }));
         },
         notify: (n) => set((s) => ({ notifications: [{ ...n, id: uid("n"), at: nowISO(), read: false }, ...s.notifications] })),
+        dismissNotification: (id) => set((s) => ({ notifications: s.notifications.filter((n) => n.id !== id) })),
+        clearReadNotifications: () => {
+          const me = currentUserId(get().role);
+          const own = get().accountId;
+          set((s) => ({ notifications: s.notifications.filter((n) => !(n.read && isMyNotification(n, s.role, me, !!own))) }));
+        },
 
         submitSighting: (sighting) => {
           set((s) => ({ sightings: [sighting, ...s.sightings] }));
