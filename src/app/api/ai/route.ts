@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generatePlan, interpretQuery, sellerCopy, type CopyTask, type PlanInput } from "@/lib/ai/demo";
-import { LIVE_MODEL, liveCopy, liveEnabled, liveIntent, livePlan } from "@/lib/ai/live";
 
-// One endpoint for every AI task. Responds with { data, source, model?, note? }
-// where source is "live" (a Claude call was made) or "demo" (local rules).
+// One endpoint for the assistant's tasks. Everything is answered by local rules in this repo
+// (src/lib/ai/demo.ts): no AI model, no API key, no paid service. Responds with { data, source: "demo" }.
 
 const Body = z.discriminatedUnion("task", [
   z.object({ task: z.literal("status") }),
@@ -25,50 +24,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const live = liveEnabled();
-  if (body.task === "status") return NextResponse.json({ live, model: live ? LIVE_MODEL : undefined });
-
-  const demo = () => {
-    switch (body.task) {
-      case "intent":
-        return interpretQuery(body.query);
-      case "plan":
-        return generatePlan(body.input as unknown as PlanInput);
-      case "copy":
-        return { text: sellerCopy(body.copyTask as CopyTask, body.product) };
-    }
-  };
-
-  if (!live) {
-    try {
-      return NextResponse.json({ data: demo(), source: "demo" });
-    } catch {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-    }
-  }
+  if (body.task === "status") return NextResponse.json({ live: false });
 
   try {
     switch (body.task) {
-      case "intent": {
-        const r = await liveIntent(body.query, body.vocabulary);
-        return NextResponse.json({ data: { ...r, timeframe: r.timeframe === "any" ? undefined : r.timeframe }, source: "live", model: LIVE_MODEL });
-      }
-      case "plan": {
-        // Budget lines and equipment checklist stay rule-based (deterministic
-        // numbers); the model writes the narrative parts of the plan.
-        const base = generatePlan(body.input as unknown as PlanInput);
-        const text = await livePlan(body.input);
-        return NextResponse.json({
-          data: { ...base, ...text, timeline: text.timeline.map((t) => ({ ...t, done: false })), source: "live" },
-          source: "live",
-          model: LIVE_MODEL,
-        });
-      }
+      case "intent":
+        return NextResponse.json({ data: interpretQuery(body.query), source: "demo" });
+      case "plan":
+        return NextResponse.json({ data: generatePlan(body.input as unknown as PlanInput), source: "demo" });
       case "copy":
-        return NextResponse.json({ data: await liveCopy(body.copyTask, body.product), source: "live", model: LIVE_MODEL });
+        return NextResponse.json({ data: { text: sellerCopy(body.copyTask as CopyTask, body.product) }, source: "demo" });
     }
-  } catch (err) {
-    console.error("[hayya ai] live call failed, using demo engine:", err instanceof Error ? err.message : err);
-    return NextResponse.json({ data: demo(), source: "demo", note: "Live AI was unavailable, so the local demo engine answered." });
+  } catch {
+    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
 }

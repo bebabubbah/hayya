@@ -48,7 +48,6 @@ Copy `.env.example` to `.env.local`:
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Postgres connection string (e.g. a free Neon database) for shared data across devices (`/api/sync`). Without it, everything stays in each browser. Server-side only. |
-| `ANTHROPIC_API_KEY` | Enables live AI on the server (`/api/ai`). Never sent to the browser. |
 | `HAYYA_AI_MODEL` | Model override (default `claude-opus-5-5`). |
 | `HAYYA_AI_MODE=demo` | Forces the local demo engine even if a key is set. |
 
@@ -61,7 +60,7 @@ Without them, everything still works: data stays in the browser and AI features 
 - **Leaflet** with **OpenStreetMap** tiles (no API key)
 - **zustand** (persisted to localStorage) for app state, synced to **Postgres** (Neon, `@neondatabase/serverless`) through `/api/sync`
 - **three.js** for the 3D scenes and companions
-- **@anthropic-ai/sdk** + **zod** for structured AI output, called only from the server route
+- **zod** to validate requests to the server routes
 - **lucide-react** icons
 
 Main folders: `src/app` (routes), `src/components/*` (features), `src/data` (seed data), `src/store/useHayya.ts` (state and actions), `src/lib/ai` (`demo.ts` local engine, `live.ts` server-only model calls, `client.ts` browser helper).
@@ -92,7 +91,7 @@ Sign in at `/signin` (the home page opens it until you sign in): type one of the
 | Map, tiles, markers, filters, distance | **Real**: Leaflet + OpenStreetMap; landmark coordinates are real but approximate |
 | Everyday places (cafés, restaurants, groceries, fuel, mosques, parks, beaches, stays…) | **Real OpenStreetMap data**: a snapshot of 587 named places in Al Dhafra (`public/data/al-dhafra-places.json`, fetched 14 Dec 2026, ODbL). Opening hours come from OSM and are labelled unverified. It is a snapshot, not a live feed. |
 | Near me | **Real** device location via the browser's geolocation permission. The position stays in memory on the device, is never sent or saved, and is used only to sort places by distance. Without permission the app uses Madinat Zayed. |
-| AI search, event plans, seller copy | **Live** when `ANTHROPIC_API_KEY` is set (labelled *Live AI*). Otherwise the **demo engine** (local rules and templates, labelled *Demo*). Any live failure or refusal falls back to the demo engine, labelled as demo. |
+| AI search, event plans, seller copy | **Rules-based assistant** (local rules and templates in `src/lib/ai`), labelled *Demo*. No AI model, no API key, no paid service. |
 | Business matching, sighting pre-check, idea feed | **Demo engine / seeded**: transparent local rules; ideas are seeded and labelled as such |
 | Accounts / login | **On the device**: **Create account** (name, email, password, town) makes a personal account with a permanent UUID. The account lives on that device; its password is kept only as a salted SHA-256 hash there, and its email never leaves it. Only the public part (id, name, town, colour, joined date) is shared, so others can see who follows them or wrote to them. A personal account is a resident. The four demo personas sign in with their demo emails and any password; the role switcher still changes persona. No server checks passwords. |
 | Follows | **Shared across devices**: anyone signed in can follow a local business or an organiser (not themselves). Followers are told when the organiser, or an event the business takes part in, is published; Profile lists who you follow and their upcoming events. |

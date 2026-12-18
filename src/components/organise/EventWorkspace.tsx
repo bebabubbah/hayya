@@ -337,7 +337,7 @@ function PlanTab({ event }: { event: HayyaEvent }) {
     // costs live in the budget planner, in the organiser's own figures
     savePlan({ ...res.data, budget: [], eventId: event.id, source: res.source });
     setBusy(false);
-    toast(tx("Plan drafted"), res.source === "live" ? tx("Written by {v0}.", { v0: res.model ?? "Claude" }) : undefined);
+    toast(tx("Plan drafted"));
   };
   if (!plan)
     return (

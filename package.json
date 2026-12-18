@@ -10,7 +10,6 @@
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mts\""
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "@neondatabase/serverless": "^1.2.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.91.0",
