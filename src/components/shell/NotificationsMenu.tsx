@@ -74,6 +74,7 @@ export function NotificationsMenu() {
   return (
     <div className="relative">
       <button
+      data-tour="notifications"
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={t("notif.aria", { n: unread })}

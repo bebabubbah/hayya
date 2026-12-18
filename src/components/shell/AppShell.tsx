@@ -7,13 +7,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { markSignedOut } from "@/lib/session";
 import { loadAccount, storedAccountActive } from "@/lib/account";
 import { useMe } from "./useMe";
-import { LogOut, Menu, RefreshCcw, Repeat2 } from "lucide-react";
+import { LogOut, Menu, RefreshCcw, Repeat2, Compass } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { storedRole, useHayya } from "@/store/useHayya";
 import { cx } from "@/lib/format";
 import { Avatar } from "@/components/ui/primitives";
 import { Toaster, toast } from "@/components/ui/Toast";
-import { mobileNav, moreNav, primaryNav, workspaceNav, type NavItem } from "./nav";
+import { Tour, startTour } from "./Tour";
+import { mobileNav, moreNav, primaryNav, tourId, workspaceNav, type NavItem } from "./nav";
 import { TopBar } from "./TopBar";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { Celebration } from "./Celebration";
@@ -56,6 +57,7 @@ function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: stri
     <Link
       href={item.href}
       onClick={onNavigate}
+      data-tour={tourId(item.href)}
       aria-current={active ? "page" : undefined}
       className={cx(
         "group flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-semibold transition-colors",
@@ -108,7 +110,7 @@ function MobileTabs({ onMore }: { onMore: () => void }) {
           const active = item.match(pathname ?? "");
           const Icon = item.icon;
           return (
-            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className="flex flex-col items-center gap-0.5 py-2.5">
+            <Link key={item.href} href={item.href} data-tour={tourId(item.href)} aria-current={active ? "page" : undefined} className="flex flex-col items-center gap-0.5 py-2.5">
               <span className={cx("flex h-7 w-11 items-center justify-center rounded-full transition-colors", item.prominent ? "bg-ink text-ivory" : active && "bg-sand-200")}>
                 <Icon className={cx("h-[20px] w-[20px]", item.prominent ? "text-ivory" : active ? "text-ink" : "text-ink-3")} strokeWidth={active ? 2.3 : 2} />
               </span>
@@ -116,7 +118,7 @@ function MobileTabs({ onMore }: { onMore: () => void }) {
             </Link>
           );
         })}
-        <button type="button" onClick={onMore} className="flex flex-col items-center gap-0.5 py-2.5">
+        <button type="button" onClick={onMore} data-tour="nav-more" className="flex flex-col items-center gap-0.5 py-2.5">
           <span className="flex h-7 w-12 items-center justify-center rounded-full">
             <Menu className="h-[20px] w-[20px] text-ink-3" />
           </span>
@@ -193,6 +195,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <RefreshCcw className="h-3.5 w-3.5" /> {t("shell.reset")}
           </button>
+          <button type="button" onClick={startTour} className="flex w-full items-center justify-center gap-1.5 text-[12px] font-medium text-ink-3 hover:text-ink-2">
+            <Compass className="h-3.5 w-3.5" /> {tx("Take the tour")}
+          </button>
           <LangSwitch className="w-full justify-center" />
           <InstallApp className="mt-3" />
           <Link href="/credits" className="mt-2 block text-center text-[11.5px] text-ink-3 hover:text-ink-2">
@@ -215,6 +220,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <MobileMenu open={more} onClose={() => setMore(false)} onSwitchRole={() => { setMore(false); setSwitcher(true); }} onSignOut={signOut} />
       <RoleSwitcher open={switcher} onClose={() => setSwitcher(false)} />
       <Celebration />
+      <Suspense fallback={null}>
+        <Tour />
+      </Suspense>
       <Toaster />
     </div>
   );

@@ -51,3 +51,6 @@ export const mobileNav = (role: Role): NavItem[] => {
   const ws = workspaceNav[role];
   return [home, events, organise, chats, role === "business" || role === "admin" ? ws! : map];
 };
+
+/** The tour's name for a menu item, e.g. "nav-events". */
+export const tourId = (href: string) => `nav-${href === "/" ? "home" : href.split("/").filter(Boolean).pop()}`;

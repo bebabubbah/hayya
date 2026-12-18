@@ -24,6 +24,7 @@ import { useViewer } from "@/components/events/hooks";
 import { PlanEditor } from "./PlanEditor";
 import { PartnersPanel } from "./PartnersPanel";
 import { BudgetPlanner, CommitmentsPanel, FundingSummaryCard, NoMoneyNote, RequestsPanel, budgetCats, peopleKinds, useFunding } from "./funding";
+import { SectionTip } from "@/components/ui/SectionTip";
 
 type Tab = "overview" | "people" | "updates" | "budget" | "partners" | "plan" | "feedback";
 
@@ -103,6 +104,9 @@ export function EventWorkspace() {
         </div>
       </div>
 
+      <SectionTip id="workspace" title="Your event's workspace" className="mb-5">
+        {"Each tab is one part of running the event: who's coming, updates to guests, the budget and support, partners, the plan and feedback afterwards."}
+      </SectionTip>
       <div className="no-scrollbar -mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <Tabs
           value={tab}

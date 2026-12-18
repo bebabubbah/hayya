@@ -2,10 +2,11 @@
 
 import { resetAndResync } from "@/lib/sync/client";
 import Link from "next/link";
-import { LogOut, RefreshCcw, Repeat2 } from "lucide-react";
+import { LogOut, RefreshCcw, Repeat2, Compass } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { useHayya } from "@/store/useHayya";
 import { toast } from "@/components/ui/Toast";
+import { startTour } from "./Tour";
 import { moreNav, primaryNav, workspaceNav } from "./nav";
 import { InstallApp } from "./InstallApp";
 import { LangSwitch } from "./LangSwitch";
@@ -32,6 +33,16 @@ export function MobileMenu({ open, onClose, onSwitchRole, onSignOut }: { open: b
       <div className="mt-4 grid gap-2">
         <button type="button" onClick={onSwitchRole} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[14px] font-semibold text-ivory">
           <Repeat2 className="h-4 w-4" /> {t("shell.switchDemoRole")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            setTimeout(startTour, 200);
+          }}
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[14px] font-semibold text-ink"
+        >
+          <Compass className="h-4 w-4" /> {tx("Take the tour")}
         </button>
         <button type="button" onClick={onSignOut} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[14px] font-semibold text-ink">
           <LogOut className="h-4 w-4" /> {tx("Sign out")}

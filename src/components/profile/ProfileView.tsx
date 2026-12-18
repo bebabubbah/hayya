@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Bookmark, CalendarCheck, Camera, ExternalLink, Package, Store } from "lucide-react";
+import { Bookmark, CalendarCheck, Camera, Compass, ExternalLink, Package, Store } from "lucide-react";
 import { useHayya, type SaveKind } from "@/store/useHayya";
 import { demoAccounts, userById } from "@/data/users";
 import { placeById } from "@/data/places";
@@ -10,7 +10,11 @@ import { businessById, businesses } from "@/data/businesses";
 import { levelFor } from "@/data/play";
 import { aed, fmtDate, timeAgo } from "@/lib/format";
 import { Avatar, Badge, EmptyState, SectionHeader, Tabs, pageClass } from "@/components/ui/primitives";
-import { LinkButton } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
+import { startTour } from "@/components/shell/Tour";
+import { LangSwitch } from "@/components/shell/LangSwitch";
+import { resetTips } from "@/components/ui/SectionTip";
 import { DemoTag, StatusPill, TrustBadge } from "@/components/ui/trust";
 import { EventCard, PlaceCard, ProductCard, BusinessCard } from "@/components/cards/cards";
 import { ProfileCompanion } from "@/components/ghaf/ProfileCompanion";
@@ -142,6 +146,25 @@ export function ProfileView() {
               {tab === "businesses" && savedItems.businesses.map((b) => <BusinessCard key={b.id} business={b} />)}
             </div>
           )}
+        </div>
+      </section>
+
+      <section id="settings" className="mt-10 scroll-mt-24">
+        <SectionHeader title={tx("Settings")} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" icon={<Compass className="h-4 w-4" />} onClick={startTour}>
+            {tx("Take the tour")}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              resetTips();
+              toast(tx("Tips will show again"));
+            }}
+          >
+            {tx("Show page tips again")}
+          </Button>
+          <LangSwitch />
         </div>
       </section>
 

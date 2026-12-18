@@ -164,6 +164,7 @@ function IdeaHero() {
         <h1 className="font-display text-[32px] font-bold leading-[1.1] sm:text-[44px]">{tx("Organise")}</h1>
         <p className="mt-2 max-w-md text-[15px] text-white/85 sm:text-[16px]">{tx("Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.")}</p>
         <form
+          data-tour="idea-box"
           className="mt-6 flex flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
             e.preventDefault();

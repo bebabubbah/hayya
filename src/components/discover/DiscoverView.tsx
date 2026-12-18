@@ -59,7 +59,7 @@ function FirstVisit() {
 function Hero() {
   const { t, isAr } = useT();
   return (
-    <section className="relative isolate flex min-h-[min(460px,62svh)] items-end overflow-hidden bg-[#3a2616] lg:min-h-[min(520px,58svh)]">
+    <section data-tour="home-hero" className="relative isolate flex min-h-[min(460px,62svh)] items-end overflow-hidden bg-[#3a2616] lg:min-h-[min(520px,58svh)]">
       <Image src="/images/dunes.jpg" alt="" fill priority sizes="100vw" className="hy-kenburns -z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1a120b]/90 via-[#1a120b]/30 to-[#1a120b]/5" aria-hidden="true" />
       <div className="mx-auto w-full max-w-[1320px] px-5 pb-8 sm:px-8 lg:px-12 lg:pb-12">

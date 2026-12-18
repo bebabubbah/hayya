@@ -18,6 +18,7 @@ import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { useMe } from "@/components/shell/useMe";
 import { useMyEvents } from "./OrganiseHub";
+import { SectionTip } from "@/components/ui/SectionTip";
 
 type Tab = "assistant" | "all" | "saved" | "how";
 type Need = FundingInput["needs"][number];
@@ -69,6 +70,9 @@ export function FundingView() {
         <span>{tx("Real organisations from their official websites, checked on {v0}. Hayya has no partnership with them and sends nothing for you. Always confirm details on the official site.", { v0: CHECKED })}</span>
       </p>
 
+      <SectionTip id="funding" title="How this works" className="mt-4">
+        Describe your event and how you could apply. Hayya lists who could help, says when you need a licensed partner, and drafts a message you send yourself.
+      </SectionTip>
       <Tabs
         className="mt-6"
         value={tab}
