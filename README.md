@@ -1,21 +1,43 @@
 # Hayya — Discover · Create · Gather
 
-**Hayya** (هيّا, "come on, let's go") is a hackathon prototype of a community platform for Al Dhafra, Abu Dhabi, built for **Track 2: Community**. It connects event discovery, youth-led event organising, local home and small businesses, community sharing and exploration of the region, in English and Arabic.
+**Hayya** (هيّا, "come on, let's go") is a community platform for Al Dhafra, Abu Dhabi, built for the Tatweer Hackathon, **Track 2: Community**. English and Arabic.
 
-**Live demo:** https://hayya-tau.vercel.app
+**Live app:** https://hayya-tau.vercel.app · **Code:** this repository
 
-## What it does
+## The problem
 
-- **Discover:** a home page with what's on, everyday places nearby (a real OpenStreetMap snapshot) and smart search.
-- **Events:** browse with filters, RSVP with capacity and a waiting list, per-event chat with nicknames, check-in, feedback.
-- **Organise:** an event wizard, a rule-based Co-Pilot, budgets and support requests, sponsorship proposals to local businesses, an event workspace, moderation before publishing.
-- **Local businesses:** a marketplace and storefronts, order *requests* (no payments), a seller studio that receives proposals and enquiries.
-- **Community:** the Ghaf Tree (a daily heritage story in a 3D scene), the Sharing Circle (offer knowledge, things, time or memories), Roots of Generosity, community sightings on a live map.
-- **Explore:** *Sand to Stars*, a 3D scroll journey through UAE landscapes and the towns of Al Dhafra; a passport with stamps, quests and wildlife companions.
-- **Moderation:** a moderator dashboard for events, sightings, chat reports, memories and contributions.
-- **Shared across devices:** events, RSVPs, chats and proposals sync through a small Postgres-backed API.
+Young people in Al Dhafra have ideas for events: a football tournament in Liwa, a heritage evening in Madinat Zayed, a beach clean-up in Mirfa. Most stop before they start, because they don't know how to plan it, who could support it, or where the money could come from. Residents and visitors hear about local events by word of mouth, often too late, and home businesses and farms that could help are hard to find.
 
-> All people, businesses, products, events, reviews and figures are **fictional demo data**. Well-known public landmarks (Moreeb Dune, Mezaira'a Fort, Sir Bani Yas, etc.) are real places with approximate coordinates. No partnerships or endorsements are implied. No payments are processed.
+## What Hayya does
+
+1. **Discover** what's on in Al Dhafra: events, places on a live map, local makers.
+2. **Organise** an event from an idea: a planning assistant, an event wizard, registrations with a waiting list, announcements, a budget, volunteers and feedback afterwards.
+3. **Fund it:** a list of real organisations that could support youth-led events (from official sources, checked 18 Dec 2026), an assistant that matches your idea to them and tells you whether you can apply on your own, and a request or proposal drafted from your own figures, ready for you to send.
+4. **Connect** with local businesses and organisers: follow them, message a business, collaborate on events.
+
+The assistants are **rules written for Hayya**, not an AI model: no API key, no paid service, nothing leaves your browser except what you choose to share.
+
+## Try it (5 minutes)
+
+1. Open the live app and pick **Omar** (young organiser) on the sign-in screen. A short guided tour starts; it can be restarted from Profile › Settings.
+2. **Organise** › type an idea in the box, e.g. *"A football tournament for young people in Liwa"* › **Plan it with Co-Pilot**.
+3. **Find funding for this idea** › choose how you could apply › **Find support** › on a match, **Draft a message** › edit, copy or open it in your email › **Save**.
+4. Open **My events** › *Liwa Stargazing Night* › **Budget & support** › **Find funding for this event**: the assistant uses the event's own budget and confirmed support.
+5. Switch to **Layla** (resident) › follow a business from **Marketplace** › **Message** it. Switch to **Fatima** (business) to see and answer it.
+6. Arabic: the language button at the top.
+
+## Changes since Milestone 3
+
+- **Funding and support** (new): 14 real organisations and requirements (Ma'an, Ministry of Culture, DCT Abu Dhabi, Abu Dhabi Sports Council, Al Dhafra Youth Council, Emirates Foundation, EAD, ADNOC, ENEC, AD Ports Group…), with who can apply, how a young person can take part, how to apply, status and official links. Filters by event type, eligibility and Al Dhafra.
+- **Funding assistant** (new): matches an idea or an existing event to these opportunities, flags when a licensed partner is needed, and drafts a message or full proposal using only the organiser's figures. Edit, copy, open in email, save and track status. Nothing is sent by Hayya.
+- **Guided tour** (new) of the real interface, on phone and desktop, plus first-visit tips on key pages.
+- **Sign-in screen** and **personal accounts** with permanent unique ids; **follow** businesses and organisers and get their updates; **direct messages** from residents to businesses with block and report; clear rules on who is anonymous.
+- **Event Co-Pilot fixed**: it picked the wrong kind of event ("yoga on the beach" became a beach clean-up); it now weighs every theme and reads Arabic ideas and town names.
+- **Organise page redesigned** around an idea box; homepage leads with organising.
+- **"How Hayya could run"** page (`/about`): operator, costs, how organisations take part, how it stays free.
+- **Removed the optional paid AI path**: the app has no API keys and no paid services.
+
+> Demo content: the people, businesses, products and events are fictional demo data, and sign-in is on the device only. The funding organisations are real, from their official websites; Hayya has no partnership with any of them. Public landmarks are real places. No payments are processed.
 
 ## Run it
 
@@ -101,6 +123,9 @@ Sign in at `/signin` (the home page opens it until you sign in): type one of the
 | Event chat | **Shared across devices**, refreshed every few seconds (polling, not a push connection). Always anonymous: a different nickname per event for everyone except the organiser, who is shown as Organiser. Per-event nicknames, phone numbers, emails and abusive language refused (in the app and again on the server), report, block, organiser hide, moderator review. No sample conversations. |
 | Event Co-Pilot | **Free demo mode**: local rules in the browser, labelled as not from an AI model. Every suggestion is editable. |
 | Revenue sharing / finances | **Estimates only**, clearly labelled; no money moves |
+| Funding opportunities | **Real organisations** from their official websites, checked 18 Dec 2026 (`src/data/funding.ts`), each with its official link, status and the date checked. Hayya has no partnership with any of them. Amounts appear only where the source publishes them. Applications and contact happen on the organisation's own channel. |
+| Funding assistant and request drafting | **Rules and templates** (`src/lib/funding.ts`), labelled as not an AI model. Uses only figures the organiser types. Drafts are copied or opened in the person's own email; Hayya sends nothing. Saved requests stay in the browser (`hayya-funding-v1`). |
+| Guided tour and page tips | **Real**: points at the actual interface; finished/skipped state and dismissed tips are kept in the browser. |
 | Fundraising & support | **Planning and tracking only**: budgets, requests, sponsorship proposals and pledges people agree outside Hayya. Hayya gives no grants, takes no donations and moves no money. Partner businesses are fictional and labelled as demo. |
 | Rewards codes | **Demo codes**, not valid at any real business |
 | Check-in QR | **Simulated scan** |
@@ -114,7 +139,8 @@ Sign in at `/signin` (the home page opens it until you sign in): type one of the
 
 ## Privacy and safety choices
 
-- API keys are only read in `src/lib/ai/live.ts` (`server-only`); the browser calls `/api/ai`.
+- There are no API keys or paid services. The only server secret is the database connection string, read on the server only.
+- Funding requests the organiser drafts stay on their device and are never shared.
 - Sensitive wildlife (oryx, gazelle, nests…) is snapped to a roughly 5 km grid and shown as a blurred circle. The pre-check also flags phone numbers, links and spam.
 - Fictional businesses show an area, never a street address.
 - Live location is opt-in (the **Near me** button), kept in memory only, and never sent to a server or stored.
@@ -130,19 +156,23 @@ Sign in at `/signin` (the home page opens it until you sign in): type one of the
 - 15 Dec 2026 (shared data): two "devices" (the production build on one port and the dev server on another, so no shared browser storage) used the same database. Layla's RSVP and chat message reached Omar on the other device and his reply came back; a proposal sent by Omar appeared in Fatima's seller studio on the other device and her opening it showed *Viewed* on his; **Reset demo data** reset one device and reloaded the shared data without touching the other; with the network blocked the badge showed *This device only*, the message waited in the queue and was delivered when the connection returned. The server refused a chat message containing a phone number. 26 unit tests pass (5 new for sync and schedules). Test data was deleted from the database afterwards.
 - 15 Dec 2026 (event-first redesign): `tsc`, `lint` and `build` pass; `npm test` passes 21 tests (funding maths, permissions, chat nicknames, discovery filters, Co-Pilot rules, proposal drafts, personal-details filter). All 18 main routes return 200 on the production build and the two old organiser routes redirect. Journeys A–E were completed in Chrome at desktop width: RSVP → full → waiting list → cancellation promotes the next person; chat between two tabs as two personas, with a phone number refused, a message reported, the sender blocked and the report removed by the moderator; Co-Pilot → draft → wizard → submit → moderator approval; budget, request and pledge confirmation; proposal sent → viewed → interested → support offered → confirmed; announcement, attendance, feedback and outcome note. Mobile was checked at 390 px (home, Organise, chat) in Arabic. Every new screen's text was scanned for missing Arabic. No console errors on the pages visited.
 - 15 Dec 2026 (submission check): `tsc`, `npm run lint`, `npm test` (26/26) and `npm run build` pass. On the production build `/api/sync` answers and `/api/ai` rejects malformed input with 400; the live site returns 200.
-- The live-AI path was **not** exercised (no key in the test environment); `/api/ai` reported `live: false` and the demo fallbacks were used.
 
 ## Tests performed (17 Dec 2026, accounts, follows, messages)
 
 - `tsc`, `npm run lint`, `npm test` (35/35, 9 new for ids, accounts, follow and message rules, server record checks) and `npm run build` pass.
 - In Chrome: create account (empty form errors, then success; the id is a UUID); follow Nakhla Home Bakery (count 1); message refused with a phone number, then sent; second tab as Fatima saw it under Chats → Messages with the sender's name, got *New follower* and *Message from Sara* notifications and replied; the reply reached the first tab. The server stored the profile, follow, thread and messages, and refused a message with a phone number, a malformed follow and a profile named with an email. Hydration checked with no console errors on Home, Organise, Chats and Profile. 390 px: no horizontal overflow on Home, Organise, Chats, a conversation, Profile, a storefront and an organiser profile. Arabic checked on Chats, a conversation and Profile.
 
+## Tests performed (18 Dec 2026, funding, tour, final check)
+
+- `tsc`, `npm run lint`, `npm test` (43/43; new: funding list integrity, matching, eligibility, other-town ranking, drafting with only the organiser's figures, Co-Pilot theme weighing and Arabic ideas) and `npm run build` pass.
+- In Chrome: the football example from the brief (Liwa, AED 1,200 pitch hire) → understood as Sports, Liwa, young people → event permit listed first → Al Dhafra Youth Council ranked first for an individual, Ma'an marked as needing a licensed partner → message drafted and saved. From *Liwa Stargazing Night*: the event's budget (AED 3,700) and confirmed support (AED 1,350) were used, still needed AED 2,350. Tour: starts once after sign-in, moves between pages, Skip remembered after reload; checked at 390 px. Every official link in the funding list opens (ADNOC's site refuses automated checks but opens in a browser).
+
 ## Known limitations
 
 - Accounts are not real accounts: a personal account lives on one device (clearing the browser loses it, and it cannot be used on another device), and the four demo personas are shared by everyone who picks them. The shared data is a public demo world: anyone with the link can read it and post to it. The server limits record size and batch size, rate-limits writes and refuses abusive text and contact details in messages, but permissions (who may manage an event, read a proposal or read a direct message) are enforced in the app, not on the server: direct messages are stored in the shared database like everything else, so anyone reading the raw API could see them. Do not send anything private. Real accounts and server-side permissions are needed before real use.
 - Shared data refreshes by polling every 3 seconds while the page is visible (every 30 seconds after 10 idle minutes, paused in background tabs). Two people editing the same record at the same moment: the last write wins.
 - The passport, points, saved items, cart and drafts are per browser and shared across personas on one device.
-- Server-side model fallbacks (`fallbacks` param) are not enabled; on a refusal or error the app uses the local demo engine instead.
+- The funding list is checked by hand (last on 18 Dec 2026). Calls open and close; the app says to confirm on the official site before relying on any entry. Organisation details are shown in English as published.
 - Many photos are stand-ins (generic scenes from Wikimedia Commons), not the exact place or product named. See `/credits` for authors and licences.
 - OpenStreetMap's public tile server is suitable for a prototype only; production would need a tile provider.
 - Ghaf Tree uses the **real** date in Asia/Dubai (from the device clock), while the rest of the demo is pinned to `DEMO_NOW`. Story order is fixed, so after 26 days the cycle repeats.
