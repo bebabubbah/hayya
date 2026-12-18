@@ -6,6 +6,7 @@ import type { AppNotification, Role } from "@/lib/types";
 import { autoCheck, hasPersonalInfo } from "@/lib/moderation";
 import { newId } from "@/lib/ids";
 import type { PublicProfile } from "@/lib/account";
+import { checkAbout, NOTE_MAX, requestId, requestOf, type AboutProblem, type OrganiserRequest } from "@/lib/organisers";
 import {
   canFollow,
   canSend,
@@ -32,6 +33,8 @@ export interface SocialState {
   dmThreads: DmThread[];
   dms: DmMessage[];
   dmReports: DmReport[];
+  /** Requests to become an organiser, shared so any moderator can review them. */
+  organiserRequests: OrganiserRequest[];
   /** per person: `${userId}:${threadId}` → when they last read it (this device) */
   dmRead: Record<string, string>;
 }
@@ -51,6 +54,10 @@ export interface SocialActions {
   markThreadRead: (threadId: string) => void;
   /** Tell one person something. Demo personas get it by role; personal accounts by their id. */
   notifyPerson: (userId: string, n: Omit<AppNotification, "id" | "at" | "read" | "roles" | "userIds">) => void;
+  /** Ask a moderator to approve your own account as an organiser. */
+  applyToOrganise: (about: string) => "ok" | "denied" | AboutProblem;
+  /** A moderator approves or declines a request. */
+  reviewOrganiser: (id: string, status: "Approved" | "Declined", note?: string) => boolean;
 }
 
 interface Host extends SocialState {
@@ -62,7 +69,7 @@ type Get = () => Host;
 
 const nowISO = () => new Date().toISOString();
 
-export const socialInitial = (): SocialState => ({ profiles: [], follows: [], dmThreads: [], dms: [], dmReports: [], dmRead: {} });
+export const socialInitial = (): SocialState => ({ profiles: [], follows: [], dmThreads: [], dms: [], dmReports: [], organiserRequests: [], dmRead: {} });
 
 /** Display name of a follow or message target. */
 export function targetName(type: FollowTarget, targetId: string) {
@@ -89,6 +96,37 @@ export function socialActions(set: Set, get: Get): SocialActions {
   };
 
   const actions: SocialActions = {
+    applyToOrganise: (about) => {
+      const v = me();
+      // only a person's own account can ask (demo personas are fixed)
+      const p = get().profiles.find((x) => x.id === v.userId);
+      if (!p) return "denied";
+      const bad = checkAbout(about);
+      if (bad) return bad;
+      const prev = requestOf(get().organiserRequests, v.userId);
+      if (prev && prev.status !== "Declined") return "denied";
+      const r: OrganiserRequest = { id: requestId(v.userId), userId: v.userId, name: p.name, area: p.area, about: about.trim(), status: "Pending", at: nowISO() };
+      set((s) => ({ organiserRequests: [r, ...s.organiserRequests.filter((x) => x.id !== r.id)] }));
+      get().notify({ kind: "system", title: "New organiser request", body: `${p.name.split(" ")[0]} asked to organise events.`, titleAr: "طلب جديد لتنظيم الفعاليات", bodyAr: `${p.name.split(" ")[0]} يطلب تنظيم فعاليات.`, href: "/admin#organisers", roles: ["admin"] });
+      return "ok";
+    },
+
+    reviewOrganiser: (id, status, note) => {
+      if (get().role !== "admin") return false;
+      const r = get().organiserRequests.find((x) => x.id === id);
+      if (!r || r.status !== "Pending") return false;
+      const clean = note?.trim().slice(0, NOTE_MAX) || undefined;
+      const next: OrganiserRequest = { ...r, status, reviewedAt: nowISO(), ...(clean && status === "Declined" ? { note: clean } : {}) };
+      set((s) => ({ organiserRequests: s.organiserRequests.map((x) => (x.id === id ? next : x)) }));
+      actions.notifyPerson(
+        r.userId,
+        status === "Approved"
+          ? { kind: "system", title: "You can now organise events", body: "A moderator approved your request. Switch to the organiser view from your profile.", titleAr: "يمكنك الآن تنظيم الفعاليات", bodyAr: "وافق أحد المشرفين على طلبك. انتقل إلى واجهة المنظّم من ملفك الشخصي.", href: "/profile#settings" }
+          : { kind: "system", title: "Your organiser request was declined", body: clean ?? "A moderator declined it. You can ask again with more detail.", titleAr: "لم تتم الموافقة على طلب التنظيم", bodyAr: clean ?? "رفض أحد المشرفين الطلب. يمكنك الطلب مرة أخرى مع تفاصيل أكثر.", href: "/profile#settings" },
+      );
+      return true;
+    },
+
     upsertProfile: (p) => set((s) => ({ profiles: s.profiles.some((x) => x.id === p.id) ? s.profiles.map((x) => (x.id === p.id ? p : x)) : [p, ...s.profiles] })),
 
     notifyPerson: (userId, n) => {

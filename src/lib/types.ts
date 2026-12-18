@@ -16,6 +16,12 @@ export type Area =
   | "Delma"
   | "Jebel Dhanna";
 
+/** Where someone lives when it is not in Al Dhafra: visitors come from across the UAE. */
+export type Elsewhere = "Abu Dhabi city" | "Al Ain" | "Dubai" | "Sharjah" | "Ajman" | "Umm Al Quwain" | "Ras Al Khaimah" | "Fujairah";
+
+/** A person's home: an Al Dhafra town or another part of the UAE. Places and events are always in Al Dhafra. */
+export type HomeArea = Area | Elsewhere;
+
 /** Where a record comes from. Real public landmarks vs fictional prototype data. */
 export type Provenance = "landmark" | "demo";
 
@@ -26,7 +32,7 @@ export interface User {
   name: string;
   handle: string;
   role: Role;
-  area: Area;
+  area: HomeArea;
   age?: number;
   bio: string;
   /** Two-letter initials are rendered on a coloured disc — no real faces. */

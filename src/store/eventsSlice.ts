@@ -22,7 +22,7 @@ import type {
   SupportRequest,
 } from "@/lib/types";
 import type { DraftMeta } from "@/lib/organise";
-import { canJoinChat, canManageEvent, canViewProposal, isProposalOwner, isProposalRecipient, type Viewer } from "@/lib/events/access";
+import { canJoinChat, canManageEvent, canSubmitEvent, canViewProposal, isProposalOwner, isProposalRecipient, type Viewer } from "@/lib/events/access";
 import { requestStatus } from "@/lib/events/funding";
 import { autoCheck, hasPersonalInfo } from "@/lib/moderation";
 import { clockTime } from "@/lib/events/discover";
@@ -106,7 +106,7 @@ const nowISO = () => new Date().toISOString();
 const id = newId;
 
 export function viewerFor(role: Role, accountId: string | null = getActiveAccountId()): Viewer {
-  const own = role === "member" ? accountId : null;
+  const own = role === "member" || role === "organiser" ? accountId : null;
   const userId = own ?? demoAccounts[role].userId;
   return { userId, role, businessId: userById(userId)?.businessId };
 }
@@ -181,6 +181,7 @@ export function eventsActions(set: Set, get: Get): EventsActions {
       const f = d.form;
       const existing = d.eventId ? ev(d.eventId) : undefined;
       if (existing && !canManageEvent(v, existing)) return null;
+      if (!existing && !canSubmitEvent(v)) return null;
       const online = f.format === "Online";
       const status: HayyaEvent["status"] =
         existing && existing.status !== "Draft" && existing.status !== "Rejected" ? existing.status : v.role === "admin" ? "Published" : "Pending review";

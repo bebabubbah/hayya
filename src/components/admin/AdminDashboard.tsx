@@ -17,9 +17,11 @@ import { toast } from "@/components/ui/Toast";
 import { RoleHint } from "@/components/organise/RoleGate";
 import { MemoryModeration } from "@/components/ghaf/MemoryModeration";
 import { SharingModeration } from "@/components/sharing/SharingModeration";
+import { OrganiserRequests } from "./OrganiserRequests";
 import { tx } from "@/lib/i18n";
 
 const sections = [
+  ["organisers", "Organiser requests"],
   ["sightings", "Sightings"],
   ["events", "Events"],
   ["listings", "Business listings"],
@@ -76,6 +78,8 @@ export function AdminDashboard() {
           </a>
         ))}
       </nav>
+
+      <OrganiserRequests />
 
       {/* Sightings */}
       <section id="sightings" className="mt-6 scroll-mt-32">

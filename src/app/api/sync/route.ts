@@ -4,6 +4,7 @@ import { dedupe, invalid, LIMITS, type Change } from "@/lib/sync/records";
 import { autoCheck, hasPersonalInfo } from "@/lib/moderation";
 import { isValidProfile } from "@/lib/account";
 import { isValidDm, isValidFollow, isValidThread } from "@/lib/social";
+import { isValidRequest } from "@/lib/organisers";
 
 // Shared demo world. GET ?head=1 → { head }; GET ?since=N → { rows, head, more }; POST { changes } → { head }.
 // There are no real accounts in the prototype, so anyone with the link can write; the server limits size and
@@ -41,16 +42,16 @@ function limited(ip: string) {
 }
 
 const BAD_TEXT = new Set(["language", "harassment", "hate"]);
-const MESSAGE_COLLS = new Set(["chat", "announcements", "feedback", "dms", "profiles"]);
+const MESSAGE_COLLS = new Set(["chat", "announcements", "feedback", "dms", "profiles", "organiserRequests"]);
 
 /** Shape checks for the people collections: a record that is not well formed is refused. */
-const SHAPE: Partial<Record<string, (d: unknown) => boolean>> = { profiles: isValidProfile, follows: isValidFollow, dmThreads: isValidThread, dms: isValidDm };
+const SHAPE: Partial<Record<string, (d: unknown) => boolean>> = { profiles: isValidProfile, follows: isValidFollow, dmThreads: isValidThread, dms: isValidDm, organiserRequests: isValidRequest };
 
 /** Text people wrote in this record, for the automatic checks. */
 function textOf(c: Change): string {
   const d = c.data as Record<string, unknown>;
   const pick = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
-  return [pick("text"), pick("title"), pick("summary"), pick("description"), pick("message"), pick("name"), pick("reason")].join("\n");
+  return [pick("text"), pick("title"), pick("summary"), pick("description"), pick("message"), pick("name"), pick("reason"), pick("about"), pick("note")].join("\n");
 }
 
 function refuse(c: Change): string | null {

@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
 import { Mark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Select } from "@/components/ui/Field";
+import { Field, Input, Select, Textarea, Toggle } from "@/components/ui/Field";
 import { Avatar } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { LangSwitch } from "./LangSwitch";
@@ -15,8 +15,10 @@ import { useHayya } from "@/store/useHayya";
 import { demoAccounts, userById } from "@/data/users";
 import { markIntroSeen } from "@/lib/intro";
 import { checkSignIn, DEMO_LOGINS, markSignedIn, ROLE_LANDING, safeNext } from "@/lib/session";
-import { loadAccount, makeAccount, passwordMatches, saveAccount, TOWNS, validateNewAccount, type AccountError, type PersonalAccount } from "@/lib/account";
+import { ELSEWHERE, loadAccount, makeAccount, passwordMatches, saveAccount, TOWNS, validateNewAccount, type AccountError, type PersonalAccount } from "@/lib/account";
 import type { Role } from "@/lib/types";
+import { ABOUT_MAX, checkAbout, type AboutProblem } from "@/lib/organisers";
+import { ABOUT_ERRORS } from "@/components/profile/OrganiserCard";
 import { cx } from "@/lib/format";
 import { tx, useT } from "@/lib/i18n";
 
@@ -32,7 +34,7 @@ const CREATE_ERRORS: Record<AccountError, string> = {
   nameDetails: "Leave phone numbers, emails and links out of your name.",
   email: "Enter an email address, like name@example.com.",
   password: "Use at least 6 characters.",
-  area: "Choose your town.",
+  area: "Choose where you live.",
 };
 
 /** A sample password, only so the field is not empty when a demo account fills the form. */
@@ -89,6 +91,7 @@ export function SignInView() {
   const params = useSearchParams();
   const setRole = useHayya((s) => s.setRole);
   const signInAccount = useHayya((s) => s.signInAccount);
+  const applyToOrganise = useHayya((s) => s.applyToOrganise);
   const { t, isAr } = useT();
   const [mode, setMode] = useState<"signin" | "create">("signin");
   const [own, setOwn] = useState<PersonalAccount | null>(null);
@@ -99,6 +102,9 @@ export function SignInView() {
   // create-account form
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
+  const [wantsToOrganise, setWantsToOrganise] = useState(false);
+  const [about, setAbout] = useState("");
+  const [aboutError, setAboutError] = useState<AboutProblem | null>(null);
   const [createErrors, setCreateErrors] = useState<AccountError[]>([]);
 
   // the device's own account is read after mount (localStorage is not available on the server)
@@ -119,12 +125,16 @@ export function SignInView() {
     router.replace(next ?? ROLE_LANDING[role]);
   };
 
-  const enterOwn = (a: PersonalAccount, created = false) => {
+  const enterOwn = (a: PersonalAccount, created = false, organiserAbout?: string) => {
     signInAccount(a);
     markSignedIn();
     markIntroSeen();
-    toast(created ? tx("Account created") : tx("Signed in as {v0}", { v0: a.name }), a.name);
-    router.replace(next ?? "/");
+    // the request goes to the moderators once the account (and its public profile) exists
+    const asked = organiserAbout ? applyToOrganise(organiserAbout) === "ok" : false;
+    if (asked) toast(tx("Account created"), tx("Your organiser request is with the moderators."));
+    else toast(created ? tx("Account created") : tx("Signed in as {v0}", { v0: a.name }), a.name);
+    const role = useHayya.getState().role;
+    router.replace(next ?? (asked ? "/organise" : ROLE_LANDING[role]));
   };
 
   const submit = async (e: FormEvent) => {
@@ -160,11 +170,13 @@ export function SignInView() {
     const input = { name, email, password, area };
     const errs = validateNewAccount(input);
     setCreateErrors(errs);
-    if (errs.length) return;
+    const aboutBad = wantsToOrganise ? checkAbout(about) : null;
+    setAboutError(aboutBad);
+    if (errs.length || aboutBad) return;
     setPending("own");
     const a = await makeAccount(input);
     saveAccount(a);
-    enterOwn(a, true);
+    enterOwn(a, true, wantsToOrganise ? about : undefined);
   };
 
   const switchMode = (m: "signin" | "create") => {
@@ -189,20 +201,47 @@ export function SignInView() {
           <Input label="Name" autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} error={nameError} hint="Shown on your profile and in messages you send." maxLength={40} />
           <Input label="Email" type="email" inputMode="email" autoComplete="username" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={ce("email")} hint="Only used to sign in on this device." dir="ltr" />
           <PasswordInput id="create-password" value={password} onChange={setPassword} error={ce("password")} autoComplete="new-password" />
-          <Select label="Town" value={area} onChange={(e) => setArea(e.target.value)} error={ce("area")}>
+          <Select label="Where do you live?" value={area} onChange={(e) => setArea(e.target.value)} error={ce("area")} hint="Events are in Al Dhafra. Visitors from anywhere in the UAE are welcome.">
             <option value="">{tx("Choose…")}</option>
-            {TOWNS.map((tn) => (
-              <option key={tn} value={tn}>
-                {tx(tn)}
-              </option>
-            ))}
+            <optgroup label={tx("Al Dhafra")}>
+              {TOWNS.map((tn) => (
+                <option key={tn} value={tn}>
+                  {tx(tn)}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={tx("Elsewhere in the UAE")}>
+              {ELSEWHERE.map((tn) => (
+                <option key={tn} value={tn}>
+                  {tx(tn)}
+                </option>
+              ))}
+            </optgroup>
           </Select>
+          <div>
+            <Toggle checked={wantsToOrganise} onChange={setWantsToOrganise} label={tx("I also want to organise events")} description={tx("A moderator approves organisers before they can submit events. You can still join and plan straight away.")} />
+            {wantsToOrganise && (
+              <Textarea
+                className="mt-3"
+                label="What would you like to organise?"
+                rows={3}
+                value={about}
+                onChange={(e) => {
+                  setAbout(e.target.value);
+                  if (aboutError) setAboutError(null);
+                }}
+                error={aboutError ? ABOUT_ERRORS[aboutError] : undefined}
+                hint={`${about.trim().length}/${ABOUT_MAX}`}
+                placeholder={tx("e.g. Monthly football for teens in Liwa, and a stargazing night in winter.")}
+              />
+            )}
+          </div>
           <Button type="submit" size="lg" className="mt-1 w-full" disabled={!!pending} icon={pending ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined}>
             {tx("Create account")}
           </Button>
         </form>
         <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-          <span className="italic">{tx("Demo")}</span> · {tx("Your account is kept on this device. Only your name and town are shared, so others can see who follows them or writes to them.")}
+          <span className="italic">{tx("Demo")}</span> · {tx("Your account is kept on this device. Only your name and where you live are shared, so others can see who follows them or writes to them.")}
         </p>
       </>
     );

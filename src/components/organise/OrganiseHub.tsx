@@ -19,6 +19,7 @@ import type { HayyaEvent } from "@/lib/types";
 import { useViewer } from "@/components/events/hooks";
 import { useAttention } from "./EventWorkspace";
 import { NewEventLink } from "./CreateEvent";
+import { OrganiserCard } from "@/components/profile/OrganiserCard";
 
 /** Events the signed-in persona organises, newest date first. */
 export function useMyEvents() {
@@ -37,6 +38,7 @@ export function OrganiseHub() {
   return (
     <div className={pageClass}>
       <IdeaHero />
+      {v.role === "member" && <OrganiserCard compact className="mb-8" />}
 
       {/* Create */}
       <section className="mb-10">

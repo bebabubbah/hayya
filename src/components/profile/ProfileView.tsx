@@ -21,6 +21,7 @@ import { ProfileCompanion } from "@/components/ghaf/ProfileCompanion";
 import { tx } from "@/lib/i18n";
 import { useMe } from "@/components/shell/useMe";
 import { FollowingSection } from "@/components/social/FollowingSection";
+import { OrganiserCard } from "./OrganiserCard";
 
 const workspace: Record<string, { href: string; label: string }> = {
   member: { href: "/play", label: "Open passport" },
@@ -151,6 +152,7 @@ export function ProfileView() {
 
       <section id="settings" className="mt-10 scroll-mt-24">
         <SectionHeader title={tx("Settings")} />
+        <OrganiserCard className="mb-4 max-w-2xl" />
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" icon={<Compass className="h-4 w-4" />} onClick={startTour}>
             {tx("Take the tour")}

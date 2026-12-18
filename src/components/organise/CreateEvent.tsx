@@ -24,6 +24,8 @@ import { DemoTag } from "@/components/ui/trust";
 import { iconSvg } from "@/components/map/mapItems";
 import { CalendarDays } from "lucide-react";
 import type { Area, BudgetCategory, CollabNeed, DraftBudgetLine, DraftRequest, EventDraft, EventDraftForm, EventFormat, SupportKind } from "@/lib/types";
+import { OrganiserCard } from "@/components/profile/OrganiserCard";
+import { canSubmitEvent } from "@/lib/events/access";
 
 const LeafletMap = dynamic(() => import("@/components/map/LeafletMap"), { ssr: false, loading: () => <div className="h-full w-full skeleton" /> });
 
@@ -159,6 +161,8 @@ export function CreateEvent() {
   const f = draft.form;
   const step = draft.step;
   const editing = !!draft.eventId;
+  // members plan and save drafts; submitting a new event needs a moderator-approved organiser
+  const blocked = !editing && !canSubmitEvent({ userId: me, role });
   const set = (patch: Partial<EventDraftForm>) => {
     setDraft((d) => (d ? { ...d, form: { ...d.form, ...patch } } : d));
     // an error goes away as soon as the person edits that field
@@ -208,6 +212,8 @@ export function CreateEvent() {
       </div>
       <h1 className="type-page">{editing ? tx("Edit event") : tx("Create an event")}</h1>
       {f.template && !editing && <p className="mt-1 text-sm text-ink-2">{tx("Template: {v0}", { v0: tx(templates.find((t) => t.id === f.template)?.title ?? "") })}</p>}
+
+      {blocked && <OrganiserCard compact className="mt-4" />}
 
       {/* Progress */}
       <ol className="no-scrollbar -mx-4 mt-5 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label={tx("Steps")}>
@@ -273,7 +279,7 @@ export function CreateEvent() {
               {tx("Next")}
             </Button>
           ) : (
-            <Button variant="dark" onClick={submit} icon={<Send className="h-4 w-4" />}>
+            <Button variant="dark" onClick={submit} disabled={blocked} title={blocked ? tx("Only approved organisers can submit events") : undefined} icon={<Send className="h-4 w-4" />}>
               {editing ? tx("Save changes") : role === "admin" ? tx("Publish") : tx("Submit for review")}
             </Button>
           )}

@@ -2,17 +2,28 @@
 // a permanent id (a UUID, made once and never changed), a display name, a town and a sign-in email and password.
 // Only the public part (id, display name, town, colour, joined date) is shared, through /api/sync, so other people
 // can see who they follow and who wrote to them. The email and the password hash never leave the device.
-import type { Area } from "./types.ts";
+import type { Area, Elsewhere, HomeArea } from "./types.ts";
 import { newUserId } from "./ids.ts";
 import { hasPersonalInfo } from "./moderation.ts";
 
 export const TOWNS: Area[] = ["Liwa", "Madinat Zayed", "Mirfa", "Ruwais", "Ghayathi", "Sila", "Delma", "Sir Bani Yas", "Jebel Dhanna"];
 
+/** The rest of the UAE, for people who visit Al Dhafra rather than live there. */
+export const ELSEWHERE: Elsewhere[] = ["Abu Dhabi city", "Al Ain", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"];
+
+/** Every home a person can pick when they sign up. */
+export const HOME_AREAS: HomeArea[] = [...TOWNS, ...ELSEWHERE];
+
+export const isHomeArea = (a: unknown): a is HomeArea => typeof a === "string" && HOME_AREAS.includes(a as HomeArea);
+
+/** Lives in Al Dhafra (a resident) rather than elsewhere in the UAE (a visitor). */
+export const livesInDhafra = (a: HomeArea | undefined) => !!a && TOWNS.includes(a as Area);
+
 /** What other people see about an account. Shared. */
 export interface PublicProfile {
   id: string;
   name: string;
-  area: Area;
+  area: HomeArea;
   color: string;
   joined: string;
 }
@@ -42,7 +53,7 @@ export function validateNewAccount(i: NewAccountInput): AccountError[] {
   else if (hasPersonalInfo(name) || /@|https?:|www\./i.test(name)) out.push("nameDetails");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.email.trim())) out.push("email");
   if (i.password.length < 6) out.push("password");
-  if (!TOWNS.includes(i.area as Area)) out.push("area");
+  if (!isHomeArea(i.area)) out.push("area");
   return out;
 }
 
@@ -60,7 +71,7 @@ export function isValidProfile(p: unknown): p is PublicProfile {
     r.name.trim().length >= 2 &&
     r.name.length <= 40 &&
     !hasPersonalInfo(r.name) &&
-    TOWNS.includes(r.area as Area) &&
+    isHomeArea(r.area) &&
     typeof r.color === "string" &&
     /^#[0-9a-f]{6}$/i.test(r.color) &&
     typeof r.joined === "string" &&
@@ -83,7 +94,7 @@ export async function makeAccount(i: NewAccountInput, today = new Date()): Promi
   return {
     id,
     name: i.name.trim().replace(/\s+/g, " "),
-    area: i.area as Area,
+    area: i.area as HomeArea,
     color: COLORS[h % COLORS.length],
     joined: today.toISOString().slice(0, 10),
     email: i.email.trim().toLowerCase(),

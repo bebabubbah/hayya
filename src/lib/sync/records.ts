@@ -21,6 +21,7 @@ export const SYNCED = {
   dmThreads: "list",
   dms: "list",
   dmReports: "list",
+  organiserRequests: "list",
 } as const;
 
 export type Coll = keyof typeof SYNCED;

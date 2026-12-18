@@ -11,6 +11,9 @@ export interface Viewer {
 }
 
 /** Organisers manage their own events; moderators (admin) may manage any event. */
+/** Putting a new event on Hayya needs an organiser (approved by a moderator), a business or a moderator. Members can still plan and save drafts. */
+export const canSubmitEvent = (v: Viewer) => v.role !== "member";
+
 export const canManageEvent = (v: Viewer, e: Pick<HayyaEvent, "organiserId">) => v.role === "admin" || e.organiserId === v.userId;
 
 /** Attendee lists are private: only the event's organiser and moderators see them. */

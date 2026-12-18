@@ -46,6 +46,7 @@ import { translate, type Key } from "@/lib/i18n";
 import { DEMO_NOW } from "@/lib/format";
 import { newId } from "@/lib/ids";
 import { getActiveAccountId, setActiveAccountId } from "@/lib/identity";
+import { isApprovedOrganiser } from "@/lib/organisers";
 import { notifyFollowers, socialActions, socialInitial, type SocialActions, type SocialState } from "./socialSlice";
 import { publicPart, rememberAccountActive, type PublicProfile } from "@/lib/account";
 import { followersOf, isMyNotification } from "@/lib/social";
@@ -119,6 +120,8 @@ export type NewContribution = Omit<Contribution, "id" | "status" | "flags" | "su
 interface Actions extends EventsActions, SocialActions {
   /** Sign in with the device's own account (a resident), or with a demo persona. */
   signInAccount: (p: PublicProfile) => void;
+  /** Your own account as a member or, once a moderator approved it, as an organiser. */
+  setAccountView: (view: "member" | "organiser") => boolean;
   setRole: (role: Role) => void;
   setArea: (area: Area | "All") => void;
   toggleSave: (kind: SaveKind, id: string) => boolean;
@@ -301,13 +304,23 @@ export const useHayya = create<State & Actions>()(
           set({ role, accountId: null });
         },
         signInAccount: (p) => {
-          rememberRole("member");
+          // an approved organiser comes back to the view they last used
+          const role: Role = storedRole() === "organiser" && isApprovedOrganiser(get().organiserRequests, p.id) ? "organiser" : "member";
+          rememberRole(role);
           rememberAccountActive(true);
           setActiveAccountId(p.id);
-          set({ role: "member", accountId: p.id });
+          set({ role, accountId: p.id });
           const pub = publicPart(p);
           const cur = get().profiles.find((x) => x.id === p.id);
           if (!cur || JSON.stringify(cur) !== JSON.stringify(pub)) get().upsertProfile(pub);
+        },
+        setAccountView: (view) => {
+          const id = get().accountId;
+          if (!id) return false;
+          if (view === "organiser" && !isApprovedOrganiser(get().organiserRequests, id)) return false;
+          rememberRole(view);
+          set({ role: view });
+          return true;
         },
         setArea: (area) => set({ area }),
 
@@ -517,7 +530,7 @@ export const useHayya = create<State & Actions>()(
           const ev = get().events.find((e) => e.id === eventId);
           if (!ev || !canManageEvent(viewerFor(get().role), ev)) return;
           set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, status: "Pending review" } : e)) }));
-          if (ev) get().notify({ kind: "system", title: "Event submitted for review", body: `${ev.title} by ${ev.organiserId === demoAccounts.organiser.userId ? "Omar Saif" : "an organiser"}.`, href: "/admin#events", roles: ["admin"] });
+          if (ev) get().notify({ kind: "system", title: "Event submitted for review", body: `${ev.title} by ${userById(ev.organiserId)?.name ?? "an organiser"}.`, href: "/admin#events", roles: ["admin"] });
         },
 
         upsertCollab: (c) => set((s) => ({ collaborations: s.collaborations.some((x) => x.id === c.id) ? s.collaborations.map((x) => (x.id === c.id ? c : x)) : [c, ...s.collaborations] })),
@@ -771,5 +784,6 @@ export function publicContributions(s: Pick<State, "contributions" | "memories">
 /** Current persona for the active role. */
 export function currentUserId(role: Role, accountId: string | null = getActiveAccountId()) {
   // Components pass the store's accountId so hydration sees the same value the server rendered.
-  return (role === "member" ? accountId : null) ?? demoAccounts[role].userId;
+  // your own account acts as a member or (once approved) an organiser; demo personas never have an accountId
+  return (role === "member" || role === "organiser" ? accountId : null) ?? demoAccounts[role].userId;
 }

@@ -53,9 +53,9 @@ test("the server's record checks", () => {
   assert.ok(!isValidDm({ id: "m", threadId: "dm-a", senderId: "u-layla", text: "  ", at: "t" }));
 });
 
-test("new accounts need a name without contact details, an email, a 6+ character password and a town", () => {
+test("new accounts need a name without contact details, an email, a 6+ character password and a home in the UAE", () => {
   assert.deepEqual(validateNewAccount({ name: "Sara", email: "sara@example.com", password: "secret1", area: "Liwa" }), []);
-  assert.deepEqual(validateNewAccount({ name: "S", email: "nope", password: "123", area: "Dubai" }), ["name", "email", "password", "area"]);
+  assert.deepEqual(validateNewAccount({ name: "S", email: "nope", password: "123", area: "Paris" }), ["name", "email", "password", "area"]);
   assert.deepEqual(validateNewAccount({ name: "Call 050 123 4567", email: "a@b.co", password: "secret1", area: "Liwa" }), ["nameDetails"]);
   const id = newUserId();
   assert.ok(isValidProfile({ id, name: "Sara", area: "Liwa", color: "#c2643f", joined: "2026-12-17" }));
