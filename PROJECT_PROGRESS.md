@@ -171,3 +171,7 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - **Event Co-Pilot fixed.** It took the first theme with any matching word, so "yoga on the beach" became a beach clean-up and "food trucks" a cooking class. It now scores every theme, has arts, wellness and talk themes, reads Arabic ideas and town names (including Sir Bani Yas and Jebel Dhanna), and says when an idea is too short instead of greying out the button. Two new tests.
 - **Fonts:** the owner found Dafora and Anallop wobbly. Text is now **Quicksand** and headings **Comfortaa** (dafont.com, both SIL Open Font Licence, with full numbers and real 300/400/700 weights). Page and section titles are bold. Wordmark unchanged. Dafora and Anallop removed.
 - **Organise page:** a photo banner with an idea box. Typing an idea opens the Co-Pilot with the plan already made (`/organise/copilot?idea=…`). Templates are photo tiles with their one-line description; organising tools are coloured tiles. My events, Drafts, Collaborations and the youth path are unchanged.
+
+## Original fonts back (18 Dec 2026)
+
+- At the owner's request the app uses its original fonts again: **Manrope** for text and **Fraunces** for headings and the wordmark (Amiri and IBM Plex Sans Arabic in Arabic). The dafont files are removed. Headings keep the shared `type-page` and `type-section` sizes.

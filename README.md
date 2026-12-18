@@ -57,7 +57,7 @@ Without them, everything still works: data stays in the browser and AI features 
 ## Stack
 
 - **Next.js 16** (App Router, Cache Components, Turbopack), **React 19**, **TypeScript**
-- **Tailwind CSS v4** with a custom theme (ivory, sand, terracotta, olive, sage, saffron). Fonts: Quicksand (text) and Comfortaa (headings), IBM Plex Sans Arabic for Arabic; the hayya wordmark keeps Fraunces (Amiri in Arabic).
+- **Tailwind CSS v4** with a custom theme (ivory, sand, terracotta, olive, sage, saffron). Fonts: Manrope (text) and Fraunces (headings and the hayya wordmark), IBM Plex Sans Arabic and Amiri for Arabic.
 - **Leaflet** with **OpenStreetMap** tiles (no API key)
 - **zustand** (persisted to localStorage) for app state, synced to **Postgres** (Neon, `@neondatabase/serverless`) through `/api/sync`
 - **three.js** for the 3D scenes and companions
@@ -156,6 +156,6 @@ Sign in at `/signin` (the home page opens it until you sign in): type one of the
 
 ## Credits
 
-Fonts: **Quicksand** by Andrew Paglinawan and **Comfortaa** by Johan Aakerlund, from dafont.com (`src/app/fonts`). Both are under the SIL Open Font Licence, free for any use including websites; the licence files sit next to the fonts. Fraunces, Amiri and IBM Plex Sans Arabic: Google Fonts (OFL).
+Fonts: Manrope, Fraunces, Amiri and IBM Plex Sans Arabic, from Google Fonts (SIL Open Font Licence).
 
 Photos: Wikimedia Commons contributors (CC BY / CC BY-SA / CC0; full list at `/credits`). Map data © OpenStreetMap contributors.

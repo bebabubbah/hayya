@@ -4,9 +4,9 @@
    Warm ivory canvas, sand neutrals, terracotta primary, olive & sage
    secondaries, saffron for rewards, a deep night tone for evening content. */
 @theme {
-  /* Body text, buttons and labels: Quicksand. Headings: Comfortaa. */
-  --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-comfortaa), var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  /* The original fonts: Manrope for text, Fraunces for headings. */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
   --color-ivory: #fbf7f0;
   --color-paper: #f6efe4;
@@ -122,9 +122,8 @@
 
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.005em;
-  /* Comfortaa has 300, 400 and 700: don't let the browser fake the weights in between */
-  font-synthesis-weight: none;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
 }
 
 /* The hayya wordmark only: the brand keeps its original typefaces. */
@@ -137,11 +136,11 @@
 /* The two heading sizes every page uses: a page title and a section title. */
 @utility type-page {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-synthesis-weight: none;
+  font-weight: 600;
+  font-optical-sizing: auto;
   font-size: 28px;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--color-ink);
   @media (width >= 40rem) {
     font-size: 34px;
@@ -149,11 +148,11 @@
 }
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-synthesis-weight: none;
+  font-weight: 600;
+  font-optical-sizing: auto;
   font-size: 21px;
   line-height: 1.2;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.015em;
   color: var(--color-ink);
   @media (width >= 40rem) {
     font-size: 24px;
@@ -228,7 +227,7 @@
 /* ───────── Arabic and right-to-left ───────── */
 /* Arabic text anywhere (also short Arabic lines inside the English interface) uses Arabic typefaces. */
 :lang(ar) {
-  font-family: var(--font-arabic), var(--font-quicksand), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
   letter-spacing: 0;
 }
 :lang(ar) .font-brand,
@@ -237,12 +236,14 @@
   letter-spacing: 0;
 }
 :lang(ar) .font-display,
+:lang(ar) .type-page,
+:lang(ar) .type-section,
 .font-display:lang(ar) {
-  font-family: var(--font-arabic), var(--font-quicksand), sans-serif;
+  font-family: var(--font-arabic-display), var(--font-arabic), serif;
   letter-spacing: 0;
 }
 html[lang="ar"] body {
-  font-family: var(--font-arabic), var(--font-quicksand), ui-sans-serif, sans-serif;
+  font-family: var(--font-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
   font-feature-settings: normal;
 }
 /* Latin letter-spacing and capitals have no meaning in Arabic script. */
