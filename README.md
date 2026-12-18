@@ -85,7 +85,7 @@ Without them, everything still works: data stays in the browser and AI features 
 - **zod** to validate requests to the server routes
 - **lucide-react** icons
 
-Main folders: `src/app` (routes), `src/components/*` (features), `src/data` (seed data), `src/store/useHayya.ts` (state and actions), `src/lib/ai` (`demo.ts` local engine, `live.ts` server-only model calls, `client.ts` browser helper).
+Main folders: `src/app` (routes), `src/components/*` (features), `src/data` (seed data), `src/store/useHayya.ts` (state and actions), `src/lib/ai` (`demo.ts` and `copilot.ts` local rules, `client.ts` browser helper), `src/data/funding.ts` (funding list) and `src/lib/funding.ts` (funding assistant).
 
 ## Demo journeys
 
