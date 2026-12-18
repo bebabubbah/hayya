@@ -200,7 +200,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
           <LangSwitch className="w-full justify-center" />
           <InstallApp className="mt-3" />
-          <Link href="/credits" className="mt-2 block text-center text-[11.5px] text-ink-3 hover:text-ink-2">
+          <Link href="/about" className="mt-2 block text-center text-[11.5px] font-semibold text-ink-2 hover:text-ink">
+            {tx("How Hayya could run")}
+          </Link>
+          <Link href="/credits" className="block text-center text-[11.5px] text-ink-3 hover:text-ink-2">
             {t("shell.credits")}
           </Link>
         </div>

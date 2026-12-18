@@ -60,6 +60,9 @@ export function MobileMenu({ open, onClose, onSwitchRole, onSignOut }: { open: b
         </button>
         <LangSwitch className="h-11 justify-center" />
         <InstallApp />
+        <Link href="/about" onClick={onClose} className="py-1 text-center text-[13px] font-semibold text-ink-2">
+          {tx("How Hayya could run")}
+        </Link>
       </div>
     </Modal>
   );

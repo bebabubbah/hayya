@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Lightbulb, Plus, Sparkles, X } from "lucide-react";
+import { ArrowRight, HandCoins, Lightbulb, Plus, Sparkles, X } from "lucide-react";
 import { currentUserId, uid, useHayya } from "@/store/useHayya";
 import { userById } from "@/data/users";
 import { ideaToPlan, type IdeaPlan } from "@/lib/ai/copilot";
 import { categoryImage } from "@/lib/events/categories";
 import { cx } from "@/lib/format";
 import { tx } from "@/lib/i18n";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
 import { Badge, Card, pageClass } from "@/components/ui/primitives";
 import { DemoTag } from "@/components/ui/trust";
@@ -179,7 +179,9 @@ export function CopilotView() {
           </div>
 
           <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white/95 p-3 shadow-lift backdrop-blur lg:bottom-4">
-            <span />
+            <LinkButton href={`/organise/funding?idea=${encodeURIComponent(idea.slice(0, 400))}`} variant="secondary" icon={<HandCoins className="h-4 w-4" />}>
+              {tx("Find funding for this idea")}
+            </LinkButton>
             <Button variant="dark" onClick={toDraft} iconRight={<ArrowRight className="h-4 w-4" />}>
               {tx("Create a draft event")}
             </Button>
