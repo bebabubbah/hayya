@@ -4507,4 +4507,6 @@ export const arUi: Record<string, string> = {
  "Board game evenings": "أمسيات ألعاب الطاولة",
  "A quiet evening each month with board games for families and friends.": "أمسية هادئة كل شهر مع ألعاب الطاولة للعائلات والأصدقاء.",
  "Winter Night Souq": "سوق ليالي الشتاء",
+ "From Wikidata · may be incomplete.": "من Wikidata · قد تكون ناقصة.",
+ "Some landmarks and hotels from Wikidata (CC0).": "بعض المعالم والفنادق من Wikidata (CC0).",
 };

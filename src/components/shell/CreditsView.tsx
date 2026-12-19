@@ -14,6 +14,7 @@ export function CreditsView() {
       />
       <section className="max-w-3xl space-y-3 text-[14.5px] text-ink-2">
         <p>{tx("Map data and places © OpenStreetMap contributors (ODbL).")}</p>
+        <p>{tx("Some landmarks and hotels from Wikidata (CC0).")}</p>
         <p>{tx("Ghaf tree photo by Lowai Alkawarit. Other photos from Wikimedia Commons:")}</p>
       </section>
       <div className="mt-6 overflow-x-auto rounded-2xl border border-line bg-white pb-1">

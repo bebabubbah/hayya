@@ -231,3 +231,9 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - Fundraising opens on the event that has a budget. Empty "Today" and "This weekend" rows on Events are hidden. Business-only pages send the demo business to its studio.
 - Seed ideas, quests and the draft event title have Arabic.
 - Checked: tsc, lint, 82 tests, build. Every route for all four roles at 390 px: no errors, no sideways scroll. Walkthrough in Arabic at 390 px and English at 1440 px: no errors.
+
+## More real places in Al Dhafra (19 Dec 2026)
+- `scripts/refresh-al-dhafra-places.mjs` refreshes `public/data/al-dhafra-places.json` from OpenStreetMap (Overpass) and Wikidata. Both are free and open. It keeps every place already in the file and adds only named places that are not duplicates. Work camps, private homes and coded names are left out.
+- Added 72 real places, for 659 in total: attractions, protected areas, forts, a museum, theme parks, the cinema, a golf club, beaches, named dunes and peaks, hotels and shops.
+- OpenStreetMap has no new named restaurants or cafés for the region, and no named farms. Google Maps data can't be used: copying it breaks Google's terms, and its places service is paid.
+- Wikidata places link to Wikidata. Credits name both sources.

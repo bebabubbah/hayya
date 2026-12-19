@@ -4,7 +4,8 @@
 //
 // • Places: a one-time snapshot of OpenStreetMap data for Al Dhafra (cafés, restaurants, groceries, mosques,
 //   parks, beaches, fuel, health, stays, sights). Stored as /data/al-dhafra-places.json and loaded on demand.
-//   © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0).
+//   © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0). A few landmarks and
+//   hotels missing from OpenStreetMap come from Wikidata (CC0). Refresh: node scripts/refresh-al-dhafra-places.mjs
 // • Location: the browser's Geolocation API. The position stays in this tab's memory only. It is never
 //   saved, never sent to a server and never shown to anyone else. Without it, distances are measured from
 //   the demo point in Madinat Zayed.
@@ -96,7 +97,10 @@ export function useOsmPlaces(): OsmPlace[] | null {
 }
 
 export const osmCoords = (p: OsmPlace): LatLng => [p.lat, p.lon];
-export const osmLink = (p: OsmPlace) => `https://www.openstreetmap.org/${{ n: "node", w: "way", r: "relation" }[p.id[0] as "n" | "w" | "r"]}/${p.id.slice(1)}`;
+/** Ids starting with "q" come from Wikidata; the rest are OpenStreetMap nodes, ways and relations. */
+export const isWikidata = (p: OsmPlace) => p.id[0] === "q";
+export const osmLink = (p: OsmPlace) =>
+  isWikidata(p) ? `https://www.wikidata.org/wiki/Q${p.id.slice(1)}` : `https://www.openstreetmap.org/${{ n: "node", w: "way", r: "relation" }[p.id[0] as "n" | "w" | "r"]}/${p.id.slice(1)}`;
 export const directionsLink = (c: LatLng) => `https://www.openstreetmap.org/directions?route=;${c[0]},${c[1]}`;
 
 /** Display name in the chosen language, falling back to the kind label for unnamed places. */

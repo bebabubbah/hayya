@@ -21,7 +21,7 @@ import { toast } from "@/components/ui/Toast";
 import { directionsUrl, useMyRegistration } from "@/components/events/hooks";
 import { useT, type Key, tx } from "@/lib/i18n";
 import { BizLogo, PlaceArt } from "@/components/ui/Art";
-import { directionsLink, kindMeta, kindOrder, osmLink, osmName, osmSubtype, useHere, useLocation, useOsmPlaces, type OsmKind } from "@/lib/nearby";
+import { directionsLink, isWikidata, kindMeta, kindOrder, osmLink, osmName, osmSubtype, useHere, useLocation, useOsmPlaces, type OsmKind } from "@/lib/nearby";
 import { businessFilters, eventFilters, filterDefs, iconSvg, markerStyle, placeFilters, shopFilters, type FilterKey, type MapItem } from "./mapItems";
 import { usePlatform, useApprovedBusinesses, usePlatformSightings, toSighting, type PlatformSighting, type ServerSightingView } from "@/lib/platformData";
 import { api, useAccount } from "@/lib/platform";
@@ -490,10 +490,10 @@ function DetailPanel({ item, km, onClose }: { item: MapItem; km: number; onClose
               <Navigation className="h-4 w-4" /> {t("place.directions")}
             </a>
             <a href={osmLink(p)} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-sand-50">
-              {t("place.osm")} <ExternalLink className="h-4 w-4" />
+              {isWikidata(p) ? "Wikidata" : t("place.osm")} <ExternalLink className="h-4 w-4" />
             </a>
           </div>
-          <p className="mt-3 text-[11.5px] text-ink-3">{t("place.source")}</p>
+          <p className="mt-3 text-[11.5px] text-ink-3">{isWikidata(p) ? tx("From Wikidata · may be incomplete.") : t("place.source")}</p>
         </div>
       </div>
     );
