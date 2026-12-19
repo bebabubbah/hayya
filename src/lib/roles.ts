@@ -290,6 +290,9 @@ export const isCategory = (role: PlatformRole, id: string) => NOTIFICATION_CATEG
  */
 export function localCategory(role: PlatformRole, kind: string, href: string): string | null {
   if (role === "moderator") {
+    if (href.includes("businesses") || href.includes("listings")) return "business_applications";
+    if (href.includes("tab=ideas")) return "idea_submissions";
+    if (href.includes("tab=sightings")) return "sighting_submissions";
     if (href.includes("sharing")) return "sharing_submissions";
     if (href.includes("memories")) return "ghaf_submissions";
     if (href.includes("chat")) return "reported_chats";
@@ -300,6 +303,7 @@ export function localCategory(role: PlatformRole, kind: string, href: string): s
   }
   if (role === "organiser") return kind === "collab" ? "collab_requests" : kind === "idea" ? "ideas_new" : kind === "event" ? "registrations" : kind === "system" ? "moderator_decisions" : null;
   if (role === "business") return kind === "collab" ? "collab_requests" : kind === "market" ? "order_requests" : kind === "system" ? "listing_status" : null;
+  if (href.includes("new=1") && kind === "sighting") return "sightings_new";
   return kind === "event" ? (href.startsWith("/events/") ? "events_joined" : "events_new") : kind === "sighting" ? "my_submissions" : kind === "market" ? "orders" : kind === "stamp" || kind === "quest" ? "passport" : kind === "idea" ? "events_new" : null;
 }
 

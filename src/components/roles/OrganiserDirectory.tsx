@@ -17,6 +17,8 @@ import { colorFor } from "@/lib/account";
 import { cx, fmtDate } from "@/lib/format";
 import { tx } from "@/lib/i18n";
 import { ReportDialog } from "./ReportDialog";
+import { users } from "@/data/users";
+import { viewerFor } from "@/store/eventsSlice";
 
 interface PublicOrganiser {
   id: string;
@@ -27,6 +29,8 @@ interface PublicOrganiser {
   eventTypes: string[];
   since: string | null;
   followers?: number;
+  /** A demo persona: opens their demo profile, where you can follow and message them. */
+  demo?: boolean;
 }
 
 const where = (o: Pick<PublicOrganiser, "area" | "emirate">) => [o.area && tx(o.area), o.emirate && tx(o.emirate)].filter(Boolean).join(", ");
@@ -55,14 +59,36 @@ export function OrganiserDirectory() {
       live = false;
     };
   }, [tab, account]);
+  const role = useHayya((s) => s.role);
+  const follows = useHayya((s) => s.follows);
+  const me = viewerFor(role).userId;
+  // the demo world's organisers, for the demo personas
+  const demoOrganisers = useMemo<PublicOrganiser[]>(
+    () => (account ? [] : users.filter((u) => u.role === "organiser" && u.id !== me).map((u) => ({ id: u.id, name: u.name, emirate: "", area: u.area, intro: u.bio, eventTypes: u.skills ?? [], since: u.joined, followers: follows.filter((f) => f.targetType === "organiser" && f.targetId === u.id).length, demo: true }))),
+    [account, me, follows],
+  );
+  const all = useMemo(() => (list === null ? null : [...list, ...demoOrganisers]), [list, demoOrganisers]);
+  const demoFollowing = !account && role === "organiser";
   const shown = useMemo(() => {
     const t = term.trim().toLowerCase();
-    return (list ?? []).filter((o) => !t || `${o.name} ${o.area} ${o.emirate} ${o.eventTypes.join(" ")}`.toLowerCase().includes(t));
-  }, [list, term]);
+    const mine = new Set(follows.filter((f) => f.followerId === me && f.targetType === "organiser").map((f) => f.targetId));
+    return (all ?? []).filter((o) => (tab !== "following" || !demoFollowing || mine.has(o.id)) && (!t || `${o.name} ${o.area} ${o.emirate} ${o.eventTypes.join(" ")}`.toLowerCase().includes(t)));
+  }, [all, term, tab, demoFollowing, follows, me]);
   return (
     <div className={cx(pageClass, "pb-24")}>
       <h1 className="type-page">{tx("Organisers")}</h1>
       <p className="mb-5 mt-1.5 max-w-2xl text-[13.5px] text-ink-2">{tx("People approved to run events on Hayya. Organisers can follow each other and send messages.")}</p>
+      {demoFollowing && (
+        <Tabs
+          className="mb-4"
+          value={tab === "following" ? "following" : "all"}
+          onChange={setTab}
+          tabs={[
+            { id: "all", label: "All organisers" },
+            { id: "following", label: "Following" },
+          ]}
+        />
+      )}
       {account?.isOrganiser && (
         <Tabs
           className="mb-4"
@@ -78,29 +104,29 @@ export function OrganiserDirectory() {
           ]}
         />
       )}
-      {tab === "all" ? (
+      {tab === "all" || demoFollowing ? (
         <>
           <div className="relative mb-4 max-w-md">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
             <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={tx("Search by name, area or kind of event")} aria-label={tx("Search organisers")} className="h-10 w-full rounded-xl border border-line-strong bg-white pe-3 ps-9 text-[14px] outline-none focus:border-ink" />
           </div>
-          {list === null ? (
+          {all === null ? (
             <div className="skeleton h-40 rounded-2xl" />
           ) : shown.length === 0 ? (
-            <EmptyState icon={<UsersRound className="h-5 w-5" />} title={list.length ? tx("No organisers match") : tx("No approved organisers yet")} />
+            <EmptyState icon={<UsersRound className="h-5 w-5" />} title={tab === "following" ? tx("You don't follow any organisers yet") : all.length ? tx("No organisers match") : tx("No approved organisers yet")} />
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((o) => (
                 <li key={o.id}>
-                  <Link href={`/organisers/${o.id}`} className="flex h-full gap-3 rounded-2xl border border-line bg-white p-4 hover:border-line-strong">
-                    <Avatar name={o.name} color={colorFor(o.id)} size={44} />
+                  <Link href={o.demo ? `/profile/${o.id}` : `/organisers/${o.id}`} className="flex h-full gap-3 rounded-2xl border border-line bg-white p-4 hover:border-line-strong">
+                    <Avatar name={o.name} color={o.demo ? (users.find((u) => u.id === o.id)?.color ?? colorFor(o.id)) : colorFor(o.id)} size={44} />
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-ink">{o.name}</p>
+                      <p className="truncate font-semibold text-ink">{tx(o.name)}</p>
                       <p className="truncate text-[12.5px] text-ink-3">
                         {where(o)}
                         {o.followers ? ` · ${tx("{v0} followers", { v0: o.followers })}` : ""}
                       </p>
-                      <p className="user-text mt-1 line-clamp-2 text-[13px] text-ink-2">{o.intro}</p>
+                      <p className="user-text mt-1 line-clamp-2 text-[13px] text-ink-2">{o.demo ? tx(o.intro) : o.intro}</p>
                     </div>
                   </Link>
                 </li>

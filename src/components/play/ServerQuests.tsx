@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { api } from "@/lib/platform";
-import { QUEST_ACTIVITIES, type QuestLike } from "@/lib/roles";
+import { QUEST_ACTIVITIES, questActive, type QuestLike } from "@/lib/roles";
 import { useHayya } from "@/store/useHayya";
 import { Button } from "@/components/ui/Button";
 import { Glyph } from "@/components/ui/Icon";
@@ -16,14 +16,19 @@ const dubaiDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year
 
 /** Quests moderators publish for set dates. Only actions done between the start and end dates count. */
 export function ServerQuests() {
-  const [list, setList] = useState<QuestLike[] | null>(null);
+  const [serverList, setList] = useState<QuestLike[] | null>(null);
+  const demoQuests = useHayya((s) => s.demoQuests);
+  const [today, setToday] = useState("");
+  // quests the demo moderator published in the demo world show alongside the server's
+  const list = serverList === null ? null : [...serverList, ...demoQuests.filter((q) => questActive(q, today))];
   const activity = useHayya((s) => s.activity);
   const claims = useHayya((s) => s.questClaims);
   const claim = useHayya((s) => s.claimServerQuest);
   useEffect(() => {
     api<{ quests: QuestLike[] }>("/api/quests")
       .then((r) => setList(r.quests))
-      .catch(() => setList([]));
+      .catch(() => setList([]))
+      .finally(() => setToday(dubaiDay.format(new Date())));
   }, []);
   if (!list || list.length === 0) return null;
   return (

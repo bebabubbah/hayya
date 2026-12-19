@@ -679,6 +679,9 @@ export interface ListingApplication {
   documents: string;
   submittedAt: string;
   status: ModerationStatus;
+  /** The moderator's reason, shown to the business. */
+  note?: string;
+  reviewedAt?: string;
 }
 
 export interface ContentReport {

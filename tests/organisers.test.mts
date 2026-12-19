@@ -37,6 +37,15 @@ test("organiser requests are checked before they are shared", () => {
   assert.equal(checkAbout("Call me on 050 123 4567 to plan a football night"), "personal");
 });
 
+test("a full application (without contact details) can travel with the request, also from the demo resident", () => {
+  const details = { publicName: "Mariam S.", emirate: "Abu Dhabi", area: "Liwa", intro: "I run a reading circle for teenagers in Liwa every month.", experience: "", eventTypes: ["Culture & heritage"], why: "There are few weekend activities for teens nearby.", supporting: "" };
+  assert.equal(isValidRequest(req({ details })), true);
+  assert.equal(isValidRequest(req({ details: { ...details, contactEmail: "m@example.com" } as never })), false);
+  assert.equal(isValidRequest(req({ details: { ...details, intro: "x".repeat(601) } })), false);
+  assert.equal(isValidRequest(req({ userId: "u-layla", id: requestId("u-layla") })), true);
+  assert.equal(isValidRequest(req({ userId: "u-LAYLA!", id: requestId("u-LAYLA!") })), false);
+});
+
 test("only approved organisers (and businesses, moderators) can submit new events", () => {
   assert.equal(isApprovedOrganiser([req()], uid), false);
   assert.equal(isApprovedOrganiser([req({ status: "Approved" })], uid), true);

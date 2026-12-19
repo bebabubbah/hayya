@@ -1,5 +1,8 @@
 "use client";
 
+
+import { DemoHistory, DemoReports } from "./DemoModeration";
+import { useModMode } from "./kit";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/platform";
@@ -25,7 +28,7 @@ const TARGET = { idea: "Event idea", user: "Person" } as Record<string, string>;
 const linkFor = (r: Report) => (r.targetType === "idea" ? `/admin/community?tab=ideas&open=idea:${r.targetId}` : r.targetType === "user" ? `/organisers/${r.targetId}` : null);
 
 /** Reports about ideas and people. Chat reports are handled under Chats. */
-export function ReportQueue() {
+function ServerReportQueue() {
   const { isAdmin } = useAdmin();
   const { data, error, reload } = useApiData<{ reports: Report[] }>(isAdmin ? "/api/admin/reports" : null);
   const [tab, setTab] = useState<"open" | "closed">("open");
@@ -110,7 +113,7 @@ export function ReportQueue() {
 }
 
 /** Everything moderators did, newest first. */
-export function AuditHistory() {
+function ServerAuditHistory() {
   const { isAdmin } = useAdmin();
   const { data, error } = useApiData<{ entries: AuditEntry[] }>(isAdmin ? "/api/admin/audit" : null);
   const [kind, setKind] = useState<"all" | "decisions" | "chats">("all");
@@ -142,4 +145,14 @@ export function AuditHistory() {
       )}
     </ModPage>
   );
+}
+
+export function ReportQueue() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoReports /> : <ServerReportQueue />;
+}
+
+export function AuditHistory() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoHistory /> : <ServerAuditHistory />;
 }

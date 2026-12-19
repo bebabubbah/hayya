@@ -11,7 +11,10 @@ import { Tabs } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { fmtDate } from "@/lib/format";
 import { tx } from "@/lib/i18n";
-import { ModPage, StatusTag, useAdmin, useApiData } from "./kit";
+import { ModPage, StatusTag, useApiData, useModMode } from "./kit";
+import { useToday } from "./DemoModeration";
+import { useHayya } from "@/store/useHayya";
+import type { QuestSave } from "@/store/demoSlice";
 
 type Quest = QuestLike & { createdAt: string; updatedAt: string };
 
@@ -19,8 +22,16 @@ const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) 
 
 /** Weekly quests for Play: create, edit, publish, unpublish and archive. */
 export function QuestManager() {
-  const { isAdmin } = useAdmin();
-  const { data, error, reload } = useApiData<{ quests: Quest[]; today: string }>(isAdmin ? "/api/admin/quests" : null);
+  const mode = useModMode();
+  const demo = mode === "demo";
+  const server = useApiData<{ quests: Quest[]; today: string }>(mode === "server" ? "/api/admin/quests" : null);
+  const demoQuests = useHayya((s) => s.demoQuests);
+  const saveDemo = useHayya((s) => s.saveDemoQuest);
+  const setDemoStatus = useHayya((s) => s.setDemoQuestStatus);
+  const demoToday = useToday();
+  const data = demo ? (demoToday ? { quests: demoQuests, today: demoToday } : null) : server.data;
+  const error = demo ? "" : server.error;
+  const reload = server.reload;
   const [tab, setTab] = useState<"live" | "scheduled" | "draft" | "past">("live");
   const [editing, setEditing] = useState<Quest | "new" | null>(null);
   const today = data?.today ?? "";
@@ -32,6 +43,12 @@ export function QuestManager() {
     past: all.filter((q) => q.status === "archived" || (q.status === "published" && q.endsOn < today)),
   };
   const setStatus = async (q: Quest, status: Quest["status"]) => {
+    if (demo) {
+      const r = setDemoStatus(q.id, status);
+      if (!r.ok) return void toast(Object.values(r.errors)[0] ? tx(Object.values(r.errors)[0]) : tx("Couldn't update the quest"), undefined, "info");
+      toast(status === "published" ? tx("Published") : status === "archived" ? tx("Archived") : tx("Moved to drafts"));
+      return;
+    }
     try {
       await api(`/api/admin/quests/${q.id}`, { method: "PUT", body: { status } });
       toast(status === "published" ? tx("Published") : status === "archived" ? tx("Archived") : tx("Moved to drafts"));
@@ -118,6 +135,7 @@ export function QuestManager() {
         <QuestForm
           quest={editing === "new" ? null : editing}
           today={today}
+          saveLocal={demo ? (v, status, id) => saveDemo(v, status, id) : undefined}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
@@ -129,7 +147,7 @@ export function QuestManager() {
   );
 }
 
-function QuestForm({ quest, today, onClose, onSaved }: { quest: Quest | null; today: string; onClose: () => void; onSaved: () => void }) {
+function QuestForm({ quest, today, onClose, onSaved, saveLocal }: { quest: Quest | null; today: string; onClose: () => void; onSaved: () => void; saveLocal?: (v: QuestInput, status: Quest["status"], id?: string) => QuestSave }) {
   const [v, setV] = useState<QuestInput>(
     quest ?? { title: "", description: "", activity: "events", target: 3, points: 100, startsOn: today, endsOn: addDays(today, 6) },
   );
@@ -137,6 +155,16 @@ function QuestForm({ quest, today, onClose, onSaved }: { quest: Quest | null; to
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof QuestInput>(k: K, x: QuestInput[K]) => setV((o) => ({ ...o, [k]: x }));
   const save = async (publish: boolean) => {
+    if (saveLocal) {
+      const r = saveLocal(v, publish ? "published" : (quest?.status ?? "draft"), quest?.id);
+      if (!r.ok) {
+        setErrors(r.errors);
+        return;
+      }
+      toast(publish ? tx("Published") : tx("Saved"));
+      onSaved();
+      return;
+    }
     setBusy(true);
     setErrors({});
     try {

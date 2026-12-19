@@ -33,6 +33,7 @@ import { events as seedEvents } from "@/data/events";
 import { DEMO_NOW } from "@/lib/format";
 import { newId } from "@/lib/ids";
 import { getActiveAccountId } from "@/lib/identity";
+import { chatAccess, type DemoState } from "./demoSlice";
 
 export interface EventsState {
   drafts: EventDraft[];
@@ -90,7 +91,7 @@ export interface EventsActions {
   offerSupport: (id: string, offer: { type: Commitment["type"]; description: string; value: number }) => void;
 }
 
-interface Host extends EventsState {
+interface Host extends EventsState, Pick<DemoState, "chatClosed" | "chatRemoved" | "chatAdded"> {
   role: Role;
   plans: Record<string, import("@/lib/types").EventPlan>;
   events: HayyaEvent[];
@@ -262,7 +263,7 @@ export function eventsActions(set: Set, get: Get): EventsActions {
         },
       }));
       if (!existing && status === "Pending review")
-        get().notify({ kind: "system", title: "Event submitted for review", body: `${e.title} by ${userById(v.userId)?.name ?? "an organiser"}.`, href: "/admin#events", roles: ["admin"] });
+        get().notify({ kind: "system", title: "Event submitted for review", body: `${e.title} by ${userById(v.userId)?.name ?? "an organiser"}.`, href: "/admin/community?tab=events", roles: ["admin"] });
       return e.id;
     },
 
@@ -292,7 +293,9 @@ export function eventsActions(set: Set, get: Get): EventsActions {
       if (!t) return "empty";
       if (!e) return "denied";
       const registered = get().registrations.some((r) => r.eventId === eventId && r.userId === v.userId && r.status !== "Cancelled");
-      if (!canJoinChat(v, e, registered)) return "denied";
+      const mod = chatAccess(get(), eventId, v.userId);
+      if (mod === "closed" || mod === "removed") return "denied";
+      if (mod !== "added" && !canJoinChat(v, e, registered)) return "denied";
       // chats are pseudonymous: personal contact details are not posted
       if (hasPersonalInfo(t)) return "personal";
       // the shared server refuses abusive messages too; say so here instead of failing silently
@@ -306,7 +309,7 @@ export function eventsActions(set: Set, get: Get): EventsActions {
       if (!m) return;
       const r: ChatReport = { id: id("cr"), messageId, eventId: m.eventId, reporterId: me().userId, reason: reason.trim().slice(0, 300) || "No reason given", at: nowISO(), status: "Open" };
       set((s) => ({ chatReports: [r, ...s.chatReports] }));
-      get().notify({ kind: "system", title: "A chat message was reported", body: r.reason, href: "/admin#chat", roles: ["admin"] });
+      get().notify({ kind: "system", title: "A chat message was reported", body: r.reason, href: "/admin/chats", roles: ["admin"] });
     },
 
     toggleBlock: (eventId, userId) => {

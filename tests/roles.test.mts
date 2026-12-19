@@ -174,8 +174,15 @@ test("each role only has its own categories", () => {
 });
 
 test("demo notifications map to a switchable category", () => {
-  assert.equal(localCategory("moderator", "system", "/admin#sharing"), "sharing_submissions");
-  assert.equal(localCategory("moderator", "system", "/admin#chat"), "reported_chats");
+  assert.equal(localCategory("moderator", "system", "/admin/community?tab=sharing"), "sharing_submissions");
+  assert.equal(localCategory("moderator", "system", "/admin/chats"), "reported_chats");
+  assert.equal(localCategory("moderator", "system", "/admin/community?tab=ideas"), "idea_submissions");
+  assert.equal(localCategory("moderator", "system", "/admin/community?tab=sightings"), "sighting_submissions");
+  assert.equal(localCategory("moderator", "system", "/admin/community?tab=events"), "event_submissions");
+  assert.equal(localCategory("moderator", "system", "/admin/organisers"), "organiser_applications");
+  assert.equal(localCategory("moderator", "system", "/admin/businesses/la-1"), "business_applications");
+  assert.equal(localCategory("resident", "sighting", "/map?sighting=s-1&new=1"), "sightings_new");
+  assert.equal(localCategory("resident", "sighting", "/map?sighting=s-1"), "my_submissions");
   assert.equal(localCategory("organiser", "collab", "/proposals/c-2"), "collab_requests");
   assert.equal(localCategory("business", "market", "/business#enquiries"), "order_requests");
   assert.equal(localCategory("resident", "event", "/events/ev-1"), "events_joined");

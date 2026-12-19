@@ -1,5 +1,6 @@
 "use client";
 
+import { HomeIdeas } from "@/components/roles/OrganiserIdeas";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,7 +34,7 @@ export function DiscoverView() {
         <Suspense fallback={null}>
           <QueryResults />
         </Suspense>
-        <OrganiseBand />
+        <OrganiseForRole />
         <WhatsHappening />
         <Nearby />
         <Previews />
@@ -58,6 +59,8 @@ function FirstVisit() {
 
 function Hero() {
   const { t, isAr } = useT();
+  const role = useHayya((s) => s.role);
+  const organises = role === "organiser" || role === "business";
   return (
     <section data-tour="home-hero" className="relative isolate flex min-h-[min(460px,62svh)] items-end overflow-hidden bg-[#3a2616] lg:min-h-[min(520px,58svh)]">
       <Image src="/images/dunes.jpg" alt="" fill priority sizes="100vw" className="hy-kenburns -z-10 object-cover" />
@@ -73,9 +76,15 @@ function Hero() {
           </Suspense>
           <LocationLine />
           <div className="mt-5 flex flex-wrap gap-2">
-            <LinkButton href="/organise/new" size="lg" icon={<Plus className="h-4 w-4" />}>
-              {tx("Organise an event")}
-            </LinkButton>
+            {organises ? (
+              <LinkButton href="/organise/new" size="lg" icon={<Plus className="h-4 w-4" />}>
+                {tx("Organise an event")}
+              </LinkButton>
+            ) : (
+              <LinkButton href="/events" size="lg">
+                {tx("Find events")}
+              </LinkButton>
+            )}
             <LinkButton href="/market" size="lg" variant="secondary" className="border-white/40 bg-white/90 backdrop-blur">
               {tx("Find local makers")}
             </LinkButton>
@@ -364,6 +373,42 @@ function WhatsHappening() {
 }
 
 // ── Organise (prominent) ─────────────────────────────────────────────
+
+/** Organisers (and businesses) get the organising tools; residents get a way to suggest ideas or apply. */
+function OrganiseForRole() {
+  const role = useHayya((s) => s.role);
+  if (role === "admin") return null;
+  if (role === "member") return <ResidentBand />;
+  return (
+    <div className="grid gap-4">
+      <OrganiseBand />
+      {role === "organiser" && <HomeIdeas />}
+    </div>
+  );
+}
+
+function ResidentBand() {
+  return (
+    <section aria-labelledby="idea-title" className="relative overflow-hidden rounded-[28px] bg-night-900 text-ivory shadow-card">
+      <Photo src="/images/milkyway.jpg" alt="" sizes="(max-width: 1024px) 100vw, 1100px" className="opacity-50" />
+      <span className="absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-transparent rtl:bg-gradient-to-l" aria-hidden="true" />
+      <div className="relative max-w-xl p-6 sm:p-8">
+        <h2 id="idea-title" className="font-display text-[24px] font-bold leading-tight sm:text-[30px]">
+          {tx("Wish there was an event near you?")}
+        </h2>
+        <p className="mt-2 text-[14px] text-white/85">{tx("Suggest it anonymously. Organisers see the idea, never your name.")}</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <LinkButton href="/ideas/new" icon={<Lightbulb className="h-4 w-4" />}>
+            {tx("Suggest an idea")}
+          </LinkButton>
+          <Link href="/profile/organiser" className="inline-flex h-10 items-center rounded-full px-3 text-[13.5px] font-semibold text-white/90 hover:text-white">
+            {tx("Want to organise yourself?")}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function OrganiseBand() {
   const role = useHayya((s) => s.role);

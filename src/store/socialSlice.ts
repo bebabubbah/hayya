@@ -6,7 +6,10 @@ import type { AppNotification, Role } from "@/lib/types";
 import { autoCheck, hasPersonalInfo } from "@/lib/moderation";
 import { newId } from "@/lib/ids";
 import type { PublicProfile } from "@/lib/account";
-import { checkAbout, NOTE_MAX, requestId, requestOf, type AboutProblem, type OrganiserRequest } from "@/lib/organisers";
+import { ABOUT_MAX, checkAbout, NOTE_MAX, requestId, requestOf, type AboutProblem, type OrganiserDetails, type OrganiserRequest } from "@/lib/organisers";
+import { organiserProblems, type OrganiserApplication } from "@/lib/roles";
+import { isHomeArea } from "@/lib/account";
+import type { HomeArea } from "@/lib/types";
 import {
   canFollow,
   canSend,
@@ -56,6 +59,8 @@ export interface SocialActions {
   notifyPerson: (userId: string, n: Omit<AppNotification, "id" | "at" | "read" | "roles" | "userIds">) => void;
   /** Ask a moderator to approve your own account as an organiser. */
   applyToOrganise: (about: string) => "ok" | "denied" | AboutProblem;
+  /** Send the full organiser application (residents, including the demo resident). Returns field problems. */
+  submitOrganiserApplication: (a: OrganiserApplication) => { ok: true } | { ok: false; errors: Record<string, string> };
   /** A moderator approves or declines a request. */
   reviewOrganiser: (id: string, status: "Approved" | "Declined", note?: string) => boolean;
 }
@@ -107,8 +112,33 @@ export function socialActions(set: Set, get: Get): SocialActions {
       if (prev && prev.status !== "Declined") return "denied";
       const r: OrganiserRequest = { id: requestId(v.userId), userId: v.userId, name: p.name, area: p.area, about: about.trim(), status: "Pending", at: nowISO() };
       set((s) => ({ organiserRequests: [r, ...s.organiserRequests.filter((x) => x.id !== r.id)] }));
-      get().notify({ kind: "system", title: "New organiser request", body: `${p.name.split(" ")[0]} asked to organise events.`, titleAr: "طلب جديد لتنظيم الفعاليات", bodyAr: `${p.name.split(" ")[0]} يطلب تنظيم فعاليات.`, href: "/admin#organisers", roles: ["admin"] });
+      get().notify({ kind: "system", title: "New organiser request", body: `${p.name.split(" ")[0]} asked to organise events.`, titleAr: "طلب جديد لتنظيم الفعاليات", bodyAr: `${p.name.split(" ")[0]} يطلب تنظيم فعاليات.`, href: "/admin/organisers", roles: ["admin"] });
       return "ok";
+    },
+
+    submitOrganiserApplication: (a) => {
+      const v = me();
+      if (v.role !== "member") return { ok: false, errors: { publicName: "Switch to your resident view to apply." } };
+      const errors = organiserProblems({ ...a, contactEmail: "x@x.ae", contactPhone: "" });
+      if (Object.keys(errors).length) return { ok: false, errors };
+      const prev = requestOf(get().organiserRequests, v.userId);
+      if (prev && prev.status !== "Declined") return { ok: false, errors: { publicName: "You already asked. Wait for a moderator." } };
+      const p = get().profiles.find((x) => x.id === v.userId);
+      const fallback = (p?.area ?? userById(v.userId)?.area ?? "Madinat Zayed") as HomeArea;
+      const details: OrganiserDetails = {
+        publicName: a.publicName.trim(),
+        emirate: a.emirate,
+        area: a.area,
+        intro: a.intro.trim(),
+        experience: a.experience.trim(),
+        eventTypes: a.eventTypes.slice(0, 12),
+        why: a.why.trim(),
+        supporting: a.supporting.trim(),
+      };
+      const r: OrganiserRequest = { id: requestId(v.userId), userId: v.userId, name: details.publicName.slice(0, 40), area: isHomeArea(a.area) ? a.area : fallback, about: details.intro.slice(0, ABOUT_MAX), status: "Pending", at: nowISO(), details };
+      set((s) => ({ organiserRequests: [r, ...s.organiserRequests.filter((x) => x.id !== r.id)] }));
+      get().notify({ kind: "system", title: "New organiser request", body: `${r.name.split(" ")[0]} asked to organise events.`, titleAr: "طلب جديد لتنظيم الفعاليات", bodyAr: `${r.name.split(" ")[0]} يطلب تنظيم فعاليات.`, href: "/admin/organisers", roles: ["admin"] });
+      return { ok: true };
     },
 
     reviewOrganiser: (id, status, note) => {
@@ -200,7 +230,7 @@ export function socialActions(set: Set, get: Get): SocialActions {
       if (get().dmReports.some((r) => r.messageId === messageId && r.reporterId === v.userId)) return;
       const r: DmReport = { id: newId("dmr"), messageId, threadId: t.id, reporterId: v.userId, reason: reason.trim().slice(0, 300) || "No reason given", at: nowISO(), status: "Open" };
       set((s) => ({ dmReports: [r, ...s.dmReports] }));
-      get().notify({ kind: "system", title: "A direct message was reported", body: r.reason, href: "/admin#chat", roles: ["admin"] });
+      get().notify({ kind: "system", title: "A direct message was reported", body: r.reason, href: "/admin/chats", roles: ["admin"] });
     },
 
     resolveDmReport: (rid, outcome) => {

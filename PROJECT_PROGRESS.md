@@ -208,3 +208,16 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - **Notifications:** Settings → Notifications (`/settings/notifications`) with one switch per category for each of the person's roles, saved on the account. The bell merges server notifications for the current view with the demo ones, respects the switches, and has dismiss and "Clear read". In-app is the only channel.
 - **Tests:** 19 new unit tests (`tests/roles.test.mts`); 56-step API journey and screenshots of every new screen at 390 px (English, Arabic) and 1440 px.
 
+
+## Feedback round: demo personas, moderation design, resident and organiser flows (19 Dec 2026)
+
+- Moderation works for the demo moderator persona (Aisha) as well as a signed-in moderator account. Every tab (Overview, Businesses, Organisers, Community, Chats, Reports, Quests, History) uses the demo world when there is no moderator account. Decisions are saved with the demo world (`src/store/demoSlice.ts`).
+- New design: a photo header on every moderation page, pill tabs with counts, and cards that match the rest of the site.
+- Business listings open at `/admin/businesses/[id]` and show details, a "before you decide" checklist, documents (open a clearly marked sample page; missing ones are flagged) and approve/decline with a reason.
+- Moderator menu: Sand to Stars, Ghaf Tree, Play, Sharing Circle and Funding are hidden. The pages still exist. Sharing Circle and Ghaf memories are approved or declined under Moderation → Community.
+- Quests: the demo moderator can create, edit, publish, unpublish and archive quests. Running quests show in Play.
+- Chats: the demo moderator can open any event chat, remove messages, remove or add members, close or reopen a chat, and message an organiser.
+- Residents: no Organise in the menu or on Home. They apply from Profile → "Become an organiser" with the full application (the demo resident too, without contact details), and the moderator approves it. "Suggest an idea" works anonymously for the demo resident too.
+- Organisers: the idea box can be slid away or closed, and stays gone. Typing an idea opens the Organise an event page with it filled in. Community ideas show on Organise and in a small box on Home. "Other organisers" links to the directory, which includes the demo organisers. Organisers can follow and message other organisers.
+- Notifications: moderator notices link to the right tab and map to their switches. Residents get "New community sighting" only when that switch is on.
+- Checks: tsc, lint, 82 tests and the build pass. The demo walkthrough was checked at 390 px in English and Arabic and at 1440 px: no page errors, no sideways scrolling.

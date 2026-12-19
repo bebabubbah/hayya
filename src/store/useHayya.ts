@@ -55,6 +55,7 @@ const mayOrganise = (list: Parameters<typeof isApprovedOrganiser>[0], id: string
   const acc = useAccount.getState().account;
   return isApprovedOrganiser(list, id) || (!!acc && acc.id === id && !!acc.isOrganiser);
 };
+import { demoActions, demoInitial, type DemoActions, type DemoState } from "./demoSlice";
 import { notifyFollowers, socialActions, socialInitial, type SocialActions, type SocialState } from "./socialSlice";
 import { publicPart, rememberAccountActive, type PublicProfile } from "@/lib/account";
 import { followersOf, isMyNotification } from "@/lib/social";
@@ -77,7 +78,7 @@ export interface Celebration {
   xp?: number;
 }
 
-interface State extends EventsState, SocialState {
+interface State extends EventsState, SocialState, DemoState {
   /** This tab's own account id when signed in with one (not saved with the rest; see lib/identity). */
   accountId: string | null;
   role: Role;
@@ -129,7 +130,7 @@ interface State extends EventsState, SocialState {
 
 export type NewContribution = Omit<Contribution, "id" | "status" | "flags" | "submittedAt" | "approvedAt" | "leafId" | "sample" | "availability" | "moderatorNote">;
 
-interface Actions extends EventsActions, SocialActions {
+interface Actions extends EventsActions, SocialActions, DemoActions {
   /** Sign in with the device's own account (a resident), or with a demo persona. */
   signInAccount: (p: PublicProfile) => void;
   /** Your own account as a member or, once a moderator approved it, as an organiser. */
@@ -173,7 +174,7 @@ interface Actions extends EventsActions, SocialActions {
   setCollabStatus: (id: string, status: CollabStatus, by: string, text: string) => void;
   upsertProduct: (p: Product) => void;
   setEnquiryStatus: (id: string, status: Enquiry["status"]) => void;
-  moderateListing: (id: string, status: ModerationStatus) => void;
+  moderateListing: (id: string, status: ModerationStatus, note?: string) => void;
   resolveReport: (id: string, status: ContentReport["status"]) => void;
   dismissIdea: (id: string) => void;
   readGhafStory: (storyId: string, todayKey: string | null) => void;
@@ -288,6 +289,7 @@ const initialState = (): State => ({
   },
   ...eventsInitial(),
   ...socialInitial(),
+  ...demoInitial(),
   accountId: null,
 });
 
@@ -508,7 +510,7 @@ export const useHayya = create<State & Actions>()(
 
         submitSighting: (sighting) => {
           set((s) => ({ sightings: [sighting, ...s.sightings] }));
-          get().notify({ kind: "system", title: "New sighting awaiting review", body: sighting.title, href: "/admin", roles: ["admin"] });
+          get().notify({ kind: "system", title: "New sighting awaiting review", body: sighting.title, href: "/admin/community?tab=sightings", roles: ["admin"] });
         },
         moderateSighting: (id, status, reason) => {
           const target = get().sightings.find((x) => x.id === id);
@@ -516,13 +518,14 @@ export const useHayya = create<State & Actions>()(
           if (!target) return;
           const mine = target.submittedBy === demoAccounts.member.userId;
           if (status === "Approved") {
-            get().notify({ kind: "sighting", title: "Your community discovery has been approved", body: `'${target.title}' is now on the map as Community submitted.`, href: `/map?sighting=${id}`, roles: ["member"] });
+            if (mine) get().notify({ kind: "sighting", title: "Your community discovery has been approved", body: `'${target.title}' is now on the map as Community submitted.`, href: `/map?sighting=${id}`, roles: ["member"] });
+            else get().notify({ kind: "sighting", title: "New community sighting on the map", body: target.title, href: `/map?sighting=${id}&new=1`, roles: ["member"] });
             if (mine) {
               award(XP.sightingApproved, `Sighting approved: ${target.title}`);
               get().progressQuest("q-sighting", id);
               grantStamp("st-spotter", XP.sightingApproved);
             }
-          } else if (status === "Rejected") {
+          } else if (status === "Rejected" && mine) {
             get().notify({ kind: "sighting", title: "Your discovery wasn't published", body: reason ?? "It didn't meet the community guidelines.", href: "/map", roles: ["member"] });
           }
         },
@@ -569,7 +572,7 @@ export const useHayya = create<State & Actions>()(
           const ev = get().events.find((e) => e.id === eventId);
           if (!ev || !canManageEvent(viewerFor(get().role), ev)) return;
           set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, status: "Pending review" } : e)) }));
-          if (ev) get().notify({ kind: "system", title: "Event submitted for review", body: `${ev.title} by ${userById(ev.organiserId)?.name ?? "an organiser"}.`, href: "/admin#events", roles: ["admin"] });
+          if (ev) get().notify({ kind: "system", title: "Event submitted for review", body: `${ev.title} by ${userById(ev.organiserId)?.name ?? "an organiser"}.`, href: "/admin/community?tab=events", roles: ["admin"] });
         },
 
         upsertCollab: (c) => set((s) => ({ collaborations: s.collaborations.some((x) => x.id === c.id) ? s.collaborations.map((x) => (x.id === c.id ? c : x)) : [c, ...s.collaborations] })),
@@ -602,7 +605,12 @@ export const useHayya = create<State & Actions>()(
         upsertProduct: (p) => set((s) => ({ products: s.products.some((x) => x.id === p.id) ? s.products.map((x) => (x.id === p.id ? p : x)) : [p, ...s.products] })),
         setEnquiryStatus: (id, status) => set((s) => ({ enquiries: s.enquiries.map((x) => (x.id === id ? { ...x, status } : x)) })),
 
-        moderateListing: (id, status) => set((s) => ({ listings: s.listings.map((x) => (x.id === id ? { ...x, status } : x)) })),
+        moderateListing: (id, status, note) => {
+          const l = get().listings.find((x) => x.id === id);
+          if (!l || get().role !== "admin") return;
+          set((s) => ({ listings: s.listings.map((x) => (x.id === id ? { ...x, status, note: note?.trim() || undefined, reviewedAt: nowISO() } : x)) }));
+          get().logDemo(status === "Approved" ? "business.approve" : "business.reject", l.businessName, note);
+        },
         resolveReport: (id, status) => set((s) => ({ reports: s.reports.map((x) => (x.id === id ? { ...x, status } : x)) })),
         dismissIdea: (id) => set((s) => ({ dismissedIdeas: [...s.dismissedIdeas, id] })),
 
@@ -650,7 +658,7 @@ export const useHayya = create<State & Actions>()(
         submitMemory: (m) => {
           set((s) => ({ memories: [m, ...s.memories] }));
           get().progressQuest("q-memory", m.id);
-          get().notify({ kind: "system", title: "New Ghaf memory awaiting review", body: m.title, href: "/admin#memories", roles: ["admin"] });
+          get().notify({ kind: "system", title: "New Ghaf memory awaiting review", body: m.title, href: "/admin/community?tab=ghaf&memories=1", roles: ["admin"] });
         },
         moderateMemory: (id, status, note) => {
           const m = get().memories.find((x) => x.id === id);
@@ -691,7 +699,7 @@ export const useHayya = create<State & Actions>()(
           const log: ModerationRecord = { id: uid("mr"), contributionId: c.id, reviewer: "system", decision: c.status, note: flags.join(", ") || undefined, at: c.submittedAt };
           set((s) => ({ contributions: [c, ...s.contributions], moderationLog: [log, ...s.moderationLog] }));
           const t = both("notif.contrib.review");
-          get().notify({ kind: "system", title: t.en, titleAr: t.ar, body: c.title, bodyAr: c.title, href: "/admin#sharing", roles: ["admin"] });
+          get().notify({ kind: "system", title: t.en, titleAr: t.ar, body: c.title, bodyAr: c.title, href: "/admin/community?tab=sharing", roles: ["admin"] });
           return c;
         },
         moderateContribution: (id, decision, reviewer, note) => {
@@ -757,6 +765,7 @@ export const useHayya = create<State & Actions>()(
 
         ...eventsActions(set as never, get as never),
         ...socialActions(set as never, get as never),
+        ...demoActions(set as never, get as never),
 
         resetDemo: () => set({ ...initialState() }),
       };

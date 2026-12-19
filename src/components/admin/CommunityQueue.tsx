@@ -1,5 +1,7 @@
 "use client";
 
+import { DemoCommunity } from "./DemoModeration";
+import { useModMode } from "./kit";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,7 +51,7 @@ const IDEA_LABEL: Record<IdeaStatus, string> = { pending: "Pending", approved: "
 type Pending = { kind: "sighting" | "idea"; id: string; action: "reject" | "remove"; title: string } | null;
 
 /** Community submissions waiting for a moderator. Sand to Stars has no approval step, so it isn't here. */
-export function CommunityQueue() {
+function ServerCommunityQueue() {
   const params = useSearchParams();
   const router = useRouter();
   const openParam = params.get("open") ?? "";
@@ -283,4 +285,10 @@ function IdeaCard({ i, highlight, onApprove, onReject, onRemove }: { i: Idea; hi
       </div>
     </article>
   );
+}
+
+export function CommunityQueue() {
+  const mode = useModMode();
+  const params = useSearchParams();
+  return mode === "demo" ? <DemoCommunity initial={params.get("tab") ?? ""} /> : <ServerCommunityQueue />;
 }

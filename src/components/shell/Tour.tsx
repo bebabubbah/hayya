@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { tx } from "@/lib/i18n";
@@ -31,21 +31,23 @@ interface Step {
   targets: string[];
   title: string;
   body: string;
+  /** Only for these roles. Omitted: everyone. */
+  roles?: Role[];
 }
 
-const STEPS: Step[] = [
+const ALL_STEPS: Step[] = [
   { route: "/", targets: ["home-hero"], title: "Welcome to Hayya", body: "Hayya shows what's happening across the UAE and helps you organise your own events with local people and businesses." },
   { targets: ["nav-events"], title: "Discover events", body: "Browse what's on across the UAE, save events and sign up in one tap." },
   { targets: ["nav-map", "nav-more"], title: "Places and community", body: "The live map shows places and events near you. Community has local groups and what residents share. On a phone, some sections sit under More." },
-  { targets: ["nav-organise", "nav-more"], title: "Organise an event", body: "Start from an idea or a template. Hayya walks you through the plan, the people, the budget and updates to your guests." },
-  { route: "/organise", targets: ["idea-box", "organise-new"], title: "Your event assistant", body: "Type an idea and the Co-Pilot drafts a plan you can edit. It runs on rules written for Hayya, not an AI model." },
-  { route: "/organise", targets: ["funding-link"], title: "Funding and sponsors", body: "See real organisations that could support your event, check if you can apply, and get a request ready to send yourself." },
+  { roles: ["organiser"], targets: ["nav-organise", "nav-more"], title: "Organise an event", body: "Start from an idea or a template. Hayya walks you through the plan, the people, the budget and updates to your guests." },
+  { roles: ["organiser"], route: "/organise", targets: ["idea-box", "organise-new"], title: "Your event assistant", body: "Type an idea and the Co-Pilot drafts a plan you can edit. It runs on rules written for Hayya, not an AI model." },
+  { roles: ["organiser"], route: "/organise", targets: ["funding-link"], title: "Funding and sponsors", body: "See real organisations that could support your event, check if you can apply, and get a request ready to send yourself." },
   { targets: ["nav-market", "nav-more"], title: "Follow local makers and organisers", body: "Follow businesses and organisers to get their news. You can message a business from its page." },
   { targets: ["nav-chats"], title: "Chats", body: "In event chats everyone is anonymous except the organiser. In direct messages, people see your name." },
   { targets: ["notifications", "nav-profile"], title: "Updates and your profile", body: "Notifications tell you about replies, followers and events. You can restart this tour from your profile." },
 ];
 
-const TOUR_ROUTES = [...new Set(STEPS.map((s) => s.route).filter((r): r is string => !!r))];
+const TOUR_ROUTES = [...new Set(ALL_STEPS.map((s) => s.route).filter((r): r is string => !!r))];
 
 export function startTour() {
   window.dispatchEvent(new Event(START_EVENT));
@@ -99,6 +101,8 @@ function cardSpot(spot: Box | null, cardW: number, cardH: number, vw: number, vh
 }
 
 export function Tour() {
+  const tourRole = useHayya((s) => s.role);
+  const STEPS = useMemo(() => ALL_STEPS.filter((x) => !x.roles || x.roles.includes(tourRole)), [tourRole]);
   const router = useRouter();
   const pathname = usePathname();
   const [step, setStep] = useState<number | null>(null);
@@ -230,7 +234,7 @@ export function Tour() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step, finish]);
+  }, [step, finish, STEPS.length]);
 
   if (surveyFor) return <TourSurvey role={surveyFor} onClose={() => setSurveyFor(null)} />;
   if (!current || step === null) return null;

@@ -1,5 +1,8 @@
 "use client";
 
+
+import { DemoOrganisers, DemoOrganiserReview } from "./DemoModeration";
+import { useModMode } from "./kit";
 import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
@@ -28,7 +31,7 @@ interface Row {
 type Filter = "submitted" | "under_review" | "changes_requested" | "approved" | "rejected";
 
 /** Applications from residents who want to organise events. */
-export function OrganiserQueue() {
+function ServerOrganiserQueue() {
   const { isAdmin } = useAdmin();
   const { data, error } = useApiData<{ applications: Row[] }>(isAdmin ? "/api/admin/organisers" : null);
   const [filter, setFilter] = useState<Filter>("submitted");
@@ -80,7 +83,7 @@ interface Detail {
 }
 
 /** One organiser application, with every answer, its history and the decision. */
-export function OrganiserReview() {
+function ServerOrganiserReview() {
   const { id } = useParams<{ id: string }>();
   const { isAdmin, account: me } = useAdmin();
   const { data, error, reload } = useApiData<Detail>(isAdmin ? `/api/admin/organisers/${id}` : null);
@@ -191,4 +194,14 @@ export function OrganiserReview() {
       )}
     </ModPage>
   );
+}
+
+export function OrganiserQueue() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoOrganisers /> : <ServerOrganiserQueue />;
+}
+
+export function OrganiserReview() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoOrganiserReview /> : <ServerOrganiserReview />;
 }

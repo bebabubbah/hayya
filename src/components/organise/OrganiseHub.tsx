@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X, BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
@@ -37,11 +37,13 @@ export function OrganiseHub() {
   const drafts = useMemo(() => allDrafts.filter((d) => d.ownerId === v.userId && !d.eventId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), [allDrafts, v.userId]);
   const deleteDraft = useHayya((s) => s.deleteDraft);
 
+  // residents organise only if they choose to: they apply from their profile first
+  if (v.role === "member") return <ResidentOrganise />;
+
   return (
     <div className={pageClass}>
       <OrganiseHeader />
-      <IdeaHero />
-      {v.role === "member" && <OrganiserCard compact className="mb-8" />}
+      {v.role === "organiser" && <IdeaHero />}
       {v.role === "organiser" && <CommunityIdeas />}
 
       {/* Create */}
@@ -157,12 +159,49 @@ function OrganiseHeader() {
         <p className="mt-1 text-[13.5px] text-ink-2">{tx("Plan events, budgets and partners, and see what the community wants.")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
+        <LinkButton href="/organisers" variant="ghost" icon={<Users className="h-4 w-4" />}>
+          {tx("Other organisers")}
+        </LinkButton>
         <LinkButton href="/organise/funding" variant="secondary" data-tour="funding-link" icon={<HandCoins className="h-4 w-4" />}>
           {tx("Find funding")}
         </LinkButton>
         <LinkButton href="/organise/new" data-tour="organise-new" icon={<Plus className="h-4 w-4" />}>
           {tx("Organise an event")}
         </LinkButton>
+      </div>
+    </div>
+  );
+}
+
+/** Organise for a resident: apply to become an organiser, or suggest an idea for organisers to pick up. */
+function ResidentOrganise() {
+  return (
+    <div className={pageClass}>
+      <div className="mb-6">
+        <h1 className="type-page">{tx("Organise")}</h1>
+        <p className="mt-1 max-w-2xl text-[13.5px] text-ink-2">{tx("Want to run events yourself? Apply to become an organiser. Or suggest an idea and let organisers pick it up.")}</p>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <OrganiserCard className="h-full" />
+        <div className="relative overflow-hidden rounded-2xl bg-night-900 p-5 text-ivory sm:p-6">
+          <Photo src="/images/milkyway.jpg" alt="" sizes="(max-width: 1024px) 100vw, 560px" className="opacity-50" />
+          <span className="absolute inset-0 bg-gradient-to-t from-night-900/90 to-night-900/30" />
+          <div className="relative">
+            <p className="flex items-center gap-2 text-[14.5px] font-semibold">
+              <Lightbulb className="h-5 w-5 text-saffron-100" /> {tx("Suggest an event idea")}
+            </p>
+            <p className="mt-1 max-w-md text-[13.5px] text-white/85">{tx("Anonymous: organisers see the idea, never your name or account. A moderator checks it first.")}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <LinkButton href="/ideas/new">{tx("Suggest an idea")}</LinkButton>
+              <Link href="/ideas" className="inline-flex h-10 items-center rounded-full px-3 text-[13.5px] font-semibold text-white/90 hover:text-white">
+                {tx("Your ideas")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="mt-10">
+        <Resources />
       </div>
     </div>
   );
@@ -176,27 +215,52 @@ function IdeaHero() {
   const [idea, setIdea] = useState("");
   const [tooShort, setTooShort] = useState(false);
   const [dismissed, setDismissed] = useDismissed("organise-idea-box");
+  const [drag, setDrag] = useState({ x: 0, dragging: false });
+  const start = useRef<number | null>(null);
   const go = (text: string) => {
     if (text.trim().length < 8) {
       setTooShort(true);
       return;
     }
-    router.push(`/organise/copilot?idea=${encodeURIComponent(text.trim())}`);
+    router.push(`/organise/new?idea=${encodeURIComponent(text.trim())}`);
   };
   if (dismissed === null) return <div className="mb-10 h-6" aria-hidden="true" />;
-  if (dismissed)
-    return (
-      <button type="button" onClick={() => setDismissed(false)} className="mb-8 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold text-ink-2 hover:text-ink">
-        <Lightbulb className="h-4 w-4 text-terra-500" /> {tx("Show the idea box")}
-      </button>
-    );
+  if (dismissed) return null;
+  const hide = (dir: 1 | -1) => {
+    setDrag({ x: dir * (window.innerWidth || 800), dragging: false });
+    setTimeout(() => setDismissed(true), 220);
+  };
   return (
-    <section className="relative mb-10 overflow-hidden rounded-3xl bg-night-900 text-ivory">
-      <Photo src="/images/sunset.jpg" alt="" priority sizes="(max-width: 1024px) 100vw, 1100px" className="opacity-70" />
-      <span className="absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-night-900/10 rtl:bg-gradient-to-l" />
-      <button type="button" onClick={() => setDismissed(true)} aria-label={tx("Hide the idea box")} className="absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25">
+    <section
+      className="relative mb-10 touch-pan-y overflow-hidden rounded-3xl bg-night-900 text-ivory"
+      style={{ transform: `translateX(${drag.x}px)`, opacity: 1 - Math.min(0.8, Math.abs(drag.x) / 500), transition: drag.dragging ? "none" : "transform 220ms ease, opacity 220ms ease" }}
+      onPointerDown={(e) => {
+        // drag from anywhere except the form controls
+        if ((e.target as HTMLElement).closest("input,button,a,textarea")) return;
+        start.current = e.clientX;
+        setDrag({ x: 0, dragging: true });
+      }}
+      onPointerMove={(e) => {
+        if (start.current === null) return;
+        setDrag({ x: e.clientX - start.current, dragging: true });
+      }}
+      onPointerUp={() => {
+        if (start.current === null) return;
+        start.current = null;
+        if (Math.abs(drag.x) > 110) hide(drag.x > 0 ? 1 : -1);
+        else setDrag({ x: 0, dragging: false });
+      }}
+      onPointerCancel={() => {
+        start.current = null;
+        setDrag({ x: 0, dragging: false });
+      }}
+    >
+      <Photo src="/images/sunset.jpg" alt="" priority sizes="(max-width: 1024px) 100vw, 1100px" className="pointer-events-none opacity-70" />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-night-900/10 rtl:bg-gradient-to-l" />
+      <button type="button" onClick={() => hide(1)} aria-label={tx("Remove the idea box")} className="absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25">
         <X className="h-4 w-4" />
       </button>
+      <p className="pointer-events-none absolute bottom-3 end-4 z-10 hidden text-[11.5px] text-white/60 sm:block">{tx("Slide it away to remove it")}</p>
       <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
         <h2 className="font-display text-[28px] font-bold leading-[1.1] sm:text-[36px]">{tx("Have an idea?")}</h2>
         <p className="mt-2 max-w-md text-[15px] text-white/85 sm:text-[16px]">{tx("Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.")}</p>
@@ -224,7 +288,7 @@ function IdeaHero() {
             className="h-12 w-full min-w-0 shrink-0 rounded-full sm:w-auto sm:flex-1 border border-white/20 bg-white px-5 text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-terra-400"
           />
           <button type="submit" className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-terra-500 px-6 text-[15px] font-bold text-white transition-colors hover:bg-terra-600">
-            <Sparkles className="h-4 w-4" /> {tx("Plan it with Co-Pilot")}
+            <Sparkles className="h-4 w-4" /> {tx("Start organising")}
           </button>
         </form>
         {tooShort && <p className="mt-2 text-[13px] font-semibold text-saffron-100">{tx("Write a few words about your idea first, or tap an example.")}</p>}

@@ -49,14 +49,14 @@ export const workspaceNav: Record<Role, NavItem | null> = {
 };
 
 /**
- * The menu for each role. Organise is the organiser's main tool; residents reach it from More and from
- * "Become an organiser" on their profile. Moderators don't handle funding, so it isn't in their menu.
+ * The menu for each role. Organise is the organiser's main tool. Residents don't get it in the menu: they
+ * apply to organise from their profile. Moderators review things from Moderation, so the resident games
+ * (Sand to Stars, Ghaf Tree, Play, Sharing Circle) and funding aren't in their menu. The pages still exist.
  */
 export function navFor(role: Role): { primary: NavItem[]; more: NavItem[] } {
   if (role === "organiser") return { primary: primaryNav, more: moreNav };
-  const quietOrganise: NavItem = { ...organise, prominent: false };
-  if (role === "admin") return { primary: [home, events, market, chats, profile], more: moreNav.filter((i) => i !== funding) };
-  return { primary: [home, events, map, market, chats, profile], more: [quietOrganise, ...moreNav.filter((i) => i !== map)] };
+  if (role === "admin") return { primary: [home, events, market, chats, profile], more: [map, community] };
+  return { primary: [home, events, map, market, chats, profile], more: moreNav.filter((i) => i !== map && i !== funding || (role === "business" && i === funding)) };
 }
 
 /** Bottom tabs on phones (a More button follows). Organise sits in the middle for organisers. */

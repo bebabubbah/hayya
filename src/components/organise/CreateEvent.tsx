@@ -138,6 +138,9 @@ export function CreateEvent() {
       const form = blankForm(persona?.name ?? "");
       const t = templates.find((x) => x.id === tpl);
       if (t) Object.assign(form, { category: t.category, image: categoryImage[t.category], needs: t.needs, familyFriendly: t.familyFriendly, template: t.id });
+      // from the idea box or a community idea
+      const idea = sp.get("idea")?.trim().slice(0, 800);
+      if (idea) Object.assign(form, { title: (sp.get("title") ?? idea).trim().slice(0, 80), description: idea });
       d = { id: uid("dr"), ownerId: me, step: 0, updatedAt: new Date().toISOString(), form };
     }
     loaded.current = `${key}|${me}`;

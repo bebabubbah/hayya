@@ -13,6 +13,8 @@ import { toast } from "@/components/ui/Toast";
 import { cx, fmtDate } from "@/lib/format";
 import { tx } from "@/lib/i18n";
 import { ReportDialog } from "./ReportDialog";
+import { useHayya } from "@/store/useHayya";
+import { viewerFor } from "@/store/eventsSlice";
 
 export interface Idea {
   id: string;
@@ -26,26 +28,50 @@ export interface Idea {
   saved: boolean;
   considering: boolean;
   consideringCount: number;
+  /** From the demo world on this device. */
+  local?: boolean;
 }
 
-/** Ideas need an approved organiser account on the server; demo personas can't load them. */
-function useIdeas() {
+/**
+ * Approved organiser accounts get ideas from the server. In the demo world (organiser or moderator persona)
+ * they come from demo residents on this device, after the demo moderator approved them.
+ */
+export function useIdeas() {
   const account = useAccount((s) => s.account);
   const status = useAccount((s) => s.status);
   const load = useAccount((s) => s.load);
+  const role = useHayya((s) => s.role);
+  const local = useHayya((s) => s.localIdeas);
+  const markLocal = useHayya((s) => s.markLocalIdea);
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     void load();
   }, [load]);
-  const allowed = !!account && (account.isOrganiser || account.isAdmin);
+  const server = !!account && (account.isOrganiser || account.isAdmin);
+  const demo = !server && (role === "organiser" || role === "admin");
+  const me = viewerFor(role).userId;
+  const localIdeas = useMemo<Idea[]>(
+    () =>
+      local
+        .filter((i) => i.status === "approved")
+        .map((i) => ({ id: i.id, title: i.title, description: i.description, emirate: i.emirate, area: i.area, category: i.category, details: i.details, submittedOn: i.at.slice(0, 10), saved: (i.saved ?? []).includes(me), considering: i.considering.includes(me), consideringCount: i.considering.length, local: true })),
+    [local, me],
+  );
+  const allowed = server || demo;
   useEffect(() => {
-    if (!allowed) return;
+    if (!server) return;
     api<{ ideas: Idea[] }>("/api/ideas")
       .then((r) => setIdeas(r.ideas))
       .catch((e) => setError((e as Error).message));
-  }, [allowed]);
+  }, [server]);
   const mark = async (id: string, patch: { saved?: boolean; considering?: boolean }) => {
+    if (demo) {
+      const i = localIdeas.find((x) => x.id === id);
+      if (i && patch.saved !== undefined && patch.saved !== i.saved) markLocal(id, "saved");
+      if (i && patch.considering !== undefined && patch.considering !== i.considering) markLocal(id, "considering");
+      return;
+    }
     try {
       const r = await api<{ saved: boolean; considering: boolean; consideringCount: number }>(`/api/ideas/${id}/mark`, { body: patch });
       setIdeas((l) => l?.map((i) => (i.id === id ? { ...i, ...r } : i)) ?? null);
@@ -54,13 +80,13 @@ function useIdeas() {
       toast((e as Error).message, undefined, "info");
     }
   };
-  return { ready: status === "ready", allowed, ideas, error, mark };
+  return { ready: status === "ready", allowed, ideas: demo ? localIdeas : ideas, error: demo ? "" : error, mark, demo };
 }
 
 const where = (i: Pick<Idea, "area" | "emirate">) => [i.area && tx(i.area), tx(i.emirate)].filter(Boolean).join(", ");
 
 function NotForDemo() {
-  return <p className="rounded-2xl border border-dashed border-line-strong bg-white p-5 text-[13.5px] text-ink-2">{tx("Ideas from the community load for approved organiser accounts. Sign in with yours to see them.")}</p>;
+  return <p className="rounded-2xl border border-dashed border-line-strong bg-white p-5 text-[13.5px] text-ink-2">{tx("Ideas from the community are for approved organisers.")}</p>;
 }
 
 /** A few of the newest ideas on the Organise dashboard. */
@@ -94,6 +120,45 @@ export function CommunityIdeas() {
           {ideas.slice(0, 3).map((i) => (
             <li key={i.id}>
               <IdeaTile i={i} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** A small box on the organiser's home page: the newest few ideas, each opening the full idea. */
+export function HomeIdeas() {
+  const { ready, allowed, ideas } = useIdeas();
+  if (!ready || !allowed) return null;
+  const list = (ideas ?? []).slice(0, 3);
+  return (
+    <section aria-labelledby="home-ideas" className="rounded-[28px] border border-saffron-100 bg-saffron-50/60 p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="home-ideas" className="flex items-center gap-2 text-[17px] font-semibold text-ink">
+            <Lightbulb className="h-5 w-5 text-saffron-500" /> {tx("Ideas from the community")}
+          </h2>
+          <p className="mt-0.5 text-[12.5px] text-ink-3">{tx("Events residents would like to see. Who suggested them stays private.")}</p>
+        </div>
+        <Link href="/organise/ideas" className="shrink-0 text-[13px] font-semibold text-terra-600 hover:text-terra-700">
+          {tx("See all")}
+        </Link>
+      </div>
+      {!ideas ? (
+        <div className="skeleton mt-3 h-20 rounded-2xl" />
+      ) : list.length === 0 ? (
+        <p className="mt-3 text-[13.5px] text-ink-2">{tx("No ideas yet. When residents suggest events and a moderator approves them, they show up here.")}</p>
+      ) : (
+        <ul className="mt-3 grid gap-2 md:grid-cols-3">
+          {list.map((i) => (
+            <li key={i.id}>
+              <Link href={`/organise/ideas/${i.id}`} className="flex h-full flex-col rounded-2xl bg-white p-3 shadow-card hover:ring-1 hover:ring-line-strong">
+                <span className="text-[12px] font-semibold text-saffron-500">{tx(i.category)}</span>
+                <span className="mt-0.5 line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{i.title}</span>
+                <span className="mt-auto pt-1 text-[12px] text-ink-3">{where(i)}</span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -208,7 +273,7 @@ export function IdeaDetail() {
   const start = async () => {
     if (!i) return;
     if (!i.considering) await mark(i.id, { considering: true });
-    router.push(`/organise/copilot?idea=${encodeURIComponent(`${i.title}. ${i.description}`.slice(0, 400))}`);
+    router.push(`/organise/new?title=${encodeURIComponent(i.title)}&idea=${encodeURIComponent(i.description.slice(0, 800))}`);
   };
   return (
     <div className={cx(pageClass, "max-w-3xl pb-24")}>
@@ -249,11 +314,11 @@ export function IdeaDetail() {
             <LinkButton href="/organise/new" variant="ghost">
               {tx("Create an event from scratch")}
             </LinkButton>
-            <button type="button" onClick={() => setReporting(true)} className="ms-auto inline-flex items-center gap-1.5 self-center text-[13px] font-semibold text-ink-3 hover:text-red-700">
+            {!i.local && <button type="button" onClick={() => setReporting(true)} className="ms-auto inline-flex items-center gap-1.5 self-center text-[13px] font-semibold text-ink-3 hover:text-red-700">
               <Flag className="h-4 w-4" /> {tx("Report")}
-            </button>
+            </button>}
           </div>
-          <p className="mt-3 text-[12px] text-ink-3">{tx("Starting a plan opens the Co-Pilot with this idea. Nothing is published until you submit an event.")}</p>
+          <p className="mt-3 text-[12px] text-ink-3">{tx("Starting a plan opens the Organise an event page with this idea filled in. Nothing is published until you submit it.")}</p>
         </article>
       )}
       <ReportDialog open={reporting} title="Report this idea" onClose={() => setReporting(false)} send={(reason, details) => api(`/api/ideas/${id}/report`, { body: { reason: details ? `${reason}: ${details}` : reason } })} />

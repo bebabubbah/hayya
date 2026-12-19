@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, EyeOff, Lightbulb, Plus } from "lucide-react";
 import { ApiError, api, useAccount } from "@/lib/platform";
@@ -13,6 +13,8 @@ import { Badge, EmptyState, pageClass } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/format";
 import { tx } from "@/lib/i18n";
+import { useHayya } from "@/store/useHayya";
+import { viewerFor } from "@/store/eventsSlice";
 
 interface MyIdea {
   id: string;
@@ -61,7 +63,13 @@ const Anonymous = () => (
 /** Your own ideas and where each one is. */
 export function MyIdeas() {
   const { account, ready } = useSignedIn();
-  const [list, setList] = useState<MyIdea[] | null>(null);
+  const role = useHayya((s) => s.role);
+  const local = useHayya((s) => s.localIdeas);
+  const me = viewerFor(role).userId;
+  const demo = ready && !account && role === "member";
+  const localList = useMemo<MyIdea[]>(() => local.filter((i) => i.by === me).map((i) => ({ id: i.id, title: i.title, description: i.description, emirate: i.emirate, area: i.area, category: i.category, submittedOn: i.at.slice(0, 10), status: i.status, reviewNote: i.note ?? "", consideringCount: i.considering.length })), [local, me]);
+  const [serverList, setList] = useState<MyIdea[] | null>(null);
+  const list = demo ? localList : serverList;
   useEffect(() => {
     if (!account) return;
     api<{ ideas: MyIdea[] }>("/api/ideas?mine=1")
@@ -81,7 +89,7 @@ export function MyIdeas() {
       </div>
       {!ready ? (
         <div className="skeleton h-40 rounded-2xl" />
-      ) : !account ? (
+      ) : !account && !demo ? (
         <SignInFirst />
       ) : list === null ? (
         <div className="skeleton h-40 rounded-2xl" />
@@ -114,6 +122,9 @@ export function MyIdeas() {
 export function SuggestIdea() {
   const router = useRouter();
   const { account, ready } = useSignedIn();
+  const role = useHayya((s) => s.role);
+  const submitLocal = useHayya((s) => s.submitLocalIdea);
+  const demo = ready && !account && role === "member";
   const [v, setV] = useState<IdeaInput>({ title: "", description: "", emirate: account?.emirate ?? "", area: "", category: "", details: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -123,6 +134,17 @@ export function SuggestIdea() {
   };
   const err = (k: string) => (errors[k] ? tx(errors[k]) : undefined);
   const send = async () => {
+    if (demo) {
+      const r = submitLocal(v);
+      if (!r.ok) {
+        setErrors(r.errors);
+        toast(tx("Check the highlighted fields."), undefined, "info");
+        return;
+      }
+      toast(tx("Idea sent"), tx("A moderator checks it, then organisers can see it."));
+      router.push("/ideas");
+      return;
+    }
     setBusy(true);
     try {
       await api("/api/ideas", { body: v });
@@ -144,7 +166,7 @@ export function SuggestIdea() {
       <p className="mb-4 mt-1.5 text-[13.5px] text-ink-2">{tx("An event you'd like to see. Organisers looking for ideas can pick it up.")}</p>
       {!ready ? (
         <div className="skeleton h-80 rounded-2xl" />
-      ) : !account ? (
+      ) : !account && !demo ? (
         <SignInFirst />
       ) : (
         <form

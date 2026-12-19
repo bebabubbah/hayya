@@ -65,8 +65,15 @@ export const isSelf = (v: Viewer, type: FollowTarget, targetId: string) => (type
 /** Anyone signed in can follow a business or organiser, except themself. */
 export const canFollow = (v: Viewer, type: FollowTarget, targetId: string) => !isSelf(v, type, targetId);
 
-/** Only residents start conversations, and never with themselves. */
-export const canStartThread = (v: Viewer, type: FollowTarget, targetId: string) => v.role === "member" && !isSelf(v, type, targetId);
+/**
+ * Residents start conversations with businesses and organisers. Organisers can also message other organisers,
+ * and moderators can message an organiser. Never with yourself.
+ */
+export const canStartThread = (v: Viewer, type: FollowTarget, targetId: string) => {
+  if (isSelf(v, type, targetId)) return false;
+  if (v.role === "member") return true;
+  return (v.role === "organiser" || v.role === "admin") && type === "organiser";
+};
 
 /** The two people in a conversation: the resident and the business owner or organiser. */
 export function isParticipant(v: Viewer, t: Pick<DmThread, "residentId" | "targetType" | "targetId">) {

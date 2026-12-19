@@ -1,5 +1,7 @@
 "use client";
 
+import { DemoListingReview } from "./DemoModeration";
+import { useModMode } from "./kit";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -21,7 +23,7 @@ import { DocumentList, type ReviewDocument } from "./DocumentList";
 type Detail = Omit<MyBusiness, "blockers"> & { owner: { name: string; email: string; created_at: string }; checklist: ChecklistItem[]; documents: { files: ReviewDocument[]; missing: { usedAs: string; url: string }[] } };
 
 /** One business application, with its private verification details, for an administrator to decide on. */
-export function ApplicationReview() {
+function ServerApplicationReview() {
   const { id } = useParams<{ id: string }>();
   const account = useAccount((s) => s.account);
   const status = useAccount((s) => s.status);
@@ -225,4 +227,9 @@ export function ApplicationReview() {
       </div>
     </div>
   );
+}
+
+export function ApplicationReview() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoListingReview /> : <ServerApplicationReview />;
 }

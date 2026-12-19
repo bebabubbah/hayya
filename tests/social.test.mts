@@ -34,6 +34,12 @@ test("only residents start a conversation", () => {
   assert.ok(!canStartThread(moderator, "business", "b-nakhla"));
 });
 
+test("organisers can message other organisers, moderators can message an organiser", () => {
+  assert.ok(canStartThread(organiser, "organiser", "u-maryam"));
+  assert.ok(!canStartThread(organiser, "organiser", organiser.userId));
+  assert.ok(canStartThread(moderator, "organiser", "u-omar"));
+});
+
 test("only the two participants read and send; a block stops both until the blocker lifts it", () => {
   const t: DmThread = { id: threadId("u-layla", "business", "b-nakhla"), residentId: "u-layla", targetType: "business", targetId: "b-nakhla", at: "x", lastAt: "x" };
   assert.ok(isParticipant(resident, t) && isParticipant(business, t));

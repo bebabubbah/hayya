@@ -8,6 +8,7 @@ import { Ban, ChevronLeft, EyeOff, Flag, Megaphone, MessagesSquare, Send, Shield
 import { useHayya } from "@/store/useHayya";
 import { aliasFor } from "@/lib/events/alias";
 import { canJoinChat, canManageEvent } from "@/lib/events/access";
+import { chatAccess } from "@/store/demoSlice";
 import { DEMO_NOW, cx, fmtDate, fmtTime } from "@/lib/format";
 import { tx } from "@/lib/i18n";
 import { Photo } from "@/components/ui/Photo";
@@ -47,13 +48,17 @@ function useMyChats() {
   const v = useViewer();
   const events = useHayya((s) => s.events);
   const regs = useHayya((s) => s.registrations);
+  const removed = useHayya((s) => s.chatRemoved);
+  const added = useHayya((s) => s.chatAdded);
   return useMemo(
     () =>
       events.filter((e) => {
+        if ((removed[e.id] ?? []).includes(v.userId)) return false;
+        if ((added[e.id] ?? []).includes(v.userId)) return true;
         const registered = regs.some((r) => r.eventId === e.id && r.userId === v.userId && r.status !== "Cancelled");
         return (registered || canManageEvent(v, e)) && canJoinChat(v, e, registered) && (e.status === "Published" || e.status === "Completed");
       }),
-    [events, regs, v],
+    [events, regs, v, removed, added],
   );
 }
 
@@ -150,7 +155,9 @@ export function ChatRoom() {
   const endRef = useRef<HTMLDivElement>(null);
 
   const msgs = useMemo(() => visibleMessages(chat, eventId, blocks), [chat, eventId, blocks]);
-  const allowed = !!event && canJoinChat(v, event, !!reg) && (event.status === "Published" || event.status === "Completed");
+  const access = useHayya((s) => chatAccess(s, eventId, v.userId));
+  const allowed = access !== "removed" && (access === "added" || (!!event && canJoinChat(v, event, !!reg) && (event.status === "Published" || event.status === "Completed")));
+  const closed = access === "closed";
 
   useEffect(() => {
     if (!allowed) return;
@@ -163,8 +170,8 @@ export function ChatRoom() {
       <div className={cx(pageClass, "max-w-3xl")}>
         <EmptyState
           icon={<MessagesSquare className="h-5 w-5" />}
-          title={tx("This chat is for people going to the event")}
-          body={tx("RSVP to join.")}
+          title={access === "removed" ? tx("A moderator removed you from this chat") : tx("This chat is for people going to the event")}
+          body={access === "removed" ? tx("You can still go to the event.") : tx("RSVP to join.")}
           action={event ? <LinkButton href={`/events/${event.id}`} variant="dark">{tx("Open the event")}</LinkButton> : <LinkButton href="/chats">{tx("Back to chats")}</LinkButton>}
         />
       </div>
@@ -217,7 +224,9 @@ export function ChatRoom() {
       </div>
 
       <div className="border-t border-line bg-white px-3 py-3 sm:rounded-b-2xl sm:border">
-        {ended && !manages ? (
+        {closed ? (
+          <p className="text-center text-sm text-ink-3">{tx("A moderator closed this chat. It's read-only.")}</p>
+        ) : ended && !manages ? (
           <p className="text-center text-sm text-ink-3">{tx("This event has ended. The chat is read-only.")}</p>
         ) : (
           <form

@@ -19,6 +19,29 @@ export interface OrganiserRequest {
   reviewedAt?: string;
   /** A short reason a moderator gives when declining. */
   note?: string;
+  /** The full application (no contact details: those stay private on the server for real accounts). */
+  details?: OrganiserDetails;
+}
+
+export interface OrganiserDetails {
+  publicName: string;
+  emirate: string;
+  area: string;
+  intro: string;
+  experience: string;
+  eventTypes: string[];
+  why: string;
+  supporting: string;
+}
+
+const DETAIL_TEXT: [keyof OrganiserDetails, number][] = [["publicName", 40], ["emirate", 40], ["area", 40], ["intro", 600], ["experience", 600], ["why", 600], ["supporting", 600]];
+
+function isValidDetails(d: unknown): d is OrganiserDetails {
+  const o = d as Record<string, unknown> | null;
+  if (!o || typeof o !== "object") return false;
+  if (!Object.keys(o).every((k) => k === "eventTypes" || DETAIL_TEXT.some(([x]) => x === k))) return false;
+  if (!DETAIL_TEXT.every(([k, max]) => typeof o[k] === "string" && (o[k] as string).length <= max)) return false;
+  return Array.isArray(o.eventTypes) && o.eventTypes.length <= 12 && o.eventTypes.every((t) => typeof t === "string" && t.length <= 40);
 }
 
 export const ABOUT_MIN = 20;
@@ -46,7 +69,7 @@ export const requestOf = (list: OrganiserRequest[], userId: string | null | unde
 export const isApprovedOrganiser = (list: OrganiserRequest[], userId: string | null | undefined) => requestOf(list, userId)?.status === "Approved";
 
 const STATUSES: OrganiserStatus[] = ["Pending", "Approved", "Declined"];
-const KEYS = ["id", "userId", "name", "area", "about", "status", "at", "reviewedAt", "note"];
+const KEYS = ["id", "userId", "name", "area", "about", "status", "at", "reviewedAt", "note", "details"];
 
 /** A shared request record is well formed (checked by the server before it stores one). */
 export function isValidRequest(d: unknown): d is OrganiserRequest {
@@ -54,7 +77,8 @@ export function isValidRequest(d: unknown): d is OrganiserRequest {
   return (
     !!r &&
     typeof r.userId === "string" &&
-    /^u-[0-9a-f-]{36}$/.test(r.userId) &&
+    // personal accounts, or the fixed demo personas (u-layla)
+    /^u-(?:[0-9a-f-]{36}|[a-z]{2,20})$/.test(r.userId) &&
     r.id === requestId(r.userId) &&
     typeof r.name === "string" &&
     r.name.trim().length >= 2 &&
@@ -66,6 +90,7 @@ export function isValidRequest(d: unknown): d is OrganiserRequest {
     typeof r.at === "string" &&
     (r.reviewedAt === undefined || typeof r.reviewedAt === "string") &&
     (r.note === undefined || (typeof r.note === "string" && r.note.length <= NOTE_MAX)) &&
+    (r.details === undefined || isValidDetails(r.details)) &&
     Object.keys(r).every((k) => KEYS.includes(k))
   );
 }

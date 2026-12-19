@@ -1,5 +1,7 @@
 "use client";
 
+import { DemoBusinesses } from "./DemoModeration";
+import { useModMode } from "./kit";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
@@ -27,7 +29,7 @@ interface Application {
 type Filter = "new" | "under_review" | "changes_requested" | "approved" | "rejected" | "all";
 
 /** Business applications, by where they are in review. */
-export function BusinessQueue() {
+function ServerBusinessQueue() {
   const { isAdmin } = useAdmin();
   const { data, error } = useApiData<{ applications: Application[] }>(isAdmin ? "/api/admin/businesses" : null);
   const [filter, setFilter] = useState<Filter>("new");
@@ -86,3 +88,8 @@ export function BusinessQueue() {
 }
 
 const match = (s: BusinessStatus, f: Filter) => (f === "all" ? s !== "draft" : f === "new" ? s === "submitted" : s === f);
+
+export function BusinessQueue() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoBusinesses /> : <ServerBusinessQueue />;
+}

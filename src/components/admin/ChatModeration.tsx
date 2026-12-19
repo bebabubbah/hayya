@@ -1,5 +1,8 @@
 "use client";
 
+
+import { DemoChatCase, DemoChats } from "./DemoModeration";
+import { useModMode } from "./kit";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -35,7 +38,7 @@ const STATUS_LABEL = { active: "Active", restricted: "Paused", closed: "Closed" 
  * Conversations a moderator may open: ones someone reported, and official or announcement conversations.
  * Private conversations nobody reported are never listed.
  */
-export function ChatQueue() {
+function ServerChatQueue() {
   const { isAdmin } = useAdmin();
   const params = useSearchParams();
   const { data, error } = useApiData<{ conversations: ConvRow[] }>(isAdmin ? "/api/admin/chats" : null);
@@ -240,7 +243,7 @@ type Ask =
   | { action: "resolve_report"; reportId: string; outcome: "resolved" | "dismissed"; title: string };
 
 /** One conversation, its reports and every moderation tool. */
-export function ChatCase() {
+function ServerChatCase() {
   const { id } = useParams<{ id: string }>();
   const { isAdmin } = useAdmin();
   const { data, error, reload } = useApiData<Case>(isAdmin ? `/api/admin/chats/${id}` : null);
@@ -412,4 +415,15 @@ export function ChatCase() {
       />
     </ModPage>
   );
+}
+
+export function ChatQueue() {
+  const mode = useModMode();
+  const params = useSearchParams();
+  return mode === "demo" ? <DemoChats contact={params.get("contact") ?? ""} initialTab={params.get("tab") ?? ""} /> : <ServerChatQueue />;
+}
+
+export function ChatCase() {
+  const mode = useModMode();
+  return mode === "demo" ? <DemoChatCase /> : <ServerChatCase />;
 }
