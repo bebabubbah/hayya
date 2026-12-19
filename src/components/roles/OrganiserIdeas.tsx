@@ -114,7 +114,7 @@ export function CommunityIdeas() {
       ) : !ideas ? (
         <div className="skeleton h-28 rounded-2xl" />
       ) : ideas.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line-strong bg-white p-5 text-[13.5px] text-ink-2">{tx("No ideas yet. When residents suggest events and a moderator approves them, they show up here.")}</p>
+        <p className="rounded-2xl border border-dashed border-line-strong bg-white p-5 text-[13.5px] text-ink-2">{tx("No ideas yet.")}</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-3">
           {ideas.slice(0, 3).map((i) => (
@@ -149,14 +149,14 @@ export function HomeIdeas() {
       {!ideas ? (
         <div className="skeleton mt-3 h-20 rounded-2xl" />
       ) : list.length === 0 ? (
-        <p className="mt-3 text-[13.5px] text-ink-2">{tx("No ideas yet. When residents suggest events and a moderator approves them, they show up here.")}</p>
+        <p className="mt-3 text-[13.5px] text-ink-2">{tx("No ideas yet.")}</p>
       ) : (
         <ul className="mt-3 grid gap-2 md:grid-cols-3">
           {list.map((i) => (
             <li key={i.id}>
               <Link href={`/organise/ideas/${i.id}`} className="flex h-full flex-col rounded-2xl bg-white p-3 shadow-card hover:ring-1 hover:ring-line-strong">
                 <span className="text-[12px] font-semibold text-saffron-500">{tx(i.category)}</span>
-                <span className="mt-0.5 line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{i.title}</span>
+                <span className="mt-0.5 line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{tx(i.title)}</span>
                 <span className="mt-auto pt-1 text-[12px] text-ink-3">{where(i)}</span>
               </Link>
             </li>
@@ -175,8 +175,8 @@ function IdeaTile({ i }: { i: Idea }) {
         {i.saved && <BookmarkCheck className="h-4 w-4 text-terra-600" aria-label={tx("Saved")} />}
         {i.considering && <Badge tone="olive">{tx("You're considering it")}</Badge>}
       </div>
-      <p className="mt-2 font-semibold leading-tight text-ink">{i.title}</p>
-      <p className="user-text mt-1 line-clamp-2 text-[13px] text-ink-2">{i.description}</p>
+      <p className="mt-2 font-semibold leading-tight text-ink">{tx(i.title)}</p>
+      <p className="user-text mt-1 line-clamp-2 text-[13px] text-ink-2">{tx(i.description)}</p>
       <p className="mt-auto pt-2 text-[12px] text-ink-3">
         {where(i)}
         {i.consideringCount > 0 && ` · ${tx("{v0} considering", { v0: i.consideringCount })}`}
@@ -202,7 +202,7 @@ export function IdeasBrowser() {
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {tx("Organise")}
       </Link>
       <h1 className="type-page">{tx("Ideas from the community")}</h1>
-      <p className="mb-5 mt-1.5 max-w-2xl text-[13.5px] text-ink-2">{tx("Residents suggest events anonymously and a moderator checks each one. Pick one up, or save it for later.")}</p>
+      <div className="mb-5" />
       {!ready ? (
         <div className="skeleton h-60 rounded-2xl" />
       ) : !allowed ? (
@@ -294,12 +294,12 @@ export function IdeaDetail() {
               {where(i)} · {tx("suggested {v0}", { v0: fmtDate(`${i.submittedOn}T12:00:00+04:00`) })}
             </span>
           </div>
-          <h1 className="type-page mt-2">{i.title}</h1>
-          <p className="user-text mt-3 whitespace-pre-line text-[15px] text-ink">{i.description}</p>
+          <h1 className="type-page mt-2">{tx(i.title)}</h1>
+          <p className="user-text mt-3 whitespace-pre-line text-[15px] text-ink">{tx(i.description)}</p>
           {i.details && <p className="user-text mt-3 whitespace-pre-line text-[14px] text-ink-2">{i.details}</p>}
           <p className="mt-4 flex items-center gap-2 rounded-xl bg-sand-50 p-3 text-[13px] text-ink-2">
             <Users className="h-4 w-4 shrink-0 text-ink-3" />
-            {i.consideringCount === 0 ? tx("No organiser has picked this up yet.") : i.considering && i.consideringCount === 1 ? tx("Only you are considering this so far.") : tx("{v0} organisers are considering this. Check you're not planning the same event, or team up.", { v0: i.consideringCount })}
+            {i.consideringCount === 0 ? tx("No organiser has picked this up yet.") : i.considering && i.consideringCount === 1 ? tx("Only you are considering this so far.") : i.consideringCount === 1 ? tx("1 organiser is considering this.") : tx("{v0} organisers are considering this.", { v0: i.consideringCount })}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button icon={<Sparkles className="h-4 w-4" />} onClick={start}>
@@ -318,7 +318,6 @@ export function IdeaDetail() {
               <Flag className="h-4 w-4" /> {tx("Report")}
             </button>}
           </div>
-          <p className="mt-3 text-[12px] text-ink-3">{tx("Starting a plan opens the Organise an event page with this idea filled in. Nothing is published until you submit it.")}</p>
         </article>
       )}
       <ReportDialog open={reporting} title="Report this idea" onClose={() => setReporting(false)} send={(reason, details) => api(`/api/ideas/${id}/report`, { body: { reason: details ? `${reason}: ${details}` : reason } })} />

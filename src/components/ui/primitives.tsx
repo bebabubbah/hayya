@@ -56,7 +56,6 @@ export function Card({ className, children, ...rest }: ComponentProps<"div">) {
 
 export function SectionHeader({
   title,
-  description,
   href,
   action,
   className,
@@ -72,7 +71,6 @@ export function SectionHeader({
     <div className={cx("mb-4 flex items-end justify-between gap-4", className)}>
       <div className="min-w-0">
         <h2 className="type-section">{title}</h2>
-        {description && <p className="mt-1 max-w-2xl text-[12.5px] text-ink-3">{description}</p>}
       </div>
       {action}
       {href && !action && (
@@ -153,12 +151,12 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: { t
   );
 }
 
-export function PageHeader({ title, description, actions, className }: { eyebrow?: string; title: ReactNode; description?: ReactNode; actions?: ReactNode; className?: string }) {
+// Headings only: the app keeps page and section headers short, so `description` is accepted but not shown.
+export function PageHeader({ title, actions, className }: { eyebrow?: string; title: ReactNode; description?: ReactNode; actions?: ReactNode; className?: string }) {
   return (
     <div className={cx("mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         <h1 className="type-page">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-[13px] text-ink-3">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>

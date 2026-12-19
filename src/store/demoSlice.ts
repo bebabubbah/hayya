@@ -6,6 +6,7 @@ import { checkIdea, checkQuest, type IdeaInput, type IdeaStatus, type QuestInput
 import { newId } from "@/lib/ids";
 import { userById } from "@/data/users";
 import { viewerFor } from "./eventsSlice";
+import { seedDemoLog, seedIdeas } from "@/data/demoSeeds";
 
 export interface DemoLogEntry {
   id: string;
@@ -43,6 +44,8 @@ export interface DemoState {
   /** eventId → people a moderator added to that chat. */
   chatAdded: Record<string, string[]>;
   localIdeas: LocalIdea[];
+  /** The sample weekly quests were added (they need today's date, so they're added in the browser). */
+  questsSeeded: boolean;
 }
 
 export type QuestSave = { ok: true } | { ok: false; errors: Record<string, string> };
@@ -56,6 +59,8 @@ export interface DemoActions {
   submitLocalIdea: (input: IdeaInput) => { ok: true } | { ok: false; errors: Record<string, string> };
   moderateLocalIdea: (id: string, status: IdeaStatus, note?: string) => void;
   markLocalIdea: (id: string, key: "considering" | "saved") => void;
+  /** Adds two sample quests running this week, once. */
+  seedDemoQuests: () => void;
 }
 
 interface Host extends DemoState {
@@ -69,7 +74,7 @@ type Get = () => Host;
 
 const nowISO = () => new Date().toISOString();
 
-export const demoInitial = (): DemoState => ({ demoLog: [], demoQuests: [], chatClosed: [], chatRemoved: {}, chatAdded: {}, localIdeas: [] });
+export const demoInitial = (): DemoState => ({ demoLog: seedDemoLog, demoQuests: [], chatClosed: [], chatRemoved: {}, chatAdded: {}, localIdeas: seedIdeas, questsSeeded: false });
 
 /** Whether a moderator let this person into (or out of) an event chat. null: no moderator decision. */
 export function chatAccess(s: Pick<DemoState, "chatClosed" | "chatRemoved" | "chatAdded">, eventId: string, userId: string): "closed" | "removed" | "added" | null {
@@ -164,6 +169,17 @@ export function demoActions(set: Set, get: Get): DemoActions {
           ? { kind: "system", title: "Your idea is visible to organisers", body: idea.title, href: "/ideas" }
           : { kind: "system", title: "Your idea wasn't published", body: note?.trim() || idea.title, href: "/ideas" },
       );
+    },
+
+    seedDemoQuests: () => {
+      if (get().questsSeeded) return;
+      const day = (n: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(new Date(Date.now() + n * 86_400_000));
+      const at = nowISO();
+      const q = (id: string, title: string, description: string, activity: DemoQuest["activity"], target: number, points: number): DemoQuest => ({ id, title, description, activity, target, points, startsOn: day(-2), endsOn: day(5), status: "published", createdAt: at, updatedAt: at });
+      set((s) => ({
+        questsSeeded: true,
+        demoQuests: [q("dq-seed-1", "Weekend explorer", "Save three new places on the map this week.", "places", 3, 150), q("dq-seed-2", "Support local makers", "Open two home-business storefronts in the marketplace.", "businesses", 2, 100), ...s.demoQuests],
+      }));
     },
 
     markLocalIdea: (id, key) => {

@@ -315,7 +315,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {tx("Profile")}
       </Link>
       <h1 className="type-page">{tx("Become an organiser")}</h1>
-      <p className="mb-5 mt-1.5 text-[13.5px] text-ink-2">{tx("Organisers create events on Hayya. A moderator reads your answers first. You keep your resident account either way.")}</p>
+      <p className="mb-5 mt-1.5 text-[13.5px] text-ink-2">{tx("A moderator reads your answers first.")}</p>
       {children}
     </div>
   );

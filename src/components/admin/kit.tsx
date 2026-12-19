@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Award, ChevronLeft, Flag, History, Info, LayoutDashboard, MessagesSquare, ShieldCheck, Sparkles, Store, UsersRound, type LucideIcon } from "lucide-react";
+import { Award, ChevronLeft, Flag, History, LayoutDashboard, MessagesSquare, ShieldCheck, Sparkles, Store, UsersRound, type LucideIcon } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { Photo } from "@/components/ui/Photo";
 import { api, useAccount } from "@/lib/platform";
@@ -166,7 +166,7 @@ const HERO_IMAGE: Record<string, string> = {
 };
 
 /** Page frame for the moderation pages: a photo header like the rest of Hayya, the sections, and a gate. */
-export function ModPage({ title, description, back, actions, children }: { title: string; description?: string; back?: { href: string; label: string }; actions?: ReactNode; children: ReactNode }) {
+export function ModPage({ title, back, actions, children }: { title: string; description?: string; back?: { href: string; label: string }; actions?: ReactNode; children: ReactNode }) {
   const mode = useModMode();
   const pathname = usePathname() ?? "/admin";
   return (
@@ -179,7 +179,6 @@ export function ModPage({ title, description, back, actions, children }: { title
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <h1 className="type-page">{tx(title)}</h1>
-              {description && <p className="mt-1.5 max-w-2xl text-[13px] text-ink-3">{tx(description)}</p>}
             </div>
             {actions}
           </div>
@@ -194,19 +193,12 @@ export function ModPage({ title, description, back, actions, children }: { title
                 <ShieldCheck className="h-4 w-4" /> {tx("Moderation")}
               </p>
               <h1 className="mt-1 font-display text-[26px] font-bold leading-tight sm:text-[34px]">{tx(title)}</h1>
-              {description && <p className="mt-1.5 text-[13.5px] text-white/80 sm:text-[14.5px]">{tx(description)}</p>}
             </div>
             {actions && <div className="[&_button]:shadow-card">{actions}</div>}
           </div>
         </section>
       )}
       {!back && <ModNav />}
-      {mode === "demo" && (
-        <p className="mb-5 flex items-start gap-2 rounded-xl bg-saffron-50 px-3 py-2 text-[12.5px] text-ink-2">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-saffron-500" />
-          {tx("Demo world: these are the demo personas' submissions. Your decisions are saved with the demo world on this device.")}
-        </p>
-      )}
       {mode === "loading" ? <div className="skeleton h-48 rounded-2xl" /> : mode === "none" ? <ModeratorsOnly /> : children}
     </div>
   );

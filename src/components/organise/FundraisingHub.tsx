@@ -22,7 +22,9 @@ export function FundraisingHub() {
   const router = useRouter();
   const mine = useMyEvents();
   const active = mine.filter((e) => e.status !== "Completed");
-  const selected = active.find((e) => e.id === sp.get("event")) ?? active[0];
+  const budgetItems = useHayya((s) => s.budgetItems);
+  // Without a chosen event, open the one that already has a budget.
+  const selected = active.find((e) => e.id === sp.get("event")) ?? active.find((e) => budgetItems.some((b) => b.eventId === e.id)) ?? active[0];
   const all = useHayya((s) => s.collaborations);
   const sid = selected?.id;
   const proposals = sid ? all.filter((c) => c.eventId === sid && !["Suggested", "Saved", "Dismissed"].includes(c.status)) : [];

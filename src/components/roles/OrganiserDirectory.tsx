@@ -77,7 +77,7 @@ export function OrganiserDirectory() {
   return (
     <div className={cx(pageClass, "pb-24")}>
       <h1 className="type-page">{tx("Organisers")}</h1>
-      <p className="mb-5 mt-1.5 max-w-2xl text-[13.5px] text-ink-2">{tx("People approved to run events on Hayya. Organisers can follow each other and send messages.")}</p>
+      <div className="mb-5" />
       {demoFollowing && (
         <Tabs
           className="mb-4"

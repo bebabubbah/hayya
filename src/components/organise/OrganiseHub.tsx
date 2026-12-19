@@ -103,7 +103,7 @@ export function OrganiseHub() {
                   <li key={d.id} className="flex items-center gap-3 px-4 py-3">
                     <FilePenLine className="h-4 w-4 shrink-0 text-ink-3" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{d.form.title || tx("Untitled event")}</span>
+                      <span className="block truncate font-semibold">{d.form.title ? tx(d.form.title) : tx("Untitled event")}</span>
                       <span className="text-[12px] text-ink-3">{tx("Step {v0} of 6 · saved {v1}", { v0: d.step + 1, v1: timeAgo(d.updatedAt) })}</span>
                     </span>
                     <LinkButton href={`/organise/new?draft=${d.id}`} size="sm" variant="secondary">
@@ -156,7 +156,6 @@ function OrganiseHeader() {
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="type-page">{tx("Organise")}</h1>
-        <p className="mt-1 text-[13.5px] text-ink-2">{tx("Plan events, budgets and partners, and see what the community wants.")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <LinkButton href="/organisers" variant="ghost" icon={<Users className="h-4 w-4" />}>
@@ -179,7 +178,6 @@ function ResidentOrganise() {
     <div className={pageClass}>
       <div className="mb-6">
         <h1 className="type-page">{tx("Organise")}</h1>
-        <p className="mt-1 max-w-2xl text-[13.5px] text-ink-2">{tx("Want to run events yourself? Apply to become an organiser. Or suggest an idea and let organisers pick it up.")}</p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <OrganiserCard className="h-full" />
@@ -190,7 +188,6 @@ function ResidentOrganise() {
             <p className="flex items-center gap-2 text-[14.5px] font-semibold">
               <Lightbulb className="h-5 w-5 text-saffron-100" /> {tx("Suggest an event idea")}
             </p>
-            <p className="mt-1 max-w-md text-[13.5px] text-white/85">{tx("Anonymous: organisers see the idea, never your name or account. A moderator checks it first.")}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <LinkButton href="/ideas/new">{tx("Suggest an idea")}</LinkButton>
               <Link href="/ideas" className="inline-flex h-10 items-center rounded-full px-3 text-[13.5px] font-semibold text-white/90 hover:text-white">
@@ -228,7 +225,6 @@ function IdeaHero() {
       <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-night-900/10 rtl:bg-gradient-to-l" />
       <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
         <h2 className="font-display text-[28px] font-bold leading-[1.1] sm:text-[36px]">{tx("Have an idea?")}</h2>
-        <p className="mt-2 max-w-md text-[15px] text-white/85 sm:text-[16px]">{tx("Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.")}</p>
         <form
           data-tour="idea-box"
           className="mt-6 flex flex-col gap-2 sm:flex-row"

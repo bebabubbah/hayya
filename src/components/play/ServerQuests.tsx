@@ -24,6 +24,8 @@ export function ServerQuests() {
   const activity = useHayya((s) => s.activity);
   const claims = useHayya((s) => s.questClaims);
   const claim = useHayya((s) => s.claimServerQuest);
+  const seed = useHayya((s) => s.seedDemoQuests);
+  useEffect(() => seed(), [seed]);
   useEffect(() => {
     api<{ quests: QuestLike[] }>("/api/quests")
       .then((r) => setList(r.quests))
@@ -45,8 +47,8 @@ export function ServerQuests() {
               <div className="flex items-start gap-3">
                 <span className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-2xl", claimed ? "bg-olive-500 text-white" : "bg-saffron-50 text-saffron-500")}>{claimed ? <Check className="h-5 w-5" /> : <Glyph name={a.glyph} className="h-5 w-5" />}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold leading-snug">{q.title}</p>
-                  <p className="user-text text-[13px] text-ink-2">{q.description}</p>
+                  <p className="font-semibold leading-snug">{tx(q.title)}</p>
+                  <p className="user-text text-[13px] text-ink-2">{tx(q.description)}</p>
                   <p className="mt-0.5 text-[11.5px] text-ink-3">
                     {fmtDate(`${q.startsOn}T12:00:00+04:00`)} – {fmtDate(`${q.endsOn}T12:00:00+04:00`)}
                   </p>

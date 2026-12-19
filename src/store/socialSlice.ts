@@ -29,6 +29,7 @@ import {
 import { businessById } from "@/data/businesses";
 import { businessOwnerId, userById } from "@/data/users";
 import { roleOfUser, viewerFor } from "./eventsSlice";
+import { seedDms, seedDmThreads, seedOrganiserRequests, seedFollows } from "@/data/demoSeeds";
 
 export interface SocialState {
   profiles: PublicProfile[];
@@ -74,7 +75,7 @@ type Get = () => Host;
 
 const nowISO = () => new Date().toISOString();
 
-export const socialInitial = (): SocialState => ({ profiles: [], follows: [], dmThreads: [], dms: [], dmReports: [], organiserRequests: [], dmRead: {} });
+export const socialInitial = (): SocialState => ({ profiles: [], follows: seedFollows, dmThreads: seedDmThreads, dms: seedDms, dmReports: [], organiserRequests: seedOrganiserRequests, dmRead: {} });
 
 /** Display name of a follow or message target. */
 export function targetName(type: FollowTarget, targetId: string) {

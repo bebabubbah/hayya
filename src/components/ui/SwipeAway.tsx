@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useDismissed } from "@/components/roles/useDismissed";
+import { useHayya } from "@/store/useHayya";
 import { cx } from "@/lib/format";
 import { tx } from "@/lib/i18n";
 
@@ -11,7 +12,9 @@ import { tx } from "@/lib/i18n";
  * Once removed it stays removed (saved per account, or on this device for demo personas).
  */
 export function SwipeAway({ id, className, dark = true, children }: { id: string; className?: string; dark?: boolean; children: ReactNode }) {
-  const [dismissed, setDismissed] = useDismissed(id);
+  // each demo persona keeps its own choice on a shared device
+  const role = useHayya((s) => s.role);
+  const [dismissed, setDismissed] = useDismissed(`${id}:${role}`);
   const [drag, setDrag] = useState({ x: 0, dragging: false });
   const start = useRef<{ x: number; y: number } | null>(null);
   if (dismissed === null || dismissed) return null;

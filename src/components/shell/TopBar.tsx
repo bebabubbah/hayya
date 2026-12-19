@@ -13,7 +13,6 @@ import type { Area } from "@/lib/types";
 import { cx } from "@/lib/format";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { LangSwitch } from "./LangSwitch";
-import { SyncBadge } from "./SyncBadge";
 import { tx, useT } from "@/lib/i18n";
 import { EMIRATE_IDS, emirateOfArea, isEmirate, type Emirate } from "@/data/uae";
 
@@ -136,7 +135,6 @@ export function TopBar({ onSwitchRole }: { onSwitchRole: () => void }) {
               <span className="absolute -end-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-terra-500 px-1 text-[10px] font-bold text-white">{cartCount}</span>
             )}
           </Link>
-          <SyncBadge />
           <LangSwitch className="hidden sm:inline-flex" />
           <NotificationsMenu />
           <button type="button" onClick={onSwitchRole} className="hidden items-center gap-2 rounded-xl py-1 ps-1 pe-2 hover:bg-sand-100 sm:flex" aria-label={t("shell.switchDemoRole")}>

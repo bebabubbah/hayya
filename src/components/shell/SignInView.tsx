@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, Loader2, Sparkles } from "lucide-react";
+import { ChevronLeft, Loader2 } from "lucide-react";
 import { Mark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea, Toggle } from "@/components/ui/Field";
@@ -247,7 +247,7 @@ export function SignInView() {
           </Button>
         </form>
         <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-          <span className="italic">{tx("Demo")}</span> · {tx("Your account is kept on this device. Only your name and where you live are shared, so others can see who follows them or writes to them.")}
+          {tx("Your account is kept on this device.")}
         </p>
       </>
     );
@@ -318,11 +318,8 @@ export function SignInView() {
         </ul>
 
         <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
-          <span className="italic">{tx("Demo")}</span> · {tx("Demo accounts accept any password and stay on this device. Accounts you create are real Hayya accounts.")}
+          {tx("Demo accounts accept any password.")}
         </p>
-        <Link href="/journey" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-2 hover:text-ink">
-          <Sparkles className="h-3.5 w-3.5 text-saffron-500" /> {tx("Take the Sand to Stars tour")}
-        </Link>
       </>
     );
   }

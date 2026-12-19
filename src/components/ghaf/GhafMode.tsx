@@ -656,7 +656,6 @@ function LeafPanel({ c, onClose }: { c: Contribution; onClose: () => void }) {
         </span>
         {t("ghaf.communityLeaf")} · {t(b.label)}
       </p>
-      {c.sample && <p className="mt-2 text-[11px] italic text-white/60">{tx("Demo")}</p>}
       <h2 lang={c.lang} dir={c.lang === "ar" ? "rtl" : "ltr"} className="mt-2 pe-8 text-start font-display font-semibold text-[22px] leading-snug">
         {tx(c.title)}
       </h2>

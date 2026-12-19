@@ -11,10 +11,8 @@ import { levelFor } from "@/data/play";
 import { aed, fmtDate, timeAgo } from "@/lib/format";
 import { Avatar, Badge, EmptyState, SectionHeader, Tabs, pageClass } from "@/components/ui/primitives";
 import { Button, LinkButton } from "@/components/ui/Button";
-import { toast } from "@/components/ui/Toast";
 import { startTour } from "@/components/shell/Tour";
 import { LangSwitch } from "@/components/shell/LangSwitch";
-import { resetTips } from "@/components/ui/SectionTip";
 import { DemoTag, StatusPill, TrustBadge } from "@/components/ui/trust";
 import { EventCard, PlaceCard, ProductCard, BusinessCard } from "@/components/cards/cards";
 import { ProfileCompanion } from "@/components/ghaf/ProfileCompanion";
@@ -168,15 +166,6 @@ export function ProfileView() {
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" icon={<Compass className="h-4 w-4" />} onClick={startTour}>
             {tx("Take the tour")}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              resetTips();
-              toast(tx("Tips will show again"));
-            }}
-          >
-            {tx("Show page tips again")}
           </Button>
           <LangSwitch />
         </div>

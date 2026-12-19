@@ -79,8 +79,11 @@ export function ProvenanceTag({ provenance, approximate, className }: { provenan
   return <DemoTag pill className={className} label={approximate ? "Demo data · approx. pin" : "Demo data"} />;
 }
 
-/** The one demo marker used across the app: a small italic "Demo". The label is kept as a hover title. `pill` adds a light backing for use on photos. */
+/** The one demo marker used across the app: a small italic "Demo". The label is kept as a hover title. `pill` adds a light backing for use on photos.
+ * Hidden for now: the owner wants the demo to read as a finished app. Flip SHOW_DEMO_TAGS to bring the markers back. */
+const SHOW_DEMO_TAGS = false;
 export function DemoTag({ className, label, pill }: { className?: string; label?: string; pill?: boolean }) {
+  if (!SHOW_DEMO_TAGS) return null;
   return (
     <span className={cx("text-[11px] font-normal italic text-ink-3", pill && "rounded-full bg-white/90 px-2 py-0.5 text-ink-2", className)} title={label ? tx(label) : undefined}>
       {tx("Demo")}

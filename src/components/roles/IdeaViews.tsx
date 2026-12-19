@@ -56,7 +56,7 @@ function SignInFirst() {
 const Anonymous = () => (
   <p className="flex items-start gap-2 rounded-xl bg-olive-50 p-3 text-[13px] text-ink-2">
     <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-olive-600" />
-    {tx("Anonymous: organisers see the idea, never your name or account. A moderator checks it first.")}
+    {tx("Anonymous. A moderator checks it first.")}
   </p>
 );
 
@@ -81,7 +81,6 @@ export function MyIdeas() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="type-page">{tx("Your event ideas")}</h1>
-          <p className="mt-1.5 text-[13.5px] text-ink-2">{tx("Ideas you suggested for organisers to pick up.")}</p>
         </div>
         <LinkButton href="/ideas/new" icon={<Plus className="h-4 w-4" />}>
           {tx("Suggest an idea")}
@@ -103,8 +102,8 @@ export function MyIdeas() {
                 <Badge tone={TONE[i.status]}>{tx(IDEA_STATUS_LABEL[i.status])}</Badge>
                 <Badge>{tx(i.category)}</Badge>
               </div>
-              <p className="mt-1.5 font-semibold text-ink">{i.title}</p>
-              <p className="user-text mt-0.5 line-clamp-3 text-[13.5px] text-ink-2">{i.description}</p>
+              <p className="mt-1.5 font-semibold text-ink">{tx(i.title)}</p>
+              <p className="user-text mt-0.5 line-clamp-3 text-[13.5px] text-ink-2">{tx(i.description)}</p>
               <p className="mt-1.5 text-[12px] text-ink-3">
                 {[i.area && tx(i.area), tx(i.emirate)].filter(Boolean).join(", ")}
                 {i.status === "approved" && i.consideringCount > 0 && ` · ${tx("{v0} organisers are considering it", { v0: i.consideringCount })}`}
@@ -163,7 +162,7 @@ export function SuggestIdea() {
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {tx("Your event ideas")}
       </Link>
       <h1 className="type-page">{tx("Suggest an idea")}</h1>
-      <p className="mb-4 mt-1.5 text-[13.5px] text-ink-2">{tx("An event you'd like to see. Organisers looking for ideas can pick it up.")}</p>
+      <div className="mb-4" />
       {!ready ? (
         <div className="skeleton h-80 rounded-2xl" />
       ) : !account && !demo ? (

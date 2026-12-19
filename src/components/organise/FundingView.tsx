@@ -18,7 +18,6 @@ import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { useMe } from "@/components/shell/useMe";
 import { useMyEvents } from "./OrganiseHub";
-import { SectionTip } from "@/components/ui/SectionTip";
 
 type Tab = "assistant" | "all" | "saved" | "how";
 type Need = FundingInput["needs"][number];
@@ -62,17 +61,13 @@ export function FundingView() {
       <div data-tour="funding" className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
           <h1 className="type-page">{tx("Funding and support")}</h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">{tx("Find who could support your event, check if you can apply, and get a request ready to send.")}</p>
         </div>
       </div>
       <p className="mt-3 flex max-w-3xl items-start gap-2 rounded-xl bg-sand-50 px-3 py-2 text-[12.5px] text-ink-2">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-saffron-500" />
-        <span>{tx("Real organisations from their official websites, checked on {v0}. Hayya has no partnership with them and sends nothing for you. Always confirm details on the official site.", { v0: CHECKED })}</span>
+        <span>{tx("Checked on {v0}. Confirm details on each official site.", { v0: CHECKED })}</span>
       </p>
 
-      <SectionTip id="funding" title="How this works" className="mt-4">
-        Describe your event and how you could apply. Hayya lists who could help, says when you need a licensed partner, and drafts a message you send yourself.
-      </SectionTip>
       <Tabs
         className="mt-6"
         value={tab}
@@ -316,7 +311,6 @@ function Understanding({ r }: { r: Assessment }) {
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[12px] text-ink-3">{tx("Matched by rules written for Hayya, not by an AI model. Check it and change your idea if something is wrong.")}</p>
     </Card>
   );
 }

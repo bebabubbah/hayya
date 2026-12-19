@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { BellRing, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useAccount } from "@/lib/platform";
 import { useHayya } from "@/store/useHayya";
 import type { PlatformRole } from "@/lib/roles";
@@ -39,11 +39,6 @@ export function NotificationSettings() {
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {tx("Profile")}
       </Link>
       <h1 className="type-page">{tx("Notifications")}</h1>
-      <p className="mt-1.5 flex items-start gap-2 text-[13.5px] text-ink-2">
-        <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-ink-3" />
-        {tx("Hayya notifies you inside the app, under the bell. It doesn't send emails, texts or phone alerts.")}
-      </p>
-      {!serverOn && <p className="mt-3 rounded-xl bg-sand-50 p-3 text-[12.5px] text-ink-2">{tx("You're using a demo persona, so these switches are saved on this device only.")}</p>}
       {roles.length === 0 ? (
         <div className="skeleton mt-6 h-64 rounded-2xl" />
       ) : (

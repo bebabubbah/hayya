@@ -1,7 +1,6 @@
 // Demo data for the organiser tools (budgets, support requests, registrations, announcements).
 // It belongs to the fictional demo personas and fictional demo businesses, and is labelled as demo data in the app.
-// Prices are the organiser's own estimates, not supplier quotations. There are no seeded chat messages:
-// event chats start empty and fill only with messages written in this app.
+// Prices are the organiser's own estimates, not supplier quotations. Sample chat messages live in demoSeeds.ts.
 
 import type { Announcement, BudgetItem, Commitment, EventDraft, HayyaEvent, Registration, SupportRequest } from "@/lib/types";
 

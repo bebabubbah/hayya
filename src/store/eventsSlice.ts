@@ -34,6 +34,7 @@ import { DEMO_NOW } from "@/lib/format";
 import { newId } from "@/lib/ids";
 import { getActiveAccountId } from "@/lib/identity";
 import { chatAccess, type DemoState } from "./demoSlice";
+import { seedChat, seedChatRegistrations, seedChatReports } from "@/data/demoSeeds";
 
 export interface EventsState {
   drafts: EventDraft[];
@@ -131,10 +132,10 @@ const draftSeed = seedEvents.find((e) => e.id === "ev-souq-draft");
 
 export const eventsInitial = (): EventsState => ({
   drafts: draftSeed ? [draftFromEvent(draftSeed, "u-omar", 1)] : [],
-  registrations: seedRegistrations,
+  registrations: [...seedRegistrations, ...seedChatRegistrations],
   announcements: seedAnnouncements,
-  chat: seedAnnouncements.map((a) => ({ id: `cm-${a.id}`, eventId: a.eventId, userId: a.authorId, text: a.text, at: a.at, kind: "announcement" as const })),
-  chatReports: [],
+  chat: [...seedAnnouncements.map((a) => ({ id: `cm-${a.id}`, eventId: a.eventId, userId: a.authorId, text: a.text, at: a.at, kind: "announcement" as const })), ...seedChat].sort((a, b) => a.at.localeCompare(b.at)),
+  chatReports: seedChatReports,
   chatBlocks: {},
   chatRead: {},
   budgetItems: seedBudget,

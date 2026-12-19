@@ -772,7 +772,7 @@ export const useHayya = create<State & Actions>()(
     },
     {
       name: "hayya-demo-v1",
-      version: 2,
+      version: 3,
       // v2: the old draft event became an event-draft record; registrations replace bare rsvp ids
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<State>;
@@ -781,6 +781,23 @@ export const useHayya = create<State & Actions>()(
           const rest = { ...(p as Partial<State> & { fundraisers?: unknown }) };
           delete rest.fundraisers;
           return { ...rest, ...fresh, events: (p.events ?? seedEventsList()).filter((e) => e.id !== "ev-souq-draft") } as State & Actions;
+        }
+        if (version < 3) {
+          // v3: sample activity (chats, messages, ideas, organiser requests, decisions) for devices that already had the demo world
+          const add = <T extends { id: string }>(cur: T[] | undefined, seed: T[]) => [...(cur ?? []), ...seed.filter((x) => !(cur ?? []).some((c) => c.id === x.id))];
+          const fresh = { ...eventsInitial(), ...socialInitial(), ...demoInitial() };
+          Object.assign(p, {
+            chat: add(p.chat, fresh.chat).sort((a, b) => a.at.localeCompare(b.at)),
+            chatReports: add(p.chatReports, fresh.chatReports),
+            registrations: add(p.registrations, fresh.registrations),
+            dmThreads: add(p.dmThreads, fresh.dmThreads),
+            follows: add(p.follows, fresh.follows),
+            dms: add(p.dms, fresh.dms),
+            organiserRequests: add(p.organiserRequests, fresh.organiserRequests),
+            localIdeas: add(p.localIdeas, fresh.localIdeas),
+            demoLog: add(p.demoLog, fresh.demoLog),
+            memories: add(p.memories as GhafMemory[] | undefined, seedMemories),
+          });
         }
         return p as State & Actions;
       },

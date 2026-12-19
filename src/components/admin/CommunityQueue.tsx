@@ -157,7 +157,7 @@ function useHayyaCount() {
 }
 
 function DemoNote() {
-  return <p className="mb-3 rounded-xl bg-sand-50 p-3 text-[12.5px] text-ink-2">{tx("These come from the demo world on this device. Decisions are saved with it, not on the server.")}</p>;
+  return null;
 }
 
 function List({ empty, children }: { empty: string; children: React.ReactNode[] }) {
@@ -249,11 +249,11 @@ function IdeaCard({ i, highlight, onApprove, onReject, onRemove }: { i: Idea; hi
             </Badge>
           )}
         </div>
-        <p className="mt-1.5 font-semibold leading-tight text-ink">{i.title}</p>
+        <p className="mt-1.5 font-semibold leading-tight text-ink">{tx(i.title)}</p>
         <p className="text-[12.5px] text-ink-3">
           {[i.area && tx(i.area), tx(i.emirate)].filter(Boolean).join(", ")} · {ago(i.submittedAt)}
         </p>
-        <p className="user-text mt-1.5 whitespace-pre-line text-[13.5px] text-ink-2">{i.description}</p>
+        <p className="user-text mt-1.5 whitespace-pre-line text-[13.5px] text-ink-2">{tx(i.description)}</p>
         {i.details && <p className="user-text mt-1.5 whitespace-pre-line text-[13px] text-ink-3">{i.details}</p>}
         <p className="mt-3 rounded-xl bg-sand-50 p-2.5 text-[12px] text-ink-2">
           {tx("Anonymous submitter {v0}: {v1} ideas, {v2} not published or removed.", { v0: i.submitter, v1: i.submitterIdeas, v2: i.submitterRemoved })}

@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isSignedIn } from "@/lib/session";
-import { ArrowRight, ArrowUpRight, Handshake, Lightbulb, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles, Users, HandCoins } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Lightbulb, Loader2, LocateFixed, MapPin, Plus, Search, Sparkles, HandCoins } from "lucide-react";
 import { currentUserId, useHayya } from "@/store/useHayya";
 import { LinkButton } from "@/components/ui/Button";
 import { places } from "@/data/places";
@@ -379,16 +379,17 @@ function WhatsHappening() {
 function OrganiseForRole() {
   const role = useHayya((s) => s.role);
   if (role === "admin") return null;
-  if (role === "member") return <ResidentBand />;
+  if (role === "member")
+    return (
+      <SwipeAway id="organise-idea-box">
+        <ResidentBand />
+      </SwipeAway>
+    );
   return (
     <div className="grid gap-4">
-      {role === "organiser" ? (
-        <SwipeAway id="organise-idea-box" dark={false}>
-          <OrganiseBand />
-        </SwipeAway>
-      ) : (
+      <SwipeAway id="organise-idea-box" dark={false}>
         <OrganiseBand />
-      )}
+      </SwipeAway>
       {role === "organiser" && <HomeIdeas />}
     </div>
   );
@@ -403,7 +404,6 @@ function ResidentBand() {
         <h2 id="idea-title" className="font-display text-[24px] font-bold leading-tight sm:text-[30px]">
           {tx("Wish there was an event near you?")}
         </h2>
-        <p className="mt-2 text-[14px] text-white/85">{tx("Suggest it anonymously. Organisers see the idea, never your name.")}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <LinkButton href="/ideas/new" icon={<Lightbulb className="h-4 w-4" />}>
             {tx("Suggest an idea")}
@@ -423,11 +423,6 @@ function OrganiseBand() {
   const accountId = useHayya((s) => s.accountId);
   const me = currentUserId(role, accountId);
   const draft = drafts.filter((d) => d.ownerId === me).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-  const steps = [
-    { icon: Lightbulb, title: tx("Plan it"), body: tx("Start from an idea or a template.") },
-    { icon: Handshake, title: tx("Team up with local businesses"), body: tx("Ask home businesses and farms to supply or support it.") },
-    { icon: Users, title: tx("Bring people together"), body: tx("Visitors and residents sign up and come.") },
-  ];
   return (
     <section aria-labelledby="organise-title" className="overflow-hidden rounded-[28px] border border-line bg-white shadow-card">
       <div className="grid lg:grid-cols-[1.1fr_1fr]">
@@ -438,29 +433,12 @@ function OrganiseBand() {
           <h2 id="organise-title" className="type-page">
             {tx("Have an idea? Make it happen.")}
           </h2>
-          <ol className="mt-6 grid gap-4">
-            {steps.map((st, i) => (
-              <li key={st.title} className="flex gap-3.5">
-                <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-terra-50 text-terra-600">
-                  <st.icon className="h-5 w-5" />
-                  <span className="absolute -end-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-[11px] font-bold text-ivory">{i + 1}</span>
-                </span>
-                <span>
-                  <span className="block text-[15px] font-semibold text-ink">{st.title}</span>
-                  <span className="block text-[13.5px] text-ink-2">{st.body}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-7 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             <LinkButton href="/organise/new" size="lg" variant="dark" icon={<Plus className="h-4 w-4" />}>
               {tx("Create an Event")}
             </LinkButton>
             <LinkButton href="/organise/funding" size="lg" variant="secondary" icon={<HandCoins className="h-4 w-4" />}>
               {tx("Find funding")}
-            </LinkButton>
-            <LinkButton href="/organise" size="lg" variant="ghost">
-              {tx("Explore Organising Tools")}
             </LinkButton>
           </div>
           {draft && (

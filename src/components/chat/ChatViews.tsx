@@ -20,7 +20,6 @@ import { toast } from "@/components/ui/Toast";
 import type { ChatMessage, HayyaEvent } from "@/lib/types";
 import { unreadCount, useViewer, visibleMessages } from "@/components/events/hooks";
 import { ChatRules, DmInboxList, useMyThreads } from "@/components/social/DmViews";
-import { SectionTip } from "@/components/ui/SectionTip";
 
 const NONE: string[] = [];
 
@@ -85,9 +84,6 @@ export function ChatInbox() {
         <h1 className="type-page">{tx("Chats")}</h1>
         <ChatRules />
       </div>
-      <SectionTip id="chats" title="Two kinds of chat" className="mb-6">
-        Event chats are for everyone going to an event and are anonymous, except the organiser. Messages are one-to-one and show your name. Only residents can start a message to a business.
-      </SectionTip>
       <ServerConversations />
       {threads.length > 0 && (
         <section className="mb-8">

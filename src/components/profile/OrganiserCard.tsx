@@ -59,7 +59,7 @@ export function OrganiserCard({ className }: { className?: string; compact?: boo
           <BadgeCheck className="h-5 w-5 text-olive-600" /> {tx("You're an approved organiser")}
         </p>
         <p className="mt-1 text-[13.5px] text-ink-2">
-          {asOrganiser ? tx("You're using the organiser view. Switch back any time to browse as a member.") : tx("Switch to the organiser view to submit and run events.")}
+          {asOrganiser ? tx("You're in the organiser view.") : tx("Switch to the organiser view to submit and run events.")}
         </p>
         <div className="mt-3">
           <Button
@@ -103,7 +103,7 @@ export function OrganiserCard({ className }: { className?: string; compact?: boo
   );
 }
 
-const INTRO = "Organisers create events, plan budgets, find partners and see ideas from the community. A moderator checks a short application first.";
+const INTRO = "Run your own events on Hayya.";
 
 function Card({ className, icon, title, body, link }: { className: string; icon: React.ReactNode; title: string; body: string; link: { label: string; primary?: boolean } }) {
   return (

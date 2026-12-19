@@ -819,8 +819,8 @@ function IdeaQueue() {
                 <StatusTag status={i.status} label={{ pending: "Pending", approved: "Approved", rejected: "Rejected", removed: "Removed" }[i.status]} />
                 <span className="text-[12px] text-ink-3">· {tx("Anonymous to organisers")}</span>
               </div>
-              <p className="mt-2 font-semibold text-ink">{i.title}</p>
-              <p className="user-text mt-1 text-[13.5px] text-ink-2">{i.description}</p>
+              <p className="mt-2 font-semibold text-ink">{tx(i.title)}</p>
+              <p className="user-text mt-1 text-[13.5px] text-ink-2">{tx(i.description)}</p>
               {i.details && <p className="user-text mt-1 text-[13px] text-ink-3">{i.details}</p>}
               <p className="mt-2 text-[12px] text-ink-3">
                 {[i.area && tx(i.area), tx(i.emirate)].filter(Boolean).join(", ")} · {ago(i.at)}

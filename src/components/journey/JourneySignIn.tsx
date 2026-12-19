@@ -70,7 +70,6 @@ export function JourneySignIn({ onClose, onAgain, className }: { onClose?: () =>
         })}
       </ul>
 
-      <p className="mt-4 text-[11px] italic text-white/50">{tx("Demo")}</p>
       {onAgain && (
         <button type="button" onClick={onAgain} className="mt-4 inline-flex items-center gap-2 text-[12.5px] font-semibold text-white/70 hover:text-white">
           <RotateCcw className="h-3.5 w-3.5" /> {tx("Travel again")}

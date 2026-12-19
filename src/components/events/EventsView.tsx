@@ -183,8 +183,8 @@ export function EventsView() {
       ) : (
         <>
           {featured && <Featured event={featured} />}
-          <Shelf title={tx("Today")} list={inRange("today")} empty={tx("Nothing scheduled for today.")} />
-          <Shelf title={tx("This weekend")} list={inRange("weekend")} href="/events?date=weekend" empty={tx("Nothing this weekend.")} />
+          <Shelf title={tx("Today")} list={inRange("today")} />
+          <Shelf title={tx("This weekend")} list={inRange("weekend")} href="/events?date=weekend" />
           <section className="mb-10">
             <SectionHeader title={tx("Coming up")} />
             <DayGroups events={upcoming.slice(0, 8)} />

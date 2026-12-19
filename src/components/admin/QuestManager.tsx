@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Archive, Pencil, Plus } from "lucide-react";
 import { ApiError, api } from "@/lib/platform";
 import { QUEST_ACTIVITIES, QUEST_ACTIVITY_IDS, questActive, type QuestActivity, type QuestInput, type QuestLike } from "@/lib/roles";
@@ -28,6 +28,10 @@ export function QuestManager() {
   const demoQuests = useHayya((s) => s.demoQuests);
   const saveDemo = useHayya((s) => s.saveDemoQuest);
   const setDemoStatus = useHayya((s) => s.setDemoQuestStatus);
+  const seed = useHayya((s) => s.seedDemoQuests);
+  useEffect(() => {
+    if (demo) seed();
+  }, [demo, seed]);
   const demoToday = useToday();
   const data = demo ? (demoToday ? { quests: demoQuests, today: demoToday } : null) : server.data;
   const error = demo ? "" : server.error;
@@ -90,10 +94,10 @@ export function QuestManager() {
           {groups[tab].map((q) => (
             <li key={q.id} className="flex flex-col rounded-2xl border border-line bg-white p-4">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-semibold text-ink">{q.title}</p>
+                <p className="font-semibold text-ink">{tx(q.title)}</p>
                 <StatusTag status={q.status === "published" && questActive(q, today) ? "active" : q.status} label={q.status === "published" ? (questActive(q, today) ? "Running" : q.startsOn > today ? "Scheduled" : "Ended") : q.status === "draft" ? "Draft" : "Archived"} />
               </div>
-              <p className="user-text mt-1 text-[13.5px] text-ink-2">{q.description}</p>
+              <p className="user-text mt-1 text-[13.5px] text-ink-2">{tx(q.description)}</p>
               <p className="mt-2 text-[12.5px] text-ink-3">
                 {tx(QUEST_ACTIVITIES[q.activity].label)} · ×{q.target} · {q.points} {tx("points")}
               </p>
@@ -218,7 +222,7 @@ function QuestForm({ quest, today, onClose, onSaved, saveLocal }: { quest: Quest
           <Input label="Starts" type="date" value={v.startsOn} onChange={(e) => set("startsOn", e.target.value)} error={err("startsOn")} />
           <Input label="Ends" type="date" value={v.endsOn} min={v.startsOn} onChange={(e) => set("endsOn", e.target.value)} error={err("endsOn")} />
         </div>
-        <p className="text-[12px] text-ink-3">{tx("Dates are UAE time. Two published quests can't count the same thing, or share a title, at the same time.")}</p>
+        <p className="text-[12px] text-ink-3">{tx("Dates are UAE time.")}</p>
       </div>
     </Modal>
   );

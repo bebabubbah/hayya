@@ -221,3 +221,13 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - Organisers: the idea box can be slid away or closed, and stays gone. Typing an idea opens the Organise an event page with it filled in. Community ideas show on Organise and in a small box on Home. "Other organisers" links to the directory, which includes the demo organisers. Organisers can follow and message other organisers.
 - Notifications: moderator notices link to the right tab and map to their switches. Residents get "New community sighting" only when that switch is on.
 - Checks: tsc, lint, 82 tests and the build pass. The demo walkthrough was checked at 390 px in English and Arabic and at 1440 px: no page errors, no sideways scrolling.
+
+## Clean-up round: less text, demo data everywhere (19 Dec 2026)
+- The "Have an idea?" box on Home can be closed by every role (slide on phones, X on larger screens). The choice is kept per persona.
+- Page and section descriptions, taglines, page tips and long instructions removed app-wide. Headings stay. "Show page tips again" removed from Profile.
+- Small "Demo" markers are hidden (`SHOW_DEMO_TAGS` in `src/components/ui/trust.tsx` brings them back). The sync badge and demo banners are gone.
+- No Sand to Stars link on the sign-in page; the app opens straight to sign-in.
+- Sample data in `src/data/demoSeeds.ts`: event chat messages, a reported message, direct messages, follows, community ideas (two from Layla), organiser applications, moderation history and two running quests. Layla has two Ghaf memories. Existing devices get it through store version 3.
+- Fundraising opens on the event that has a budget. Empty "Today" and "This weekend" rows on Events are hidden. Business-only pages send the demo business to its studio.
+- Seed ideas, quests and the draft event title have Arabic.
+- Checked: tsc, lint, 82 tests, build. Every route for all four roles at 390 px: no errors, no sideways scroll. Walkthrough in Arabic at 390 px and English at 1440 px: no errors.
