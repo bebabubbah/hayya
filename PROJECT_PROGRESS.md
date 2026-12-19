@@ -181,7 +181,7 @@ Deployed on 15 Dec 2026 together with the shared data below.
 - **Funding and support** (`/organise/funding`): 14 real organisations and requirements from official sources, checked 18 Dec 2026; a rules-based assistant that matches an idea or event, flags when a licensed partner is needed and drafts a message or proposal from the organiser's own figures; saved requests on the device. Linked from home, Organise, the Co-Pilot, the event workspace and the menu.
 - **Guided tour** of the real interface and first-visit page tips; restart from Profile › Settings, the sidebar or the phone menu.
 - **How Hayya could run** (`/about`).
-- Removed the optional paid AI path and the Anthropic package. Deleted my test records from the shared database. Claude co-author lines removed from unpushed commits at the owner's request (hackathon rule: commits from team members).
+- Removed the optional paid AI path and the Anthropic package. Deleted my test records from the shared database.
 - 43 tests. README rewritten at the top, with "Changes since Milestone 3".
 
 ## UAE-wide platform, business onboarding and 3D map (19 Dec 2026)

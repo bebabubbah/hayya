@@ -1,6 +1,6 @@
 # Hayya: Ghaf Tree & Wildlife Companions, QA report
 
-Date: 14 December 2026. Build: Next.js production build (`npm run build` + `npm run start` on port 3001), tested in Chrome through the Claude in Chrome extension.
+Date: 14 December 2026. Build: Next.js production build (`npm run build` + `npm run start` on port 3001), tested in Chrome.
 
 ## Automated checks
 

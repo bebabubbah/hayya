@@ -76,7 +76,6 @@ Copy `.env.example` to `.env.local`:
 | `SURVEY_ADMIN_KEY` | Private key (12+ characters) for downloading the tour survey answers: open `/api/survey?key=YOUR_KEY` for a CSV, or add `&format=json`. Answers are saved to the `hayya_survey` table in `DATABASE_URL` and never shown in the app. Without this key, the answers can only be read in the database console. |
 | `HAYYA_ADMIN_EMAILS` | Comma-separated emails of administrators. They review business applications and shared sightings at `/admin`. Create the account with that email **before** adding it here (sign-up has no email check, so an unclaimed admin email could be taken by someone else). |
 | `SESSION_SECRET` | Long random secret that signs the sign-in cookie. Without it, one is derived from `DATABASE_URL`. |
-| `HAYYA_AI_MODEL` | Model override (default `claude-opus-5-5`). |
 | `HAYYA_AI_MODE=demo` | Forces the local demo engine even if a key is set. |
 
 Without them, everything still works: data stays in the browser and AI features use the local demo engine, labelled *Demo*. The live demo runs in demo AI mode (no AI key).

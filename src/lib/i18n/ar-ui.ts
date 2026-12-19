@@ -454,7 +454,6 @@ export const arUi: Record<string, string> = {
  "Regenerating…": "نعيد الإنشاء…",
  "Replace plan": "استبدل الخطة",
  "Your plan is ready": "خطتك جاهزة",
- "Claude drafted this plan from your answers.": "كتب Claude هذي الخطة من إجاباتك.",
  "The demo planning engine drafted this plan from your answers using rules and templates — no AI model was called.": "محرك التخطيط التجريبي كتب هذي الخطة من إجاباتك باستخدام قواعد وقوالب — ما استُدعي أي نموذج ذكاء اصطناعي.",
  "Every section is editable: change anything that doesn't fit.": "كل قسم قابل للتعديل: غيّر أي شي ما يناسبك.",
  "Next: invite matched local businesses in": "التالي: ادعُ المشاريع المحلية المطابقة في",
