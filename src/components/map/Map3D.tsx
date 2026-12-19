@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { GeoJSONSource, Map as MlMap, Marker as MlMarker } from "maplibre-gl";
-import { Box, Layers2, Mountain } from "lucide-react";
+import { Box, Layers2, Map as MapIcon, Mountain, Satellite } from "lucide-react";
 import type { LatLng } from "@/lib/types";
 import { UAE_VIEW } from "@/data/uae";
 import { cx } from "@/lib/format";
@@ -14,6 +14,7 @@ import type { MapMarker } from "./LeafletMap";
 // Hayya's map in 3D, built only on free, key-less sources:
 //  • Vector map and building footprints with heights: OpenFreeMap ("Liberty" style), from OpenStreetMap data.
 //  • Terrain elevation: AWS Terrain Tiles (Terrarium encoding, from SRTM and other public elevation data).
+//  • Satellite imagery: Esri World Imagery (free, no key; attribution shown on the map).
 // Buildings rise only where OpenStreetMap has them; heights come from mapped heights or levels, so
 // coverage varies by city. Nothing is invented where data is missing: the map simply stays flat there.
 
@@ -22,6 +23,8 @@ const LeafletMap = dynamic(() => import("./LeafletMap"), { ssr: false, loading: 
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const TERRAIN = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const TERRAIN_ATTR = '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>';
+const SATELLITE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const SATELLITE_ATTR = 'Imagery © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics';
 const PITCH_3D = 55;
 
 export interface Map3DProps {
@@ -42,6 +45,8 @@ export interface Map3DProps {
   focus?: { key: string; to: LatLng; zoom?: number } | null;
   /** Start tilted in 3D (default true). */
   start3d?: boolean;
+  /** Start with satellite imagery instead of the street map (default true). */
+  satellite?: boolean;
   /** Show the 3D / rotate controls overlay. */
   controls?: boolean;
   /** Reports the map's centre after it moves (used by pickers). */
@@ -83,6 +88,26 @@ function pinEl(m: MapMarker, selected: boolean) {
   return el;
 }
 
+/** The style's own label colours, saved before satellite changes them, so the street map gets them back. */
+const labelColours = new WeakMap<MlMap, Map<string, { text: unknown; halo: unknown }>>();
+
+/** On satellite, 3D buildings go see-through and labels turn white with a dark halo so they read on imagery. */
+function styleForSatellite(m: MlMap, on: boolean) {
+  let saved = labelColours.get(m);
+  if (!saved) {
+    saved = new Map();
+    for (const l of m.getStyle().layers) if (l.type === "symbol") saved.set(l.id, { text: m.getPaintProperty(l.id, "text-color"), halo: m.getPaintProperty(l.id, "text-halo-color") });
+    labelColours.set(m, saved);
+  }
+  for (const l of m.getStyle().layers) {
+    if (l.type === "fill-extrusion") m.setPaintProperty(l.id, "fill-extrusion-opacity", on ? 0.55 : 0.88);
+    const orig = saved.get(l.id);
+    if (!orig || orig.text === undefined) continue;
+    m.setPaintProperty(l.id, "text-color", (on ? "#ffffff" : orig.text) as never);
+    m.setPaintProperty(l.id, "text-halo-color", (on ? "rgba(0,0,0,0.75)" : (orig.halo ?? "#ffffff")) as never);
+  }
+}
+
 export default function Map3D(props: Map3DProps) {
   const [gl, setGl] = useState<boolean | null>(null);
   useEffect(() => {
@@ -94,7 +119,7 @@ export default function Map3D(props: Map3DProps) {
   return <Map3DInner {...props} />;
 }
 
-function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, zoom = UAE_VIEW.zoom, onPick, picked, className, fitKey, interactive = true, me, focus, start3d = true, controls = true, onMoveEnd, label }: Map3DProps) {
+function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, zoom = UAE_VIEW.zoom, onPick, picked, className, fitKey, interactive = true, me, focus, start3d = true, satellite = true, controls = true, onMoveEnd, label }: Map3DProps) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const lib = useRef<typeof import("maplibre-gl") | null>(null);
@@ -103,6 +128,7 @@ function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, z
   const meMarker = useRef<MlMarker | null>(null);
   const [ready, setReady] = useState(false);
   const [is3d, setIs3d] = useState(start3d);
+  const [sat, setSat] = useState(satellite);
   const cb = useRef({ onSelect, onPick, onMoveEnd });
   useEffect(() => {
     cb.current = { onSelect, onPick, onMoveEnd };
@@ -126,7 +152,7 @@ function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, z
         bearing: start3d ? -12 : 0,
         maxPitch: 75,
         interactive,
-        attributionControl: { compact: true, customAttribution: TERRAIN_ATTR },
+        attributionControl: { compact: true, customAttribution: [TERRAIN_ATTR, SATELLITE_ATTR] },
         cooperativeGestures: false,
         dragRotate: true,
         touchPitch: true,
@@ -142,6 +168,9 @@ function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, z
         m.addSource("hy-hillshade", { type: "raster-dem", tiles: [TERRAIN], encoding: "terrarium", tileSize: 256, maxzoom: 13 });
         const firstSymbol = m.getStyle().layers.find((l) => l.type === "symbol")?.id;
         m.addLayer({ id: "hy-hillshade", type: "hillshade", source: "hy-hillshade", paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "#6b5a48", "hillshade-highlight-color": "#fffaf2", "hillshade-accent-color": "#8a7660" } }, firstSymbol);
+        // Satellite imagery under the labels, draped over the terrain in 3D
+        m.addSource("hy-satellite", { type: "raster", tiles: [SATELLITE], tileSize: 256, maxzoom: 19 });
+        m.addLayer({ id: "hy-satellite", type: "raster", source: "hy-satellite", layout: { visibility: satellite ? "visible" : "none" }, paint: { "raster-fade-duration": 200 } }, firstSymbol);
         if (start3d) m.setTerrain({ source: "hy-terrain", exaggeration: 1.5 });
         m.setSky({ "sky-color": "#bcd7ea", "horizon-color": "#f4e7d4", "fog-color": "#f6ecdf", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.7, "fog-ground-blend": 0.55, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 10, 0.6, 14, 0] });
         // A warmer palette for land and water, kept close to the original for readability
@@ -150,6 +179,7 @@ function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, z
         set("water", "fill-color", "#a9d3df");
         set("building-3d", "fill-extrusion-color", ["interpolate", ["linear"], ["get", "render_height"], 0, "#ece4d8", 40, "#e2d6c5", 150, "#d3c3ad"]);
         set("building-3d", "fill-extrusion-opacity", 0.88);
+        if (satellite) styleForSatellite(m, true);
         // Everyday places as light dots (hundreds of them), approximate areas and the "me" accuracy ring
         m.addSource("hy-dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         m.addSource("hy-areas", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -334,6 +364,14 @@ function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, z
       m.easeTo({ pitch: 0, bearing: 0, duration: 900 });
     }
   };
+  const toggleSatellite = () => {
+    const m = map.current;
+    if (!m) return;
+    const next = !sat;
+    setSat(next);
+    m.setLayoutProperty("hy-satellite", "visibility", next ? "visible" : "none");
+    styleForSatellite(m, next);
+  };
   const rotate = () => map.current?.easeTo({ bearing: (map.current.getBearing() + 45) % 360, duration: 900 });
 
   return (
@@ -341,6 +379,10 @@ function Map3DInner({ markers, selectedId, onSelect, center = UAE_VIEW.center, z
       <div ref={el} className="h-full w-full" style={{ position: "absolute", inset: 0, cursor: onPick ? "crosshair" : undefined }} role="application" aria-label={label ?? tx("Interactive 3D map of the UAE")} />
       {controls && interactive && ready && (
         <div className="absolute bottom-[132px] end-2.5 z-[2] flex flex-col overflow-hidden rounded-xl border border-line bg-white/95 shadow-card backdrop-blur" role="group" aria-label={tx("Map view")}>
+          <button type="button" onClick={toggleSatellite} aria-pressed={sat} title={sat ? tx("Switch to the street map") : tx("Switch to satellite")} className={cx("grid h-[29px] w-[29px] place-items-center border-b border-line", sat ? "text-terra-600" : "text-ink-2")}>
+            {sat ? <Satellite className="h-4 w-4" /> : <MapIcon className="h-4 w-4" />}
+            <span className="sr-only">{sat ? tx("Satellite on") : tx("Satellite off")}</span>
+          </button>
           <button type="button" onClick={toggle3d} aria-pressed={is3d} title={is3d ? tx("Switch to flat 2D") : tx("Switch to 3D")} className={cx("grid h-[29px] w-[29px] place-items-center text-[10px] font-bold", is3d ? "text-terra-600" : "text-ink-2")}>
             {is3d ? <Mountain className="h-4 w-4" /> : <Layers2 className="h-4 w-4" />}
             <span className="sr-only">{is3d ? tx("3D on") : tx("3D off")}</span>

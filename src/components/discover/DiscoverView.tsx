@@ -1,6 +1,7 @@
 "use client";
 
 import { HomeIdeas } from "@/components/roles/OrganiserIdeas";
+import { SwipeAway } from "@/components/ui/SwipeAway";
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -381,7 +382,13 @@ function OrganiseForRole() {
   if (role === "member") return <ResidentBand />;
   return (
     <div className="grid gap-4">
-      <OrganiseBand />
+      {role === "organiser" ? (
+        <SwipeAway id="organise-idea-box" dark={false}>
+          <OrganiseBand />
+        </SwipeAway>
+      ) : (
+        <OrganiseBand />
+      )}
       {role === "organiser" && <HomeIdeas />}
     </div>
   );

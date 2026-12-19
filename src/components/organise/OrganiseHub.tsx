@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X, BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
+import { Plus, BookOpenCheck, CalendarRange, ClipboardList, FilePenLine, FileText, Handshake, HandCoins, Lightbulb, MapPinned, Megaphone, Sparkles, Trash2, Users, Wallet } from "lucide-react";
 import { useHayya } from "@/store/useHayya";
 import { businessById } from "@/data/businesses";
 import { templates } from "@/lib/events/categories";
@@ -20,7 +20,7 @@ import { useViewer } from "@/components/events/hooks";
 import { useAttention } from "./EventWorkspace";
 import { NewEventLink } from "./CreateEvent";
 import { OrganiserCard } from "@/components/profile/OrganiserCard";
-import { useDismissed } from "@/components/roles/useDismissed";
+import { SwipeAway } from "@/components/ui/SwipeAway";
 import { CommunityIdeas } from "@/components/roles/OrganiserIdeas";
 
 /** Events the signed-in persona organises, newest date first. */
@@ -214,9 +214,6 @@ function IdeaHero() {
   const router = useRouter();
   const [idea, setIdea] = useState("");
   const [tooShort, setTooShort] = useState(false);
-  const [dismissed, setDismissed] = useDismissed("organise-idea-box");
-  const [drag, setDrag] = useState({ x: 0, dragging: false });
-  const start = useRef<number | null>(null);
   const go = (text: string) => {
     if (text.trim().length < 8) {
       setTooShort(true);
@@ -224,43 +221,11 @@ function IdeaHero() {
     }
     router.push(`/organise/new?idea=${encodeURIComponent(text.trim())}`);
   };
-  if (dismissed === null) return <div className="mb-10 h-6" aria-hidden="true" />;
-  if (dismissed) return null;
-  const hide = (dir: 1 | -1) => {
-    setDrag({ x: dir * (window.innerWidth || 800), dragging: false });
-    setTimeout(() => setDismissed(true), 220);
-  };
   return (
-    <section
-      className="relative mb-10 touch-pan-y overflow-hidden rounded-3xl bg-night-900 text-ivory"
-      style={{ transform: `translateX(${drag.x}px)`, opacity: 1 - Math.min(0.8, Math.abs(drag.x) / 500), transition: drag.dragging ? "none" : "transform 220ms ease, opacity 220ms ease" }}
-      onPointerDown={(e) => {
-        // drag from anywhere except the form controls
-        if ((e.target as HTMLElement).closest("input,button,a,textarea")) return;
-        start.current = e.clientX;
-        setDrag({ x: 0, dragging: true });
-      }}
-      onPointerMove={(e) => {
-        if (start.current === null) return;
-        setDrag({ x: e.clientX - start.current, dragging: true });
-      }}
-      onPointerUp={() => {
-        if (start.current === null) return;
-        start.current = null;
-        if (Math.abs(drag.x) > 110) hide(drag.x > 0 ? 1 : -1);
-        else setDrag({ x: 0, dragging: false });
-      }}
-      onPointerCancel={() => {
-        start.current = null;
-        setDrag({ x: 0, dragging: false });
-      }}
-    >
+    <SwipeAway id="organise-idea-box" className="mb-10">
+    <section className="relative overflow-hidden rounded-3xl bg-night-900 text-ivory">
       <Photo src="/images/sunset.jpg" alt="" priority sizes="(max-width: 1024px) 100vw, 1100px" className="pointer-events-none opacity-70" />
       <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-900/90 via-night-900/60 to-night-900/10 rtl:bg-gradient-to-l" />
-      <button type="button" onClick={() => hide(1)} aria-label={tx("Remove the idea box")} className="absolute end-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25">
-        <X className="h-4 w-4" />
-      </button>
-      <p className="pointer-events-none absolute bottom-3 end-4 z-10 hidden text-[11.5px] text-white/60 sm:block">{tx("Slide it away to remove it")}</p>
       <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
         <h2 className="font-display text-[28px] font-bold leading-[1.1] sm:text-[36px]">{tx("Have an idea?")}</h2>
         <p className="mt-2 max-w-md text-[15px] text-white/85 sm:text-[16px]">{tx("Tell us your idea. Hayya drafts a plan, finds local partners and helps people find it.")}</p>
@@ -302,6 +267,7 @@ function IdeaHero() {
         </div>
       </div>
     </section>
+    </SwipeAway>
   );
 }
 

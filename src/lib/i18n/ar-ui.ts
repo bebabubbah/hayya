@@ -4469,4 +4469,10 @@ export const arUi: Record<string, string> = {
  "Insurance certificate": "شهادة التأمين",
  "Home-business permit": "تصريح العمل من المنزل",
  "Food handling certificate": "شهادة سلامة الغذاء",
+ "Remove this box": "إزالة هذا المربع",
+ "Slide sideways to remove": "اسحب جانباً للإزالة",
+ "Switch to the street map": "التبديل إلى خريطة الشوارع",
+ "Switch to satellite": "التبديل إلى صور القمر الصناعي",
+ "Satellite on": "القمر الصناعي مفعّل",
+ "Satellite off": "القمر الصناعي متوقف",
 };
